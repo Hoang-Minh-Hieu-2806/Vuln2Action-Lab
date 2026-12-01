@@ -1,0 +1,11 @@
+{
+  "run_id": "candidate-rule-based-20261201",
+  "status": "AWAITING REVIEWER",
+  "files": {
+    "cases.jsonl": "02215ac6ccf232f1078f73e736fa0bb6f12ede9ead8f9a813744ee6dbd32883c",
+    "provenance.json": "a42e204437eafe15b9b498ce3bc905b980a754ddc147d46ae276c482e5bccf25",
+    "reference_material.md": "a4a2cfcff4439f974ad970d0363e45fe174ceb8a665e316734eeaa98c5a78232",
+    "reviewer_packet.md": "10706de89da97875838f4fa1baef09674e1bfe4fa8f062ecc1665c68fc3054b6",
+    "scores.jsonl": "18d79b40fb7b1f74e6c4c4f4741fcd05ec93123a9a25030bc0dec9a8069d157d"
+  }
+}

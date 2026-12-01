@@ -179,6 +179,8 @@ and the group-disjoint retrain is queued on Kaggle.
 
 - User confirmed the limitations slide presentation and Q&A answer on 2026-12-01;
   checklist lines 51-52 are ticked.
-- T3 Human Evaluation, T6 Docker CI and full checkpoint weights remain out of scope/blocked.
+- T3 Human Evaluation: candidate package generated with 20 blank-score cases; AWAITING REVIEWER and authoritative split still unavailable.
+- Full checkpoint weights remain out of scope/blocked.
+- T6 Docker CI job is implemented in `.github/workflows/ci.yml`; awaiting a GitHub-hosted run.
 - T8 group-split manifest is generated and verified; group-disjoint retrain is queued on Kaggle.
-- GUI generated-flow wiring and Docker validation are still not implemented/run.
+- GUI generated-flow wiring remains unavailable; Docker lab validation still not run locally.

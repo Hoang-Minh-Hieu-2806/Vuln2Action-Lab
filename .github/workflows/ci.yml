@@ -60,3 +60,31 @@ jobs:
 
       - name: Build distribution
         run: python -m build
+
+  docker-lab:
+    name: Docker lab integration
+    needs: quality
+    runs-on: ubuntu-latest
+    env:
+      V2A_DOCKER_TESTS: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install project and test tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run isolated Docker lab tests
+        run: python -m pytest tests/integration/test_docker_lab.py -v
+
+      - name: Tear down lab containers
+        if: always()
+        run: docker compose -f labs/cve-001/docker-compose.yml down --remove-orphans

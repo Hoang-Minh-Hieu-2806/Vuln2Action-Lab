@@ -1,0 +1,13 @@
+{
+  "status": "candidate-unverified-against-authoritative-splits",
+  "source_dataset": "data\\external\\t8_dataset\\flow_validation.jsonl",
+  "source_sha256": "043484110820aaaf9468ca81eb884f65314676ea35cc04ab76ad7184769367c6",
+  "seed": 42,
+  "case_count": 20,
+  "provider": "rule_based",
+  "checkpoint_id": null,
+  "generation": "deterministic rule-based workflow text from real CVE descriptions",
+  "authoritative_split_available": false,
+  "scores_filled": false,
+  "advisor_reviewed": false
+}
