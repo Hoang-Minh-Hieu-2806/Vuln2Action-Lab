@@ -1,6 +1,6 @@
 # T5 holdout / group-split plan
 
-Status: **PLAN ONLY — not executed, no dataset or training config changed.**
+Status: **SPLIT MANIFEST GENERATED — retraining not yet executed.**
 
 ## Problem
 
@@ -48,7 +48,21 @@ merge them into a single headline BLEU. For each result state:
   `docs/generation-quality.md` already disclosed that its decoding preset was
   chosen on those 28 cases.
 
-## Minimum implementation sketch (not applied)
+## Generated artifacts (2026-12-01)
+
+- Builder: `scripts/build_group_split.py` with `main(argv)` for scripted tests.
+- Source: Kaggle dataset `dangthiet/vuln2action-p0-stage1`, 55,420 rows
+  (`flow_train.jsonl` + `flow_validation.jsonl`).
+- Output: `data/external/t8_group_split/split_manifest.json`,
+  `split_assignments.jsonl`, `leakage_report.json`.
+- Parameters: seed 42, near-duplicate threshold 0.85, validation/test ratio 0.1/0.1.
+- Result: 171 groups; 160 exact-duplicate groups; 5 near-duplicate pairs merged;
+  train 41,381 rows, validation 5,736 rows, test 8,303 rows.
+- Assertions: all group overlaps 0, `cve_split_overlap=0`, status `GROUP_DISJOINT`.
+- Re-running the builder with the same seed reproduces byte-identical manifest.
+- The test split is fixed and must not be used for decoding/checkpoint selection.
+
+## Minimum implementation sketch (applied by `scripts/build_group_split.py`)
 
 ```text
 normalise(text) -> lowercase, collapse whitespace, strip numbering

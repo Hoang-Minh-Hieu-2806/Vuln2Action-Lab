@@ -35,7 +35,7 @@ def _union(parent: list[int], left: int, right: int) -> None:
         parent[max(left_root, right_root)] = min(left_root, right_root)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", required=True, help="JSONL file with a target field")
     parser.add_argument("--target-field", default="target")
@@ -44,7 +44,7 @@ def main() -> int:
     parser.add_argument("--threshold", type=float, default=0.85)
     parser.add_argument("--validation-ratio", type=float, default=0.1)
     parser.add_argument("--test-ratio", type=float, default=0.1)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     source = Path(args.dataset)
     if not source.is_file():
@@ -68,19 +68,31 @@ def main() -> int:
         for index in indices[1:]:
             _union(parent, indices[0], index)
 
-    buckets: dict[str, list[int]] = defaultdict(list)
-    for index, target in enumerate(targets):
-        key = " ".join(target.split()[:3]) or target[:40]
-        buckets[key].append(index)
+    cve_groups: dict[str, list[int]] = defaultdict(list)
+    for index, row in enumerate(rows):
+        cve_id = str(row.get("cve_id") or "").strip()
+        if cve_id:
+            cve_groups[cve_id].append(index)
+    cve_multi_target_groups = sum(1 for indices in cve_groups.values() if len(indices) > 1)
+    for indices in cve_groups.values():
+        for index in indices[1:]:
+            _union(parent, indices[0], index)
+
+    unique_targets = sorted({target for target in targets if target})
     near_pairs = 0
-    for indices in buckets.values():
-        for position, left in enumerate(indices):
-            for right in indices[position + 1 :]:
-                if _find(parent, left) == _find(parent, right):
-                    continue
-                if SequenceMatcher(None, targets[left], targets[right]).ratio() >= args.threshold:
-                    _union(parent, left, right)
-                    near_pairs += 1
+    for position, left_target in enumerate(unique_targets):
+        for right_target in unique_targets[position + 1 :]:
+            matcher = SequenceMatcher(None, left_target, right_target)
+            if matcher.quick_ratio() < args.threshold:
+                continue
+            if matcher.ratio() < args.threshold:
+                continue
+            left = exact_groups[left_target][0]
+            right = exact_groups[right_target][0]
+            if _find(parent, left) == _find(parent, right):
+                continue
+            _union(parent, left, right)
+            near_pairs += 1
 
     grouped: dict[int, list[int]] = defaultdict(list)
     for index in range(len(rows)):
@@ -110,6 +122,14 @@ def main() -> int:
                 }
             )
 
+    cve_splits: dict[str, set[str]] = defaultdict(set)
+    for name, values in assignment.items():
+        for row in values:
+            cve_id = str(row.get("cve_id") or "").strip()
+            if cve_id:
+                cve_splits[cve_id].add(name)
+    cve_split_overlap = sum(1 for names in cve_splits.values() if len(names) > 1)
+
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     manifest = {
@@ -134,12 +154,14 @@ def main() -> int:
     )
     leakage = {
         "exact_duplicate_groups": exact_duplicate_groups,
+        "cve_multi_target_groups": cve_multi_target_groups,
+        "cve_split_overlap": cve_split_overlap,
         "near_duplicate_pairs_merged": near_pairs,
         "shared_groups_train_validation": len(train & validation),
         "shared_groups_train_test": len(train & test),
         "shared_groups_validation_test": len(validation & test),
         "status": "GROUP_DISJOINT"
-        if not (train & validation or train & test or validation & test)
+        if not (train & validation or train & test or validation & test or cve_split_overlap)
         else "FAILED",
     }
     (out / "leakage_report.json").write_text(

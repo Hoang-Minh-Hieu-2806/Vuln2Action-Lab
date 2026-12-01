@@ -214,7 +214,7 @@ reproduction or release readiness.
 
 - Full checkpoint weights not downloaded locally.
 - T3 human evaluation blocked.
-- T8 group-split not implemented.
+- T8 group-split manifest generated and verified; group-disjoint retrain queued on Kaggle.
 - T6 Docker CI not enabled.
 - GUI generated-flow wiring unavailable.
 - No independent or paper-comparable evaluation.

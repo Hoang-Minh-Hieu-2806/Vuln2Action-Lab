@@ -150,7 +150,8 @@ No new failures introduced.
 | Defense | READY WITH LIMITATIONS | Claims, slide, Q&A and 4/4 checklist complete after user confirmation; still caveated by research limits. |
 
 Overall conclusion: **READY WITH LIMITATIONS**. This is not release-ready because
-T3/T6/T8 and full checkpoint weights remain out of scope/blocked.
+T3/T6 and full checkpoint weights remain out of scope/blocked; T8 manifest is generated
+and the group-disjoint retrain is queued on Kaggle.
 
 ## Files created in this gate
 
@@ -178,6 +179,6 @@ T3/T6/T8 and full checkpoint weights remain out of scope/blocked.
 
 - User confirmed the limitations slide presentation and Q&A answer on 2026-12-01;
   checklist lines 51-52 are ticked.
-- T3 Human Evaluation, T6 Docker CI, T8 group-split and full checkpoint weights
-  remain out of scope/blocked as instructed.
+- T3 Human Evaluation, T6 Docker CI and full checkpoint weights remain out of scope/blocked.
+- T8 group-split manifest is generated and verified; group-disjoint retrain is queued on Kaggle.
 - GUI generated-flow wiring and Docker validation are still not implemented/run.
