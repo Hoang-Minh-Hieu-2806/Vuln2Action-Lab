@@ -56,7 +56,7 @@ Added `docker-lab` job:
 - Teardown step `if: always()` runs `docker compose -f labs/cve-001/docker-compose.yml down --remove-orphans`.
 - No `continue-on-error`.
 
-Status: **implemented, awaiting GitHub-hosted run**. No local Docker validation and no GitHub PASS claim.
+Status: **verified by GitHub Actions run #19** (`46652589501`) on commit `56d4bd0`, conclusion `success`, updated `2026-12-01T13:07:27Z`. No local Docker validation was run.
 
 ## 4. Human evaluation package
 
@@ -106,7 +106,7 @@ Updated:
 
 | Dimension | Verdict | Basis |
 |---|---|---|
-| Engineering | READY WITH LIMITATIONS | Tests/Ruff/format pass; T6 CI job implemented; GitHub run still pending. |
+| Engineering | READY WITH LIMITATIONS | Tests/Ruff/format pass; T6 CI job verified green in GitHub Actions run #19. |
 | Demo | READY WITH LIMITATIONS | Frozen demo verified; no Docker PASS locally. |
 | Research | PARTIAL | Stage-1 observed validation artifact exists; group-disjoint retrain still queued. |
 | Human evaluation | AWAITING REVIEWER | Candidate package generated; no authoritative split and no advisor score. |

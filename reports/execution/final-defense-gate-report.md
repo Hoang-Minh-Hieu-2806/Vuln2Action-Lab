@@ -181,6 +181,6 @@ and the group-disjoint retrain is queued on Kaggle.
   checklist lines 51-52 are ticked.
 - T3 Human Evaluation: candidate package generated with 20 blank-score cases; AWAITING REVIEWER and authoritative split still unavailable.
 - Full checkpoint weights remain out of scope/blocked.
-- T6 Docker CI job is implemented in `.github/workflows/ci.yml`; awaiting a GitHub-hosted run.
+- T6 Docker CI job implemented in `.github/workflows/ci.yml`; GitHub Actions run #19 on `56d4bd0` completed with conclusion `success`.
 - T8 group-split manifest is generated and verified; group-disjoint retrain is queued on Kaggle.
 - GUI generated-flow wiring remains unavailable; Docker lab validation still not run locally.

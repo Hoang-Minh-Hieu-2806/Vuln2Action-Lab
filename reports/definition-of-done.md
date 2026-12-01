@@ -15,7 +15,7 @@ Distinguish these states; never use DONE for a lower state.
 
 ### Core engineering
 - **CI on `dev`**: trigger present in `.github/workflows/ci.yml`; a GitHub run on push to `dev` is success. Evidence: run URL. Status: tested (run #6 historical).
-- **Docker CI job**: separate job, `needs: quality`, `V2A_DOCKER_TESTS=1`, 6 integration tests pass on GitHub runner, teardown `if: always()`, no orphan containers. Evidence: `.github/workflows/ci.yml` `docker-lab` job. Status: implemented; awaiting a GitHub-hosted green run after push.
+- **Docker CI job**: separate job, `needs: quality`, `V2A_DOCKER_TESTS=1`, 6 integration tests pass on GitHub runner, teardown `if: always()`, no orphan containers. Evidence: `.github/workflows/ci.yml` `docker-lab` job. Status: verified by GitHub Actions run #19 (`46652589501`), commit `56d4bd0`, conclusion `success`, 2026-12-01T13:07Z.
 - **Executor safety**: non-local target rejected before subprocess; generated text never in argv; manifest-only commands; no `shell=True`. Evidence: `test_executor.py` + integration assertion tests. Status: tested.
 - **Schema change**: old artifact loads, new artifact round-trips, strict external impact documented. Evidence: `tests/unit/test_evidence_provenance.py`, `reports/public-schema-compatibility-audit.md`. Status: tested; external NOT EVALUATED.
 

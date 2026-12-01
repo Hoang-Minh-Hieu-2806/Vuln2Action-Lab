@@ -51,8 +51,8 @@ Defend the engineering and caveated negative-result story only. Do **not** claim
   retrain/evaluation queued on Kaggle, no result yet.
 - Human evaluation: T3 blocked; needs authoritative `splits.json`, 20 workflow
   outputs and 1 advisor reviewer.
-- Docker CI verification: T6 workflow implemented but not yet run on GitHub;
-  no Docker PASS is claimed.
+- Docker CI verification: GitHub Actions run #19 on commit `56d4bd0` is success;
+  local Docker validation was not run.
 
 ## Evidence pointers
 
