@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=65.5"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "vuln2action-lab"
-version = "0.1.0"
+version = "0.2.0"
 description = "LLM-assisted framework for CVE analysis, reproduction workflow generation, and vulnerability validation in isolated Docker environments."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -18,15 +18,31 @@ dependencies = [
 
 [project.optional-dependencies]
 api = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
+gui = ["flask>=3.0"]
+nlp = ["gensim>=4.3"]
+train = [
+  "torch>=2.1",
+  "transformers>=4.41",
+  "datasets>=2.18",
+  "accelerate>=0.30",
+  "sacrebleu>=2.4",
+  "rouge-score>=0.1.2",
+]
 test = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "ruff>=0.6", "build>=1.2"]
+
+[project.scripts]
+vuln2action = "vuln2action.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["vuln2action*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = ["src", "."]
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["notebooks"]
