@@ -36,7 +36,7 @@
 ## Manual intervention / out of scope
 
 - Docker lab `--execute` not run (out of scope); verdict remains `SIMULATED`.
-- Limitations slide presentation to a human reviewer remains a human action.
+- Limitations slide presentation and Q&A answer were confirmed by the user on 2026-12-01.
 
 ## Teardown
 

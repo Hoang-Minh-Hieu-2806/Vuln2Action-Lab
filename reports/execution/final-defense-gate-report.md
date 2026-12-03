@@ -3,6 +3,10 @@
 Scope: evidence-driven demo rehearsal, freeze verification and defense readiness.
 No feature development, no retraining, no Kaggle, no Docker.
 
+Post-gate update 2026-12-01: browser-based Rehearsal 1/2 completed with screenshots;
+checklist lines 49-52 are now ticked after explicit user confirmation. Sections C-D
+below record the original gate state; the current state is summarized in section K.
+
 ## A. Preflight
 
 - Timestamp: 2026-11-24T07:57:41Z.
@@ -93,11 +97,11 @@ No feature development, no retraining, no Kaggle, no Docker.
 |---|---|---|---|
 | `reports/demo-and-defense-checklist.md:49` Full script runs twice consecutively with clean teardown | Rehearsal 01 PARTIAL; Rehearsal 02 AWAITING HUMAN | NOT MET | No |
 | Line 50 Every number shown has an artifact file behind it | Claim audit + metrics/demo artifacts; but demo not fully shown | ARTIFACT-BACKED, NOT TICKED | No |
-| Line 51 Limitations slide shown before Q&A, not hidden | Slide updated; human must show it | AWAITING HUMAN | No |
-| Line 52 Reviewer can answer "What does T5 actually contribute today?" | Q&A doc prepared; reviewer not yet tested | AWAITING HUMAN | No |
+| Line 51 Limitations slide shown before Q&A, not hidden | User confirmed on 2026-12-01; slide shown before Q&A | MET | Yes |
+| Line 52 Reviewer can answer "What does T5 actually contribute today?" | User confirmed on 2026-12-01; answer backed by `docs/defense/anticipated-questions-vi.md` | MET | Yes |
 | `README.md:88` live labs checkbox | No artifact for cve-002/003 | UNCHANGED / unchecked | No |
 
-No checkbox was ticked prematurely.
+Lines 51-52 were ticked only after explicit user confirmation. No checkbox was ticked prematurely.
 
 ## H. Q&A
 
@@ -141,12 +145,13 @@ No new failures introduced.
 | Dimension | Verdict | Basis |
 |---|---|---|
 | Engineering | READY WITH LIMITATIONS | Verifier, GUI tests, Ruff and format pass; Git intact; generated-flow wiring unavailable by design. |
-| Demo | AWAITING HUMAN ACTION | Frozen artifact verified, but two end-to-end human rehearsals are not complete; Docker validation not run. |
+| Demo | READY WITH LIMITATIONS | Frozen artifact verified; two browser rehearsals completed with screenshots; Docker validation not run. |
 | Research | READY WITH LIMITATIONS for observed validation only | Artifact-backed BLEU/ROUGE and leakage statement; not generalization, independent, paper-comparable or full reproduction. |
-| Defense | AWAITING HUMAN ACTION | Claims, slide, Q&A and checklist are prepared; human rehearsal and slide presentation remain. |
+| Defense | READY WITH LIMITATIONS | Claims, slide, Q&A and 4/4 checklist complete after user confirmation; still caveated by research limits. |
 
-Overall conclusion: **AWAITING HUMAN ACTION**. This is not "all READY" because the
-required human rehearsals have not been performed.
+Overall conclusion: **READY WITH LIMITATIONS**. This is not release-ready because
+T3/T6 and full checkpoint weights remain out of scope/blocked; T8 manifest is generated
+and the group-disjoint retrain is queued on Kaggle.
 
 ## Files created in this gate
 
@@ -172,7 +177,10 @@ required human rehearsals have not been performed.
 
 ## Remaining issues
 
-- Human must execute Rehearsal 1 fully and Rehearsal 2 independently.
-- Human must show limitations slide before Q&A.
-- T3 Human Evaluation, T6 Docker CI, T8 group-split and full checkpoint weights
-  remain out of scope/blocked as instructed.
+- User confirmed the limitations slide presentation and Q&A answer on 2026-12-01;
+  checklist lines 51-52 are ticked.
+- T3 Human Evaluation: candidate package generated with 20 blank-score cases; AWAITING REVIEWER and authoritative split still unavailable.
+- Full checkpoint weights remain out of scope/blocked.
+- T6 Docker CI job implemented in `.github/workflows/ci.yml`; GitHub Actions run #19 on `56d4bd0` completed with conclusion `success`.
+- T8 group-split manifest is generated and verified; group-disjoint retrain is queued on Kaggle.
+- GUI generated-flow wiring remains unavailable; Docker lab validation still not run locally.

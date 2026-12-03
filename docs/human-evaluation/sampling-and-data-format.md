@@ -1,7 +1,9 @@
 # Human evaluation — sampling procedure and data collection format
 
-Status: **BLOCKED — not sendable**. Reason: authoritative `splits.json` and an
-external advisor are not available locally. No scores are filled or simulated.
+Status: **CANDIDATE PACKAGE GENERATED — AWAITING REVIEWER**. Reason:
+authoritative `splits.json` and an external advisor are not available locally;
+`artifacts/human-eval/candidate-rule-based-20261201/` is candidate-only. No scores
+are filled or simulated.
 
 ## Sampling procedure
 
@@ -58,7 +60,8 @@ Aggregate only numeric scores, keep two decimals, and report flagged counts.
 - `splits.json` not found in the repository.
 - No advisor contact was provided; external contact is out of scope for this
   campaign.
-- Final checkpoint/metrics from the Kaggle run are unavailable, so T5 workflows
-  cannot be generated yet.
+- Authoritative T5 workflows cannot be generated yet without the final approved
+  checkpoint and authoritative case list; the candidate package uses real
+  rule-based workflows and is explicitly not authoritative.
 
 No evaluation result is claimed in this file.
