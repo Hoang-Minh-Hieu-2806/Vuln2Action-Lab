@@ -1,5 +1,5 @@
 {
-  "id": "phamquang0606/v2a-t5-group-split-eval-only",
+  "id": "ttalgies/v2a-t5-group-split-eval-only",
   "title": "V2A T5 group split - eval only",
   "code_file": "kaggle_t5_group_split_eval.ipynb",
   "language": "python",
@@ -12,7 +12,7 @@
   "dataset_sources": [
     "dangthiet/vuln2action-p0-stage1",
     "alexdannguyen/v2a-t8-group-split",
-    "phamquang0606/v2a-t8-train-output"
+    "ttalgies/v2a-t8-train-output"
   ],
   "competition_sources": [],
   "kernel_sources": [],
