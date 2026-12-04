@@ -45,25 +45,27 @@ Builder: `scripts/build_group_split.py`. Regression tests: `tests/unit/test_grou
 - Schedule: `num_train_epochs=50`, `stop_after_epoch=5`; no intermediate eval to preserve test holdout.
 - Evaluation: fixed test only, beam 4, batch 4, FP32, run once.
 
-## 5. Metrics — PENDING
+## 5. Metrics — group-disjoint VALIDATION (test still pending)
 
-To be filled from `data/external/t8_group_split_outputs/group_split_test_metrics.json` after the kernel completes.
+The eval kernel on `ttalgies` completed. Due to a notebook bug, `flow_validation.jsonl` was built from **all three splits**, so `evaluate_t5.py --split validation` scored the **5,736-row validation group**, not the 8,303-row test group. Verified: all 5,736 prediction CVE ids are in the validation group, 0 in test.
+
+Artifact: `data/external/t8_group_split_outputs/t5_group_split_outputs/group_split_test_metrics.json` (SHA-256 `c7f1455e…2a51f`); `eval_manifest.json` lists `predictions.jsonl` SHA-256 `2015f8f3…4efc3e`.
 
 | Metric | Value |
 |---|---:|
-| BLEU | PENDING |
-| BLEU corpus | PENDING |
-| ROUGE-1 F1 | PENDING |
-| ROUGE-2 F1 | PENDING |
-| ROUGE-L F1 | PENDING |
-| Distinct predictions / rows | PENDING |
-| Evaluated rows | PENDING |
+| BLEU | 0,2033 |
+| BLEU corpus | 0,2269 |
+| ROUGE-1 F1 | 0,4515 |
+| ROUGE-2 F1 | 0,1944 |
+| ROUGE-L F1 | 0,2895 |
+| Evaluated rows | 5.736 (validation group) |
+| Fixed test (8.303 rows) | **PENDING — not evaluated** |
 
 ## 6. Verdict
 
-- Before metrics: **group-split artifact verified; research claim still pending**.
-- After metrics: update claims only if the run used the generated train split and evaluated the fixed test once.
-- Do not call result paper-comparable, independent human evaluation, or full reproduction without matching protocol evidence.
+- The 0,2033 figure is a **group-disjoint, non-leaked validation result**. It is NOT the fixed-test result, NOT paper-comparable, and NOT a human evaluation.
+- The notebook was fixed (`67849cd`) to write only test rows into `flow_validation.jsonl`; the next eval run targets the frozen 8,303-row test split exactly once.
+- Do not call the result paper-comparable, independent human evaluation, or full reproduction without matching protocol evidence.
 
 ## 7. Credential gate — BLOCKED (2026-12-03)
 
@@ -85,3 +87,5 @@ Protocol: `docs/evaluation/t5-two-session-protocol.md`. Status: implemented and 
 Update 2026-12-03: the current Kaggle credential is `phamquang0606`. It still cannot read the `alexdannguyen` kernel, but it **can** read `alexdannguyen/v2a-t8-group-split`; the three split artifacts were downloaded and their SHA-256 values match section 2 exactly (`fa726c86…`, `ec317eb0…`, `98390957…`). The old `alexdanngyen` kernel is abandoned, not deleted (no permission to delete it).
 
 The new run starts from `t5-base` with **no resume** from checkpoint 3465/4158, on the frozen group-disjoint train split only. Version 1 failed immediately because the notebook lacked a `kernelspec`; metadata and cell ids were fixed and version 2 is **RUNNING** at `phamquang0606/v2a-t5-group-split-train-only`. Test rows are not touched in this session. No group-split metric is claimed until the eval session finishes and its artifact is downloaded.
+
+Update 2026-12-04: the train kernel finished epoch 5 and saved a complete `final/` checkpoint (SHA-256 `440c2a9c…b098304`); the kernel status is `ERROR` only because cell 5 expected a `checkpoint_manifest.json` that the old, unpushed `train_t5.py` never wrote. The manifest was regenerated locally from the downloaded files and uploaded with the checkpoint in `ttalgies/v2a-t8-train-output`. The eval kernel `ttalgies/v2a-t5-group-split-eval-only` is `COMPLETE`, but scored validation (5,736 rows) instead of test because the notebook wrote all splits into `flow_validation.jsonl` — see section 5. Commit `67849cd` fixes the notebook to write test rows only; the fixed-test evaluation is still pending.

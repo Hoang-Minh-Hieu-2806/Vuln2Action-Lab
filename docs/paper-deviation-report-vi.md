@@ -97,10 +97,11 @@ Freeze independent set tại `docs/evaluation/capec-independent-freeze.md`
 | CAPEC Top-1 (120, circular) | 87/100 | không dùng làm bằng chứng độc lập |
 | CAPEC Top-1 (independent, TF-IDF) | 0,3333 all / 0,5833 reachable | 21 case, coverage 12/21 |
 | Stage 1 BLEU/ROUGE | BLEU 0,4802; ROUGE-L F1 0,5659 | 11,089 validation rows, resume 3465→4158, epoch 6; observed validation, leakage 11,083/11,089, không generalization |
-| SBERT retrieval | chưa tích hợp | chỉ có Word2Vec description mapping |
+| SBERT retrieval | module `SbertExploitMapper` hiện thực, chưa chạy mapping | Chưa thay Word2Vec trong `map_techniques_exploitdb.py`; không tải mã exploit |
 | Stage 2 CVE-only | chưa chạy | chờ checkpoint stage 1 |
 | SBERT description mapping | module `SbertExploitMapper` hiện thực | Chỉ mô tả + `file_path`; KHÔNG tải mã exploit; chưa phải §2.4 đầy đủ |
 | GUI generated-flow | wiring có sẵn (`checkpoint_path` / inject `generator`), default `unavailable` | Checkpoint `stage1_ttalgies/.../checkpoint-3465/model.safetensors` không có local; demo vẫn reference-only, chưa sinh T5 flow |
+| Group-split validation (mới) | BLEU 0,2033; ROUGE-L F1 0,2895; 5.736 rows | Group-disjoint, không leakage; **là validation, chưa phải test 8.303**; không paper-comparable |
 
 ## 12. Human evaluation
 
