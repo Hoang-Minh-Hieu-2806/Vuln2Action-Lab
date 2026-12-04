@@ -99,6 +99,8 @@ Freeze independent set tại `docs/evaluation/capec-independent-freeze.md`
 | Stage 1 BLEU/ROUGE | BLEU 0,4802; ROUGE-L F1 0,5659 | 11,089 validation rows, resume 3465→4158, epoch 6; observed validation, leakage 11,083/11,089, không generalization |
 | SBERT retrieval | chưa tích hợp | chỉ có Word2Vec description mapping |
 | Stage 2 CVE-only | chưa chạy | chờ checkpoint stage 1 |
+| SBERT description mapping | module `SbertExploitMapper` hiện thực | Chỉ mô tả + `file_path`; KHÔNG tải mã exploit; chưa phải §2.4 đầy đủ |
+| GUI generated-flow | wiring có sẵn (`checkpoint_path` / inject `generator`), default `unavailable` | Checkpoint `stage1_ttalgies/.../checkpoint-3465/model.safetensors` không có local; demo vẫn reference-only, chưa sinh T5 flow |
 
 ## 12. Human evaluation
 
@@ -114,6 +116,9 @@ Không gọi là 3 chuyên gia, không tái tạo Table 6 của paper.
 - T4 x2 thay A100 32GB.
 - Local exploit code không được đưa vào Kaggle hay evidence công khai.
 - CI chưa kiểm chứng Docker lab integration (2 test skip).
+- SBERT mới ánh xạ technique → mô tả/đường dẫn ExploitDB; chưa truy xuất code, không gọi là hoàn thành §2.4.
+- GUI có wiring generated-flow nhưng checkpoint 3465 theo path yêu cầu không có local; mặc định vẫn hiển thị reference flow.
+- T8 group-split metrics và checkpoint 4158 bị BLOCKED do credential Kaggle không truy cập được; không thay bằng số ước lượng.
 
 ## 14. Bảng sai lệch bắt buộc
 

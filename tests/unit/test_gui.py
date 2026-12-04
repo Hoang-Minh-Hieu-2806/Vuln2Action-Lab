@@ -200,3 +200,42 @@ def test_generation_view_simulated_is_distinct_from_generated():
     assert view["generated_flow"] == flow
     with pytest.raises(ValueError):
         build_generation_view(provider="simulated", status="generated", generated_flow=flow)
+
+
+class _FakeGenerator:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def generate_flow(self, cve: CveRecord, contexts: list[object]) -> object:
+        from types import SimpleNamespace
+
+        self.calls += 1
+        return SimpleNamespace(
+            steps=[
+                {
+                    "phase": "Explore",
+                    "description": "generated survey",
+                    "techniques": ["Spidering"],
+                },
+                {"phase": "Experiment", "description": "generated probe", "techniques": []},
+                {"phase": "Exploit", "description": "generated access", "techniques": []},
+            ]
+        )
+
+
+def test_gui_generated_flow_wiring(tmp_path: Path) -> None:
+    predictions, technique_map = _build_dataset(tmp_path)
+    generator = _FakeGenerator()
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        generator=generator,
+    )
+    payload = app.test_client().get("/api/analyze?cve_id=CVE-2024-0001").get_json()
+    assert payload["generation_status"]["status"] == "generated"
+    assert payload["generation_status"]["provider"] == "t5"
+    assert "chưa validated" in payload["generation_status"]["reason"]
+    assert payload["generated_flow"][0]["steps"][0]["description"] == "generated survey"
+    assert payload["flow"] == payload["reference_flow"]
+    assert generator.calls == 1

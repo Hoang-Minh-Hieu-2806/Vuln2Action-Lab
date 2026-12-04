@@ -17,6 +17,15 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
+DEFAULT_T5_CHECKPOINT = (
+    _ROOT
+    / "data"
+    / "external"
+    / "stage1_ttalgies"
+    / "t5_stage1_paper_target_fp32"
+    / "checkpoint-3465"
+)
+
 from flask import Flask, jsonify, render_template, request
 
 from vuln2action.generation.flow_dataset import PHASES, phase_steps
@@ -111,10 +120,42 @@ def _flow_view(capec: Any, technique_map: dict[str, dict[str, Any]]) -> list[dic
     return view
 
 
+def _generated_flow_view(
+    steps: list[dict[str, Any]], technique_map: dict[str, dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Shape parsed T5 steps into the same view contract as the reference flow."""
+    grouped: dict[str, list[dict[str, Any]]] = {phase: [] for phase in PHASES}
+    for index, item in enumerate(steps, start=1):
+        phase = item.get("phase")
+        if phase not in grouped:
+            continue
+        techniques = []
+        for technique in item.get("techniques", []):
+            match = technique_map.get(technique)
+            techniques.append(
+                {
+                    "text": technique,
+                    "exploit_id": match.get("exploit_id", "") if match else "",
+                    "exploit_description": match.get("description", "") if match else "",
+                    "score": match.get("score", 0.0) if match else 0.0,
+                }
+            )
+        grouped[phase].append(
+            {
+                "step": index,
+                "description": item.get("description", ""),
+                "techniques": techniques,
+            }
+        )
+    return [{"phase": phase, "steps": grouped[phase]} for phase in PHASES]
+
+
 def create_app(
     dataset_dir: str | Path = "data/processed/reproduction",
     predictions_path: str | Path | None = None,
     technique_map_path: str | Path | None = None,
+    checkpoint_path: str | Path | None = None,
+    generator: Any | None = None,
 ) -> Flask:
     root = Path(dataset_dir)
     try:
@@ -137,6 +178,19 @@ def create_app(
     )
     predictions = _load_predictions(predictions_file)
     technique_map = _load_technique_map(technique_file)
+
+    if generator is None:
+        candidate = Path(checkpoint_path or DEFAULT_T5_CHECKPOINT)
+        if candidate.is_file():
+            candidate = candidate.parent
+        if candidate.is_dir() and (candidate / "model.safetensors").is_file():
+            try:
+                from vuln2action.generation.t5 import T5Generator
+            except ImportError:
+                pass
+            else:
+                generator = T5Generator(checkpoint=candidate)
+
     fallback_selector = TfidfCapecSelector(dataset.capecs)
 
     app = Flask(__name__, template_folder=str(Path(__file__).parent / "templates"))
@@ -183,6 +237,39 @@ def create_app(
             ),
             reference_is_sample=not bool(cve_id),
         )
+        if generator is not None:
+            try:
+                from vuln2action.domain import CveRecord
+
+                t5_cve = CveRecord(
+                    cve_id=cve_id or "(description input)",
+                    description=description,
+                    cwe=[selected_id],
+                )
+                flow = generator.generate_flow(t5_cve, [])
+                generated = _generated_flow_view(flow.steps, technique_map)
+                if any(item["steps"] for item in generated):
+                    generation = build_generation_view(
+                        provider="t5",
+                        status="generated",
+                        generated_flow=generated,
+                        reason=(
+                            "observed generated – chưa validated. Checkpoint epoch 5; "
+                            "không phải kết quả đã xác thực bởi lab."
+                        ),
+                    )
+                else:
+                    generation = build_generation_view(
+                        provider="t5",
+                        status="failed",
+                        reason="model produced no Explore/Experiment/Exploit steps",
+                    )
+            except Exception as exc:  # noqa: BLE001 - the read-only GUI must stay available
+                generation = build_generation_view(
+                    provider="t5",
+                    status="failed",
+                    reason=f"T5 generation failed: {exc}",
+                )
         return {
             "cve_id": cve_id or "(description input)",
             "description": description,

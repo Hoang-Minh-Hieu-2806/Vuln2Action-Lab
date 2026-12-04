@@ -85,6 +85,7 @@
 
     {% if result.generated_flow %}
     <h3>Generated flow ({{ result.generation_status.provider }})</h3>
+    <p class="muted">observed generated – chưa validated. Không phải kết quả đã xác thực bởi lab.</p>
     {{ render_flow(result.generated_flow) }}
     {% else %}
     <p class="muted">No generated flow is available. The flow below is a CAPEC reference flow, not T5 output.</p>

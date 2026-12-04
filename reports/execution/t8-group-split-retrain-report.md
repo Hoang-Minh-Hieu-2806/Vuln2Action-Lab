@@ -64,3 +64,24 @@ To be filled from `data/external/t8_group_split_outputs/group_split_test_metrics
 - Before metrics: **group-split artifact verified; research claim still pending**.
 - After metrics: update claims only if the run used the generated train split and evaluated the fixed test once.
 - Do not call result paper-comparable, independent human evaluation, or full reproduction without matching protocol evidence.
+
+## 7. Credential gate — BLOCKED (2026-12-03)
+
+- `~/.kaggle/kaggle.json` measured locally: username `minhiw`, key length 32 (legacy format). It is not the `alexdannguyen` credential.
+- The `KGAT_...` token supplied in this session authenticates, but returns `403 Forbidden` for `alexdannguyen/v2a-t8-group-split` and `Permission denied` for `alexdannguyen/v2a-t5-group-split-retrain`.
+- No credential was edited. No checkpoint-4158 weights and no T8 metrics were downloaded.
+- Status: **BLOCKED**. Group-split numbers remain PENDING; they must not be replaced by estimates or by the leaked validation BLEU 0.4802.
+
+## 8. Two-session execution plan (code ready, Kaggle blocked)
+
+The single-kernel notebook timed out during evaluation and produced no usable output. Execution is now split:
+
+- Session 1 (train only): `notebooks/kaggle/t5_group_split_train/`. Saves `final/` weights, tokenizer and `checkpoint_manifest.json` with SHA-256 of every required file; prints `TRAIN_OUTPUT_READY`. It never calls `evaluate_t5.py`.
+- Session 2 (eval only): `notebooks/kaggle/t5_group_split_eval/`. Loads the checkpoint from the session-1 Kaggle dataset, evaluates the fixed test split exactly once, and prints `EVAL_OUTPUT_READY`.
+- `scripts/train_t5.py` verifies the saved artifacts before reporting success; `scripts/evaluate_t5.py` streams `predictions.jsonl` per batch and maintains `eval_status.json`, so a later timeout still leaves inspectable output.
+
+Protocol: `docs/evaluation/t5-two-session-protocol.md`. Status: implemented and unit-tested locally.
+
+Update 2026-12-03: the current Kaggle credential is `phamquang0606`. It still cannot read the `alexdannguyen` kernel, but it **can** read `alexdannguyen/v2a-t8-group-split`; the three split artifacts were downloaded and their SHA-256 values match section 2 exactly (`fa726c86…`, `ec317eb0…`, `98390957…`). The old `alexdanngyen` kernel is abandoned, not deleted (no permission to delete it).
+
+The new run starts from `t5-base` with **no resume** from checkpoint 3465/4158, on the frozen group-disjoint train split only. Version 1 failed immediately because the notebook lacked a `kernelspec`; metadata and cell ids were fixed and version 2 is **RUNNING** at `phamquang0606/v2a-t5-group-split-train-only`. Test rows are not touched in this session. No group-split metric is claimed until the eval session finishes and its artifact is downloaded.

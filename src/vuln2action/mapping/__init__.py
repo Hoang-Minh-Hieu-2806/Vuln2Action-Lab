@@ -14,6 +14,7 @@ from vuln2action.mapping.evaluate import (
 )
 from vuln2action.mapping.exploit import (
     ExploitMatch,
+    SbertExploitMapper,
     Word2VecExploitMapper,
     normalize_mapping,
 )
@@ -24,6 +25,7 @@ from vuln2action.mapping.word2vec import Word2VecCapecSelector
 __all__ = [
     "CapecSelector",
     "ExploitMatch",
+    "SbertExploitMapper",
     "SelectionDataset",
     "TfidfCapecSelector",
     "Word2VecCapecSelector",
