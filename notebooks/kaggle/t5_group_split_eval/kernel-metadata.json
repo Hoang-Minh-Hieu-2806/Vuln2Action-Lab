@@ -1,6 +1,6 @@
 {
   "id": "phamquang0606/v2a-t5-group-split-eval-only",
-  "title": "V2A T5 group split - evaluate only",
+  "title": "V2A T5 group split - eval only",
   "code_file": "kaggle_t5_group_split_eval.ipynb",
   "language": "python",
   "kernel_type": "notebook",
