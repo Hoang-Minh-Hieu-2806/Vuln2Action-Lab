@@ -7,7 +7,9 @@ code. Bind it to 127.0.0.1 only.
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -180,7 +182,8 @@ def create_app(
     technique_map = _load_technique_map(technique_file)
 
     if generator is None:
-        candidate = Path(checkpoint_path or DEFAULT_T5_CHECKPOINT)
+        requested = checkpoint_path or os.environ.get("V2A_GUI_CHECKPOINT")
+        candidate = Path(requested) if requested else DEFAULT_T5_CHECKPOINT
         if candidate.is_file():
             candidate = candidate.parent
         if candidate.is_dir() and (candidate / "model.safetensors").is_file():
@@ -328,6 +331,22 @@ def create_app(
     return app
 
 
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--checkpoint",
+        default=None,
+        help=(
+            "Local T5 checkpoint directory. Defaults to $V2A_GUI_CHECKPOINT. "
+            "Without either, the GUI stays read-only/reference-only."
+        ),
+    )
+    parser.add_argument("--port", type=int, default=5000)
+    args = parser.parse_args(argv)
+    app = create_app(checkpoint_path=args.checkpoint)
+    app.run(host="127.0.0.1", port=args.port, debug=False)
+    return 0
+
+
 if __name__ == "__main__":
-    app = create_app()
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    raise SystemExit(main())

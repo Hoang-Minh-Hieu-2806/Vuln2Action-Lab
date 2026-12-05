@@ -103,10 +103,10 @@ Freeze independent set tại `docs/evaluation/capec-independent-freeze.md`
 | CAPEC Top-1 (120, circular) | 87/100 | không dùng làm bằng chứng độc lập |
 | CAPEC Top-1 (independent, TF-IDF) | 0,3333 all / 0,5833 reachable | 21 case, coverage 12/21 |
 | Stage 1 BLEU/ROUGE | BLEU 0,4802; ROUGE-L F1 0,5659 | 11,089 validation rows, resume 3465→4158, epoch 6; observed validation, leakage 11,083/11,089, không generalization |
-| SBERT retrieval | module `SbertExploitMapper` hiện thực, chưa chạy mapping | Chưa thay Word2Vec trong `map_techniques_exploitdb.py`; không tải mã exploit |
+| SBERT retrieval | Đã chạy `--mapper sbert`: 665 technique → 45.538 mô tả | Chỉ mô tả + `file_path`; không tải mã exploit; chưa phải §2.4 đầy đủ |
 | Stage 2 CVE-only | Có lượt chạy cũ gặp `NaN`/collapse, **không dùng được** | Chưa có metrics hợp lệ của lượt mới. Xem [báo cáo chạy thử](paper-p0-results-vi.md). |
-| SBERT description mapping | module `SbertExploitMapper` hiện thực | Chỉ mô tả + `file_path`; KHÔNG tải mã exploit; chưa phải §2.4 đầy đủ |
-| GUI generated-flow | wiring có sẵn (`checkpoint_path` / inject `generator`), default `unavailable` | Checkpoint `stage1_ttalgies/.../checkpoint-3465/model.safetensors` không có local; demo vẫn reference-only, chưa sinh T5 flow |
+| SBERT description mapping | `data/processed/reproduction/flow_dataset_stage2_sbert/` | mean cosine 0,5098; threshold 0,0 đóng băng trước eval; KHÔNG tải mã exploit |
+| GUI generated-flow | Đã nối checkpoint T8 local `data/external/t8_checkpoint/final`, smoke test `status=generated`, đủ 3 phase | Nhãn "observed generated – chưa validated"; demo freeze vẫn SIMULATED/reference-only |
 | T8 fixed test | Sentence BLEU 0,1640, corpus BLEU 0,2581, ROUGE-1 F1 0,4036, ROUGE-2 F1 0,1923, ROUGE-L F1 0,2808 | 8.303 CVE, không trùng nhóm với train hoặc validation theo manifest, 5 epoch trên 2×T4 |
 | Group-split validation (lần chạy nhầm) | BLEU 0,2033; ROUGE-L F1 0,2895; 5.736 rows | Do notebook cũ ghi cả 3 split; **không phải test**, chỉ để đối chiếu |
 
@@ -124,8 +124,8 @@ Không gọi là 3 chuyên gia, không tái tạo Table 6 của paper.
 - T4 x2 thay A100 32GB.
 - Local exploit code không được đưa vào Kaggle hay evidence công khai.
 - CI chưa kiểm chứng Docker lab integration (2 test skip).
-- SBERT mới ánh xạ technique → mô tả/đường dẫn ExploitDB; chưa truy xuất code, không gọi là hoàn thành §2.4.
-- GUI có wiring generated-flow nhưng checkpoint 3465 theo path yêu cầu không có local; mặc định vẫn hiển thị reference flow.
+- SBERT đã ánh xạ technique → mô tả/đường dẫn ExploitDB; chưa truy xuất code, không gọi là hoàn thành §2.4.
+- GUI đã có generated-flow với checkpoint T8 local, nhưng demo freeze vẫn dùng SIMULATED/reference flow; output sinh được dán nhãn "observed generated – chưa validated".
 - Bộ kết quả đánh giá T8 có trong Git. Báo cáo T8 ghi checkpoint của lượt
   huấn luyện mới được lưu trên Kaggle.
 
@@ -138,15 +138,15 @@ Không gọi là 3 chuyên gia, không tái tạo Table 6 của paper.
 | BLEU 0,7589 (Bảng 5) | T8 test sentence BLEU 0,1640, corpus BLEU 0,2581 | Dữ liệu và giao thức đánh giá khác nhau | [Metrics T8](../data/external/t8_full_eval_output/t5_group_split_test_eval/metrics.json) |
 | 3 chuyên gia | 1 advisor reviewer | Khác số reviewer | `docs/human-evaluation/protocol.md` |
 | CAPEC 89/100 | 87/100; independent TF-IDF 0,3333 | Thấp hơn và đảo chiều ranker | `docs/capec-selection-report-vi.md`, `docs/analysis.md` |
-| SBERT + threshold | module `SbertExploitMapper` hiện thực, script vẫn dùng Word2Vec | Chưa chạy mapping bằng SBERT; không tải mã exploit | `src/vuln2action/mapping/exploit.py`, `scripts/map_techniques_exploitdb.py` |
+| SBERT + threshold | Đã chạy `--mapper sbert` bằng `all-MiniLM-L6-v2`, threshold 0,0 | Chỉ mô tả + `file_path`; chưa retrieve code; không paper-comparable | `scripts/map_techniques_exploitdb.py`, `data/processed/reproduction/flow_dataset_stage2_sbert/flow_stats.json` |
 | Flask GUI với generated flow | wiring có sẵn (`checkpoint_path`/inject `generator`), default `unavailable` | Checkpoint 3465/4158 không có local; demo vẫn reference-only | `gui/app.py`, `gui/templates/index.html` |
 | 80% train / 20% validation | T8 chia theo nhóm với 41.381 dòng train, 5.736 validation và 8.303 test | Nhóm báo cáo điểm trên tập test cố định | [Báo cáo T8](../reports/execution/t8-group-split-retrain-report.md) |
 
 ## 15. Future work
 
-Chạy mapping SBERT thật (gắn `--mapper` vào script, threshold đóng băng), nối
-checkpoint T5 vào GUI có nhãn observed, huấn luyện Stage 2 trên holdout **mới**
-(không dùng lại test T8 đã tiêu), human eval 3 reviewer, FLAN-T5 + đo tài nguyên.
+Huấn luyện Stage 2 trên holdout **mới** (không dùng lại test T8 đã tiêu), human
+eval 3 reviewer, FLAN-T5 + đo tài nguyên. SBERT mapping và GUI generated-flow đã
+xong ở mức observed; phần còn thiếu của §2.4 là retrieve code từ ExploitDB.
 Lab `cve-002/003` chỉ làm nếu còn thời gian.
 
 ## Cấm khi hoàn thiện báo cáo

@@ -11,7 +11,7 @@ Câu trả lời ngắn, có dẫn chứng. Không phóng đại thành quả.
 Package/CLI, retrieval TF-IDF/Word2Vec/semantic, CVE→CAPEC mapping, rule-based generation, T5 training/eval scripts, planner/executor/validator, evidence/provenance, GUI và evaluation harness. Xem `README.md:62-87`, `docs/roadmap.md`.
 
 **3. Phần nào chưa tái hiện?**  
-Các mục còn thiếu kết quả gồm phép đo SBERT theo giao thức bài gốc, metrics hợp lệ của Stage 2 và đánh giá với ba chuyên gia. T8 đã có kết quả test chia theo nhóm. Xem [báo cáo sai lệch](../paper-deviation-report-vi.md) và [kết quả T8](../../data/external/t8_full_eval_output/README.md).
+Các mục còn thiếu kết quả gồm bước retrieve code của §2.4 (mới chỉ ánh xạ mô tả/đường dẫn bằng SBERT), metrics hợp lệ của Stage 2 và đánh giá với ba chuyên gia. T8 đã có kết quả test chia theo nhóm. Xem [báo cáo sai lệch](../paper-deviation-report-vi.md) và [kết quả T8](../../data/external/t8_full_eval_output/README.md).
 
 **4. Tại sao chưa thể claim full paper reproduction?**  
 Nhóm tự dựng dữ liệu từ nguồn công khai, chia theo nhóm văn bản đích và chấm trên tập test T8 đã giữ riêng. Paper báo cáo phép chia 80/20 train/validation. Số epoch, phần cứng và trạng thái đánh giá chuyên gia cũng khác. Xem [báo cáo sai lệch](../paper-deviation-report-vi.md).
