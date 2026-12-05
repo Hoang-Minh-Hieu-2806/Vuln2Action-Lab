@@ -5,16 +5,16 @@ Câu trả lời ngắn, có dẫn chứng. Không phóng đại thành quả.
 ## Research
 
 **1. Đồ án khác gì Vuln2Action paper?**  
-Đồ án triển khai lại pipeline local: ingest → retrieval → generation → lab → evidence, nhưng không tái hiện toàn bộ paper: phần cứng T4 x2 thay A100, 6 epoch thay 50, human eval 1 advisor thay 3 chuyên gia, group-split chưa có. Xem `docs/paper-deviation-report-vi.md:120-129`, `docs/defense/limitations-slide.md:24-35`.
+Đồ án tái triển khai từng khâu của phương pháp và bổ sung lab cùng hồ sơ bằng chứng. T8 huấn luyện 5 epoch trên 2×T4 và dùng tập test chia theo nhóm. Các kết quả được báo cáo theo giao thức của đồ án. Xem [báo cáo sai lệch](../paper-deviation-report-vi.md).
 
 **2. Phần nào nhóm tự triển khai?**  
 Package/CLI, retrieval TF-IDF/Word2Vec/semantic, CVE→CAPEC mapping, rule-based generation, T5 training/eval scripts, planner/executor/validator, evidence/provenance, GUI và evaluation harness. Xem `README.md:62-87`, `docs/roadmap.md`.
 
 **3. Phần nào chưa tái hiện?**  
-SBERT, Stage 2 chạy thật, `cve-002/003`, 3-expert human eval, 50 epoch A100, group-disjoint holdout, Docker CI xanh trên GitHub. Xem `docs/defense/limitations-slide.md:24-35`, `docs/paper-deviation-report-vi.md:100-129`.
+Các mục còn thiếu kết quả gồm phép đo SBERT theo giao thức bài gốc, metrics hợp lệ của Stage 2 và đánh giá với ba chuyên gia. T8 đã có kết quả test chia theo nhóm. Xem [báo cáo sai lệch](../paper-deviation-report-vi.md) và [kết quả T8](../../data/external/t8_full_eval_output/README.md).
 
 **4. Tại sao chưa thể claim full paper reproduction?**  
-Vì không có đủ artifact cho protocol paper: leakage 11,083/11,089, không independent test, không group-split, không human eval 3 chuyên gia. Xem `docs/defense/defense-claims-vi.md`, `docs/evaluation/t5-group-split-plan.md:3`.
+Nhóm tự dựng dữ liệu từ nguồn công khai, chia theo nhóm văn bản đích và chấm trên tập test T8 đã giữ riêng. Paper báo cáo phép chia 80/20 train/validation. Số epoch, phần cứng và trạng thái đánh giá chuyên gia cũng khác. Xem [báo cáo sai lệch](../paper-deviation-report-vi.md).
 
 ## Dataset
 
@@ -56,13 +56,14 @@ Input là CVE description/context, `target_field=target`, max input/target 512/5
 F1 dựa trên longest common subsequence giữa candidate và reference, đo trùng chuỗi từ. Xem `evaluation/generation/metrics.py:1-12`.
 
 **16. Tại sao BLEU 0.4802 chưa chứng minh generalization?**  
-Vì đây là observed validation result trên split có leakage 11,083/11,089; không có group-disjoint holdout. Xem `docs/defense/defense-claims-vi.md`, `docs/evaluation/t5-group-split-plan.md:11-14`.
+Điểm 0,4802 thuộc lượt validation cũ có 11.083/11.089 văn bản đích trùng nguyên văn với train. Kết quả trên tập test chia theo nhóm của T8 là một phép đo riêng. Xem [báo cáo T8](../../reports/execution/t8-group-split-retrain-report.md).
 
 **17. Leakage ảnh hưởng kết quả ra sao?**  
 Nó khiến BLEU đo template recall trên flow đã thấy, không đo khả năng xử lý CVE chưa từng gặp. Xem `docs/evaluation/t5-group-split-plan.md:11-14`.
 
-**18. Tại sao chưa có group-split evaluation?**  
-Vì plan mới ở mức `PLAN ONLY`; dự án không đổi dataset/split, không retrain trong đợt này. Xem `docs/evaluation/t5-group-split-plan.md:3-33`.
+**18. Kết quả test chia theo nhóm của T8 là bao nhiêu?**
+
+T8 chấm đủ 8.303 CVE, đạt sentence BLEU 0,1640, corpus BLEU 0,2581 và ROUGE-L F1 0,2808. Các mã CVE trong tệp dự đoán khớp tập test đã khóa. Xem [kết quả T8](../../data/external/t8_full_eval_output/README.md).
 
 ## System
 
@@ -103,5 +104,6 @@ Cần `splits.json` chuẩn, 20 workflow output, 1 advisor reviewer, protocol/ru
 **29. T6 Docker CI cần những gì?**  
 Cần job riêng với `V2A_DOCKER_TESTS=1`, một GitHub run xanh, cleanup luôn chạy; không `continue-on-error`. Xem `docs/defense/limitations-slide.md:37-45`, `reports/next-action-roadmap.md:155-156`.
 
-**30. T8 Group Split sẽ cải thiện evaluation như thế nào?**  
-Nó tạo manifest group-disjoint theo normalized target/near-duplicate, test cố định dùng một lần, kèm overlap report và hash; khi đó BLEU/ROUGE mới phản ánh unseen attack flow thay vì template recall. Xem `docs/evaluation/t5-group-split-plan.md:16-32,62-75`.
+**30. Vì sao T8 chỉ có 18 đầu ra khác nhau?**
+
+Tập test có 17 văn bản tham chiếu khác nhau vì nhiều CVE dùng chung đáp án CAPEC. Trong 9/17 nhóm tham chiếu, một đầu ra chiếm hơn nửa số dự đoán. Mức độ lặp này mô tả hành vi quan sát được. Nguyên nhân cụ thể trong huấn luyện còn chưa xác định. Xem [báo cáo sai lệch](../paper-deviation-report-vi.md).
