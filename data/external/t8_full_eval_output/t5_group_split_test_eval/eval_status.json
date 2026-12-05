@@ -1,0 +1,10 @@
+{
+  "status": "COMPLETE",
+  "checkpoint": "/kaggle/input/datasets/ttalgies/v2a-t8-train-output/final",
+  "split": "validation",
+  "target_field": "target",
+  "rows_total": 8303,
+  "rows_written": 8303,
+  "metrics": "metrics.json",
+  "predictions": "predictions.jsonl"
+}
