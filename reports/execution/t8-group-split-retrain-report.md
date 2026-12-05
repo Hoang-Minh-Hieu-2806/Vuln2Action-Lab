@@ -59,6 +59,11 @@ Artifact: `data/external/t8_group_split_test_outputs/t5_group_split_outputs/grou
 | ROUGE-2 F1 | 0,1923 |
 | ROUGE-L F1 | 0,2808 |
 | Evaluated rows | **8.303 (fixed test)** |
+| Unique predictions / rows | **18 / 8.303 (0,0022)** |
+| Rows with all three phases | 7.265 / 8.303 (0,875) |
+| Mean generated words | 265,1 |
+
+Measured from `data/external/t8_group_split_test_outputs/t5_group_split_test_eval/predictions.jsonl` after download. The very low distinct-prediction ratio indicates severe mode collapse: the structural format is learned (87,5% have all three phases) but the content barely varies with the CVE.
 
 Earlier mistaken run (version 1, notebook bug) scored the 5.736-row **validation** group: BLEU 0,2033, ROUGE-1 F1 0,4515, ROUGE-2 F1 0,1944, ROUGE-L F1 0,2895; artifact `data/external/t8_group_split_outputs/t5_group_split_outputs/group_split_test_metrics.json` (SHA-256 `c7f1455e…2a51f`). It is group-disjoint but is NOT the test result.
 
