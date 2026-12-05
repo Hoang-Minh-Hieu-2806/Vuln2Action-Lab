@@ -101,7 +101,8 @@ Freeze independent set tại `docs/evaluation/capec-independent-freeze.md`
 | Stage 2 CVE-only | chưa chạy | chờ checkpoint stage 1 |
 | SBERT description mapping | module `SbertExploitMapper` hiện thực | Chỉ mô tả + `file_path`; KHÔNG tải mã exploit; chưa phải §2.4 đầy đủ |
 | GUI generated-flow | wiring có sẵn (`checkpoint_path` / inject `generator`), default `unavailable` | Checkpoint `stage1_ttalgies/.../checkpoint-3465/model.safetensors` không có local; demo vẫn reference-only, chưa sinh T5 flow |
-| Group-split validation (mới) | BLEU 0,2033; ROUGE-L F1 0,2895; 5.736 rows | Group-disjoint, không leakage; **là validation, chưa phải test 8.303**; không paper-comparable |
+| Group-split fixed test (mới) | BLEU 0,1640; ROUGE-1 F1 0,4036; ROUGE-2 F1 0,1923; ROUGE-L F1 0,2808; 8.303 rows | Group-disjoint, không leakage, chấm đúng 1 lần; không paper-comparable (5/50 epoch, ~176 CAPEC, T4) |
+| Group-split validation (lần chạy nhầm) | BLEU 0,2033; ROUGE-L F1 0,2895; 5.736 rows | Do notebook cũ ghi cả 3 split; **không phải test**, chỉ để đối chiếu |
 
 ## 12. Human evaluation
 
