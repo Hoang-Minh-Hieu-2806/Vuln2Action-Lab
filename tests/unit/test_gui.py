@@ -84,7 +84,12 @@ def _build_dataset(root: Path) -> tuple[Path, Path]:
 
 def test_gui_health_and_analyze_api(tmp_path: Path):
     predictions, technique_map = _build_dataset(tmp_path)
-    app = create_app(tmp_path, predictions_path=predictions, technique_map_path=technique_map)
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        checkpoint_path=tmp_path / "missing-checkpoint",
+    )
     client = app.test_client()
 
     health = client.get("/health")
@@ -106,7 +111,12 @@ def test_gui_health_and_analyze_api(tmp_path: Path):
 
 def test_gui_form_and_unknown_cve(tmp_path: Path):
     predictions, technique_map = _build_dataset(tmp_path)
-    app = create_app(tmp_path, predictions_path=predictions, technique_map_path=technique_map)
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        checkpoint_path=tmp_path / "missing-checkpoint",
+    )
     client = app.test_client()
 
     page = client.get("/")
