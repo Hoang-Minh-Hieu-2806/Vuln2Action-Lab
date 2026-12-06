@@ -1,0 +1,57 @@
+# T5 Stage 2 — protocol tách 2 phiên
+
+## Phạm vi
+
+Stage 2 fine-tune T5 trên **mô tả ExploitDB đã được ánh xạ bằng SBERT** (`target_exploit_techniques`), khác với stage 1 sinh full flow (`target`). Đây là protocol riêng; không trộn số liệu với stage 1 hay hybrid.
+
+## Dữ liệu
+
+- Nguồn: `data/processed/reproduction/flow_dataset_stage2_sbert/` (665 technique → 45.538 mô tả, threshold SBERT 0,0, mean cosine 0,5098).
+- Split: `scripts/build_group_split.py --seed 43 --threshold 0,85 --validation-ratio 0,1 --test-ratio 0,1` trên `target_exploit_techniques`.
+- Manifest SHA-256: `ebd8adeacf76eb39a0e35b6b63f2349ff77ddcc1259ffc8512718e978778c2d6`.
+- 139 group, status `GROUP_DISJOINT`, overlap 0.
+- Số dòng: train **44.684**, validation **619**, test **10.117**.
+- Dataset Kaggle: `ttalgies/v2a-stage2-split`.
+
+**Test T8 seed 42 đã tiêu ở stage 1 không được dùng lại.** Stage 2 dùng test seed 43 hoàn toàn khác.
+
+## Cấu hình
+
+| Hạng mục | Giá trị |
+|---|---|
+| Model | `t5-base` |
+| Target field | `target_exploit_techniques` |
+| Max input / target | 512 / **128** |
+| Batch / GPU | 8 × 2 GPU × grad 4 |
+| LR / optimizer | 5e-5 / AdamW |
+| Lịch / thực chạy | 50 epoch / dừng epoch 5 |
+| Precision | FP32 (`--no-fp16`) |
+| Resume | không (train từ `t5-base`) |
+
+## Notebooks
+
+| Notebook | Vai trò |
+|---|---|
+| `notebooks/kaggle/t5_stage2_train/` | train-only; lưu `final/` + `checkpoint_manifest.json`; in `TRAIN_OUTPUT_READY` |
+| `notebooks/kaggle/t5_stage2_eval/` | eval-only; đọc checkpoint từ `ttalgies/v2a-stage2-train-output`; chấm test 10.117 đúng 1 lần; in `EVAL_OUTPUT_READY` |
+
+## Thứ tự chạy
+
+```powershell
+kaggle kernels push -p notebooks/kaggle/t5_stage2_train
+# đợi COMPLETE + TRAIN_OUTPUT_READY
+
+# tạo dataset từ /kaggle/working/t5_stage2_outputs
+# -> ttalgies/v2a-stage2-train-output, cập nhật dataset_sources nếu cần
+
+kaggle kernels push -p notebooks/kaggle/t5_stage2_eval
+# đợi COMPLETE + EVAL_OUTPUT_READY
+
+kaggle kernels output ttalgies/v2a-t5-stage2-eval-only -p data/external/t5_stage2_outputs
+```
+
+## Nghiêm cấm
+
+- Không tune trên test seed 43 đã chấm.
+- Không gọi kết quả stage 2 là paper-comparable hay human evaluation.
+- Không nói SBERT đã hoàn thành §2.4 (vẫn thiếu retrieve code từ ExploitDB).

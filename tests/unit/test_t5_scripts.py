@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
-from scripts.train_t5 import _latest_checkpoint, _training_arguments
+import pytest
+
+from scripts.train_t5 import _latest_checkpoint, _training_arguments, _write_output_manifest
 
 
 class _OldTrainingArguments:
@@ -32,3 +35,28 @@ def test_latest_checkpoint_uses_numeric_step_order(tmp_path: Path):
 
     assert _latest_checkpoint(tmp_path) == str(tmp_path / "checkpoint-500")
     assert _latest_checkpoint(tmp_path / "missing") is None
+
+
+def test_output_manifest_hashes_checkpoint_files(tmp_path: Path) -> None:
+    final_dir = tmp_path / "final"
+    final_dir.mkdir()
+    (tmp_path / "training_config.json").write_text("{}", encoding="utf-8")
+    (final_dir / "model.safetensors").write_bytes(b"weights")
+    (final_dir / "config.json").write_text("{}", encoding="utf-8")
+    (final_dir / "tokenizer.json").write_text("{}", encoding="utf-8")
+    (final_dir / "tokenizer_config.json").write_text("{}", encoding="utf-8")
+
+    manifest = _write_output_manifest(tmp_path, {"global_step": 4158})
+
+    assert manifest["status"] == "COMPLETE"
+    assert manifest["global_step"] == 4158
+    assert (
+        manifest["files"]["final/model.safetensors"]["sha256"]
+        == hashlib.sha256(b"weights").hexdigest()
+    )
+    assert (tmp_path / "checkpoint_manifest.json").is_file()
+
+
+def test_output_manifest_rejects_missing_weights(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit):
+        _write_output_manifest(tmp_path, {})

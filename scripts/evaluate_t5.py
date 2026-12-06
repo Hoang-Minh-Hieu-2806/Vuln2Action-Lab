@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from contextlib import nullcontext
@@ -20,6 +21,14 @@ from vuln2action.config import project_root
 def _resolve(path: str | Path) -> Path:
     resolved = Path(path)
     return resolved if resolved.is_absolute() else project_root() / resolved
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _require_eval_deps() -> tuple[Any, ...]:
@@ -108,9 +117,31 @@ def main(argv: list[str] | None = None) -> int:
     model.eval()
     fp16 = bool(args.fp16 and torch.cuda.is_available())
 
+    output_dir = _resolve(args.output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    status_path = output_dir / "eval_status.json"
+    predictions_path = output_dir / "predictions.jsonl"
+    status_path.write_text(
+        json.dumps(
+            {
+                "status": "RUNNING",
+                "checkpoint": str(checkpoint),
+                "split": args.split,
+                "target_field": args.target_field,
+                "rows_total": len(raw),
+                "rows_written": 0,
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
     predictions: list[str] = []
     references: list[str] = []
     rows: list[dict[str, str]] = []
+    prediction_handle = predictions_path.open("w", encoding="utf-8")
     for start in range(0, len(raw), args.batch_size):
         batch = raw[start : start + args.batch_size]
         if args.include_capec:
@@ -143,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
         decoded = tokenizer.batch_decode(generated, skip_special_tokens=True)
         predictions.extend(decoded)
         references.extend(batch[args.target_field])
-        rows.extend(
+        new_rows = [
             {
                 "cve_id": cve_id,
                 "input": input_text,
@@ -157,7 +188,40 @@ def main(argv: list[str] | None = None) -> int:
                 decoded,
                 strict=True,
             )
+        ]
+        rows.extend(new_rows)
+        for row in new_rows:
+            prediction_handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        prediction_handle.flush()
+        status_path.write_text(
+            json.dumps(
+                {
+                    "status": "RUNNING",
+                    "checkpoint": str(checkpoint),
+                    "split": args.split,
+                    "target_field": args.target_field,
+                    "rows_total": len(raw),
+                    "rows_written": len(rows),
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+            + "\n",
+            encoding="utf-8",
         )
+
+    prediction_handle.close()
+    if not rows:
+        status_path.write_text(
+            json.dumps(
+                {"status": "FAILED", "reason": "no rows evaluated"},
+                indent=2,
+                ensure_ascii=False,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        raise SystemExit("no rows evaluated")
 
     # The paper reports BLEU on a 0-1 scale and Algorithm 2 averages the
     # per-sample BLEU.  Keep corpus BLEU as a secondary, stricter metric.
@@ -186,11 +250,6 @@ def main(argv: list[str] | None = None) -> int:
         )
         rouge[name] = rouge[f"{name}_f1"]
 
-    output_dir = _resolve(args.output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    with (output_dir / "predictions.jsonl").open("w", encoding="utf-8") as handle:
-        for row in rows:
-            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
     metrics = {
         "checkpoint": str(checkpoint),
         "split": args.split,
@@ -216,11 +275,50 @@ def main(argv: list[str] | None = None) -> int:
         "fp16": fp16,
         "num_beams": args.num_beams,
     }
-    (output_dir / "metrics.json").write_text(
-        json.dumps(metrics, indent=2, ensure_ascii=False),
+    metrics_path = output_dir / "metrics.json"
+    metrics_path.write_text(
+        json.dumps(metrics, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    status_path.write_text(
+        json.dumps(
+            {
+                "status": "COMPLETE",
+                "checkpoint": str(checkpoint),
+                "split": args.split,
+                "target_field": args.target_field,
+                "rows_total": len(raw),
+                "rows_written": len(rows),
+                "metrics": "metrics.json",
+                "predictions": "predictions.jsonl",
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (output_dir / "eval_manifest.json").write_text(
+        json.dumps(
+            {
+                "status": "COMPLETE",
+                "checkpoint": str(checkpoint),
+                "files": {
+                    name: {
+                        "bytes": (output_dir / name).stat().st_size,
+                        "sha256": _sha256(output_dir / name),
+                    }
+                    for name in ("metrics.json", "predictions.jsonl", "eval_status.json")
+                },
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
         encoding="utf-8",
     )
     print(json.dumps(metrics, indent=2, ensure_ascii=False))
+    print(f"EVAL_OUTPUT_READY {output_dir}", flush=True)
     return 0
 
 

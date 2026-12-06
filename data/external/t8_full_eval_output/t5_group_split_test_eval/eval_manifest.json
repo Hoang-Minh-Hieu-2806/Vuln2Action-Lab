@@ -1,0 +1,18 @@
+{
+  "status": "COMPLETE",
+  "checkpoint": "/kaggle/input/datasets/ttalgies/v2a-t8-train-output/final",
+  "files": {
+    "metrics.json": {
+      "bytes": 805,
+      "sha256": "f896bf61d97b3ca74fc29ec16cc0d04aca2581a257bde9768b17d8e7c4805d99"
+    },
+    "predictions.jsonl": {
+      "bytes": 32072231,
+      "sha256": "154237781f911ea67c8a1bf5e535f57d89b0aac5da9c3e9b3fe14a14542d88c7"
+    },
+    "eval_status.json": {
+      "bytes": 270,
+      "sha256": "9ac9840c0bc06ab0e216867ecda1c5970d078d8543be40714b7cabf75006d0d1"
+    }
+  }
+}

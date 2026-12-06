@@ -15,6 +15,7 @@ checkpoint resume are handled by the trainer. It does not execute exploit code.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import inspect
 import json
 import math
@@ -42,6 +43,50 @@ def _latest_checkpoint(output_dir: Path) -> str | None:
         key=lambda path: int(path.name.rsplit("-", 1)[-1]),
     )
     return str(checkpoints[-1]) if checkpoints else None
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _write_output_manifest(output_dir: Path, extras: dict[str, Any]) -> dict[str, Any]:
+    """Verify and hash the files the next (evaluation) session must consume."""
+    final_dir = output_dir / "final"
+    weights = [
+        name for name in ("model.safetensors", "pytorch_model.bin") if (final_dir / name).is_file()
+    ]
+    if not weights:
+        raise SystemExit(f"training output has no model weights under {final_dir}")
+    names = [
+        "training_config.json",
+        f"final/{weights[0]}",
+        "final/config.json",
+        "final/tokenizer.json",
+        "final/tokenizer_config.json",
+    ]
+    missing = [name for name in names if not (output_dir / name).is_file()]
+    if missing:
+        raise SystemExit(f"training output is incomplete, missing: {missing}")
+    manifest = {
+        "status": "COMPLETE",
+        "output_dir": str(output_dir),
+        "files": {
+            name: {
+                "bytes": (output_dir / name).stat().st_size,
+                "sha256": _sha256(output_dir / name),
+            }
+            for name in names
+        },
+        **extras,
+    }
+    (output_dir / "checkpoint_manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    return manifest
 
 
 def _require_training_deps() -> tuple[Any, ...]:
@@ -382,7 +427,23 @@ def main(argv: list[str] | None = None) -> int:
     if trainer.is_world_process_zero():
         trainer.save_model(str(output_dir / "final"))
         tokenizer.save_pretrained(str(output_dir / "final"))
-        print(f"saved final model to {output_dir / 'final'}")
+        print(f"saved final model to {output_dir / 'final'}", flush=True)
+    if torch.distributed.is_initialized():
+        torch.distributed.barrier()
+    if trainer.is_world_process_zero():
+        manifest = _write_output_manifest(
+            output_dir,
+            {
+                "global_step": int(getattr(trainer.state, "global_step", -1)),
+                "epoch": getattr(trainer.state, "epoch", None),
+                "train_rows": len(tokenized["train"]),
+                "validation_rows": len(tokenized["validation"]),
+            },
+        )
+        print(
+            f"TRAIN_OUTPUT_READY {output_dir} files={len(manifest['files'])}",
+            flush=True,
+        )
     return 0
 
 

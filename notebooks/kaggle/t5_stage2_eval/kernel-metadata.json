@@ -1,0 +1,19 @@
+{
+  "id": "ttalgies/v2a-t5-stage2-eval-only",
+  "title": "V2A T5 stage2 eval only",
+  "code_file": "kaggle_t5_stage2_eval.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "machine_shape": "",
+  "dataset_sources": [
+    "ttalgies/v2a-stage2-split",
+    "ttalgies/v2a-stage2-train-output"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

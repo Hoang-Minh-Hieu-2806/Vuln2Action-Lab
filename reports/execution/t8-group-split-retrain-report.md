@@ -45,22 +45,53 @@ Builder: `scripts/build_group_split.py`. Regression tests: `tests/unit/test_grou
 - Schedule: `num_train_epochs=50`, `stop_after_epoch=5`; no intermediate eval to preserve test holdout.
 - Evaluation: fixed test only, beam 4, batch 4, FP32, run once.
 
-## 5. Metrics — PENDING
+## 5. Metrics — fixed TEST (8.303 rows, evaluated once)
 
-To be filled from `data/external/t8_group_split_outputs/group_split_test_metrics.json` after the kernel completes.
+Kernel `ttalgies/v2a-t5-group-split-eval-only` version 3 is `COMPLETE`. Verified: 8.303 prediction rows, 8.303 unique CVE ids, all 8.303 in the **test** group, 0 in train, 0 in validation. Test has now been evaluated exactly once.
+
+Artifact: `data/external/t8_group_split_test_outputs/t5_group_split_outputs/group_split_test_metrics.json` (SHA-256 `f896bf61…4805d99`); `predictions.jsonl` SHA-256 `15423778…42d88c7`; `eval_status.json` SHA-256 `9ac9840c…75006d0d1`.
 
 | Metric | Value |
 |---|---:|
-| BLEU | PENDING |
-| BLEU corpus | PENDING |
-| ROUGE-1 F1 | PENDING |
-| ROUGE-2 F1 | PENDING |
-| ROUGE-L F1 | PENDING |
-| Distinct predictions / rows | PENDING |
-| Evaluated rows | PENDING |
+| BLEU | **0,1640** |
+| BLEU corpus | 0,2581 |
+| ROUGE-1 F1 | 0,4036 |
+| ROUGE-2 F1 | 0,1923 |
+| ROUGE-L F1 | 0,2808 |
+| Evaluated rows | **8.303 (fixed test)** |
+| Unique predictions / rows | **18 / 8.303 (0,0022)** |
+| Rows with all three phases | 7.265 / 8.303 (0,875) |
+| Mean generated words | 265,1 |
+
+Measured from `data/external/t8_group_split_test_outputs/t5_group_split_test_eval/predictions.jsonl` after download. The very low distinct-prediction ratio indicates severe mode collapse: the structural format is learned (87,5% have all three phases) but the content barely varies with the CVE.
+
+Earlier mistaken run (version 1, notebook bug) scored the 5.736-row **validation** group: BLEU 0,2033, ROUGE-1 F1 0,4515, ROUGE-2 F1 0,1944, ROUGE-L F1 0,2895; artifact `data/external/t8_group_split_outputs/t5_group_split_outputs/group_split_test_metrics.json` (SHA-256 `c7f1455e…2a51f`). It is group-disjoint but is NOT the test result.
 
 ## 6. Verdict
 
-- Before metrics: **group-split artifact verified; research claim still pending**.
-- After metrics: update claims only if the run used the generated train split and evaluated the fixed test once.
-- Do not call result paper-comparable, independent human evaluation, or full reproduction without matching protocol evidence.
+- The 0,1640 figure is the **first group-disjoint, non-leaked fixed-test result**. It is NOT paper-comparable, NOT a human evaluation, and NOT a full reproduction (5/50 epochs, ~176 CAPEC with flow, 2×T4, target field `target`).
+- It is lower than the leaked validation BLEU 0,4802, which is expected: 0,4802 measured memorised duplicate flows.
+- Do not tune decoding, epochs or checkpoints on the test split; it has been consumed.
+
+## 7. Credential gate — BLOCKED (2026-12-03)
+
+- `~/.kaggle/kaggle.json` measured locally: username `minhiw`, key length 32 (legacy format). It is not the `alexdannguyen` credential.
+- The `KGAT_...` token supplied in this session authenticates, but returns `403 Forbidden` for `alexdannguyen/v2a-t8-group-split` and `Permission denied` for `alexdannguyen/v2a-t5-group-split-retrain`.
+- No credential was edited. No checkpoint-4158 weights and no T8 metrics were downloaded.
+- Status at 2026-12-03: **BLOCKED** for the `alexdannguyen` artifacts. Superseded on 2026-12-05 by the fresh two-session run on `ttalgies` (sections 5, 8); the old blocked kernel was abandoned, not used.
+
+## 8. Two-session execution plan (code ready, Kaggle blocked)
+
+The single-kernel notebook timed out during evaluation and produced no usable output. Execution is now split:
+
+- Session 1 (train only): `notebooks/kaggle/t5_group_split_train/`. Saves `final/` weights, tokenizer and `checkpoint_manifest.json` with SHA-256 of every required file; prints `TRAIN_OUTPUT_READY`. It never calls `evaluate_t5.py`.
+- Session 2 (eval only): `notebooks/kaggle/t5_group_split_eval/`. Loads the checkpoint from the session-1 Kaggle dataset, evaluates the fixed test split exactly once, and prints `EVAL_OUTPUT_READY`.
+- `scripts/train_t5.py` verifies the saved artifacts before reporting success; `scripts/evaluate_t5.py` streams `predictions.jsonl` per batch and maintains `eval_status.json`, so a later timeout still leaves inspectable output.
+
+Protocol: `docs/evaluation/t5-two-session-protocol.md`. Status: implemented and unit-tested locally.
+
+Update 2026-12-03: the current Kaggle credential is `phamquang0606`. It still cannot read the `alexdannguyen` kernel, but it **can** read `alexdannguyen/v2a-t8-group-split`; the three split artifacts were downloaded and their SHA-256 values match section 2 exactly (`fa726c86…`, `ec317eb0…`, `98390957…`). The old `alexdanngyen` kernel is abandoned, not deleted (no permission to delete it).
+
+The new run starts from `t5-base` with **no resume** from checkpoint 3465/4158, on the frozen group-disjoint train split only. Version 1 failed immediately because the notebook lacked a `kernelspec`; metadata and cell ids were fixed and version 2 is **RUNNING** at `phamquang0606/v2a-t5-group-split-train-only`. Test rows are not touched in this session. No group-split metric is claimed until the eval session finishes and its artifact is downloaded.
+
+Update 2026-12-04: the train kernel finished epoch 5 and saved a complete `final/` checkpoint (SHA-256 `440c2a9c…b098304`); the kernel status is `ERROR` only because cell 5 expected a `checkpoint_manifest.json` that the old, unpushed `train_t5.py` never wrote. The manifest was regenerated locally from the downloaded files and uploaded with the checkpoint in `ttalgies/v2a-t8-train-output`. The eval kernel `ttalgies/v2a-t5-group-split-eval-only` is `COMPLETE`, but scored validation (5,736 rows) instead of test because the notebook wrote all splits into `flow_validation.jsonl` — see section 5. Commit `67849cd` fixes the notebook to write test rows only; the fixed notebook was pushed as kernel **version 3** and completed with the fixed-test result in section 5. The test group has been evaluated once and must not be reused for tuning.
