@@ -182,6 +182,23 @@ training is deferred until the target/data coverage is fixed. See
 `docs/t5-stage1-paper10-eval-vi.md`, `docs/t5-stage1-eval-vi.md`, and
 `docs/kaggle-t5-training-vi.md`.
 
+Group-disjoint fixed-test results are now available and supersede the leaked
+validation number for any generalization discussion: stage-1 T8 fixed test
+(8,303 rows) reached BLEU 0.1640 / ROUGE-L F1 0.2808 with only 18 unique
+predictions (severe mode collapse), and stage-2 fixed test (10,117 rows)
+reached BLEU 0.2817 / ROUGE-L F1 0.3711. Neither is paper-comparable or a
+human evaluation. See `reports/execution/t8-group-split-retrain-report.md`,
+`data/external/t5_stage2_full_eval_output/README.md`, and
+`docs/paper-deviation-report-vi.md`. SBERT technique→ExploitDB description
+mapping and GUI generated-flow wiring are implemented; GUI output is labelled
+`observed generated – chưa validated`, while the frozen demo remains
+`SIMULATED`/reference-only.
+
+A local CPU resource measurement on 5 CVEs with the epoch-5 checkpoint is saved at
+`data/external/t5_resource_measurement.json` (mean 6,578 s/flow, beam 2, 96 new
+tokens). It is not comparable with the paper's A100 figure of 2,67 s/20 CVEs;
+FLAN-T5 and process-RSS measurement are not implemented.
+
 The operational two-stage pipeline uses the Word2Vec/TF-IDF CAPEC selector and
 the CAPEC-conditioned T5 checkpoint, so inference never receives a gold CAPEC.
 Evaluation is split into an in-distribution `common_predicted` view and

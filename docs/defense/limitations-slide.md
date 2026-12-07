@@ -30,10 +30,12 @@ readiness dimensions into one status.
 - Observed validation: BLEU 0.4802, ROUGE-L F1 0.5659 on 11,089 rows.
 - Leakage 11,083/11,089: not generalization, not independent evaluation,
   not paper-comparable, not successful paper reproduction.
-- Full checkpoint weights are not local; only metadata and log were downloaded.
+- Checkpoint-4158 weights are not local; epoch-5 checkpoint-3465 is local.
 - Human evaluation blocked: no authoritative `splits.json`, no advisor contact.
-- Group-split manifest generated: 171 disjoint groups, overlap 0; group-disjoint
-  retrain is queued, no source dataset changed.
+- Group-split manifest verified: 171 disjoint groups, overlap 0. Fixed test was
+  evaluated once: BLEU 0.1640 / ROUGE-L F1 0.2808 on 8,303 rows, with 18 unique
+  predictions out of 8,303 (severe mode collapse). Stage-2 fixed test: BLEU
+  0.2817 / ROUGE-L F1 0.3711 on 10,117 rows. Neither is paper-comparable.
 
 ## 4. Defense — READY WITH LIMITATIONS
 
@@ -47,12 +49,17 @@ Defend the engineering and caveated negative-result story only. Do **not** claim
 
 ## 5. Future work
 
-- Independent group-based evaluation: T8 manifest and fixed test are generated;
-  retrain/evaluation queued on Kaggle, no result yet.
+- Dataset diversity: only 176 distinct CAPEC flow targets cover 55,420 rows;
+  rebuild with per-CVE exploit-grounded targets before claiming generalization.
 - Human evaluation: T3 blocked; needs authoritative `splits.json`, 20 workflow
-  outputs and 1 advisor reviewer.
+  outputs and 3 reviewers.
 - Docker CI verification: GitHub Actions run #19 on commit `56d4bd0` is success;
   local Docker validation was not run.
+- Paper §2.4 exploit-code retrieval: SBERT maps descriptions/paths only; no code
+  is downloaded, so that stage remains unimplemented by design.
+- FLAN-T5 baseline and paper-equivalent resource measurement: not implemented;
+  local CPU latency on 5 CVEs is 6,578 s/flow, not comparable to the A100 result.
+- Live labs `cve-002/003` need real target apps and validators, not proxy markers.
 
 ## Evidence pointers
 

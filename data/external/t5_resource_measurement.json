@@ -1,0 +1,10 @@
+{
+  "checkpoint": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465",
+  "device": "cpu",
+  "rows": 5,
+  "mean_latency_s": 6.578,
+  "min_s": 6.329,
+  "max_s": 7.164,
+  "gpu_peak_mb": 0,
+  "note": "CPU latency only; no psutil, process RSS not measured."
+}

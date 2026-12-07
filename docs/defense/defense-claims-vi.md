@@ -51,6 +51,10 @@ Bằng chứng:
 - `reports/execution/post-kaggle-research-closure-report.md`
 - `python scripts/verify_demo_freeze.py` → `DEMO FREEZE VERDICT: PASS`
 
+GUI có thể hiện `generated_flow` từ checkpoint T8 local, nhưng luôn kèm nhãn
+`observed generated – chưa validated`; điều này **không** làm demo freeze thay
+đổi verdict `SIMULATED` hay biến reference flow thành T5-generated.
+
 Không được dùng các cụm sau:
 
 - `T5 generated this demo`
@@ -58,6 +62,21 @@ Không được dùng các cụm sau:
 - `Full paper reproduction`
 - `Generalization proven`
 - `Demo PASS` khi chỉ có `SIMULATED`
+
+## Claim 4 — Group-disjoint fixed test
+
+Câu nói thống nhất:
+
+"Kết quả group-disjoint đầu tiên trên test cố định là BLEU 0,1640 / ROUGE-L F1 0,2808 với 8.303 dòng, và stage-2 là BLEU 0,2817 / ROUGE-L F1 0,3711 với 10.117 dòng. Cả hai có artifact và hash, không leakage giữa các split, nhưng không paper-comparable, không human evaluation và không chứng minh generalization rộng."
+
+Bằng chứng:
+
+- `reports/execution/t8-group-split-retrain-report.md`
+- `data/external/t8_full_eval_output/README.md`
+- `data/external/t5_stage2_full_eval_output/README.md`
+- `data/external/t8_group_split/leakage_report.json`
+
+Không được nói: generalization ổn định, paper-comparable, đã tune lại test sau khi chấm.
 
 ## Claim audit
 
@@ -67,5 +86,6 @@ Không được dùng các cụm sau:
 | Leakage | "not generalization, not independent evaluation"; "không chứng minh generalization" | leakage statements in research docs | Giữ nguyên; không tự tái kiểm toán | `docs/defense/limitations-slide.md:31,44`; `docs/paper-deviation-report-vi.md:61,67` | ALIGNED |
 | Demo semantics | "SIMULATED", "reference flow", "Docker lab validation not run" | frozen demo artifacts + verifier + GUI source | Giữ nguyên | `docs/defense/limitations-slide.md:15-22`; `docs/defense/demo-script-vi.md`; `reports/defense/rehearsal-01.md` | ALIGNED |
 | Forbidden phrase scan | Only negated forms found ("not full paper reproduction", "không chứng minh generalization") | grep over `docs/defense/`, `README.md`, `reports/` | Không cần sửa | scan at Final Defense Gate | NO CONTRADICTION FOUND |
+| Group-disjoint test | "BLEU 0,1640 / ROUGE-L 0,2808; stage-2 0,2817 / 0,3711; group-disjoint, không paper-comparable" | T8 + stage-2 metrics artifacts and README files | Giữ nguyên; không tune test đã tiêu | `reports/execution/t8-group-split-retrain-report.md`; `data/external/t5_stage2_full_eval_output/README.md` | ALIGNED |
 
-Không có sửa hàng loạt. Không có tài liệu nào bị chỉnh trong Phase 3.
+Claim 1–3 giữ nguyên; Claim 4 được thêm mới để khớp artifact sau merge `5a64783`.

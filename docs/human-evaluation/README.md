@@ -1,6 +1,6 @@
 # Human evaluation package
 
-Status: **CANDIDATE PACKAGE GENERATED — AWAITING REVIEWER**.
+Status: **CANDIDATE PACKAGE GENERATED — BLOCKED (AWAITING 3 REVIEWERS + AUTHORITATIVE SPLIT)**.
 
 Files:
 - `protocol.md` — rubric, flags, aggregation, safety instructions.
@@ -32,11 +32,18 @@ Files:
 - Replace the candidate case list with the exact `human_eval_20` list.
 - Regenerate workflows with the chosen authoritative provider/checkpoint.
 - Fill dataset sha256, checkpoint id and settings in the form header.
-- Send `protocol.md` + the generated reviewer packet to the advisor.
+- Send `protocol.md` + the generated reviewer packet to **three** independent
+  reviewers (1 industry + 2 academia, matching the paper's Table 6 protocol).
+- Keep three separate score sheets; consensus must be computed from their ratings
+  and disagreements resolved by discussion. Do not fill scores as a team.
+
+Current blocker: no authoritative `splits.json["human_eval_20"]` and no three
+reviewers were available at audit time. The candidate package remains blank and
+is not evidence for any human-evaluation score.
 
 ## Non-claims
 
-- One advisor reviewer, not three experts.
+- Three reviewer slots are reserved but empty; no expert has scored anything yet.
 - Not a reproduction of the paper's Table 6.
 - No workflow execution by the reviewer.
 - No fabricated or pre-filled scores.
