@@ -35,6 +35,25 @@ Stage 2 fine-tune T5 trên **mô tả ExploitDB đã được ánh xạ bằng S
 | `notebooks/kaggle/t5_stage2_train/` | train-only; lưu `final/` + `checkpoint_manifest.json`; in `TRAIN_OUTPUT_READY` |
 | `notebooks/kaggle/t5_stage2_eval/` | eval-only; đọc checkpoint từ `ttalgies/v2a-stage2-train-output`; chấm test 10.117 đúng 1 lần; in `EVAL_OUTPUT_READY` |
 
+## Kết quả fixed test (10.117 rows, chấm đúng 1 lần)
+
+Kernel `ttalgies/v2a-t5-stage2-eval-only` version 1 `COMPLETE`. Artifact:
+`data/external/t5_stage2_full_eval_output/`; metrics SHA-256 `3ef032ba…24f1af`,
+predictions SHA-256 `2ada2f35…44a3a45`. Đối chiếu: 10.117 CVE id đều thuộc test seed 43,
+0 train / 0 validation.
+
+| Metric | Giá trị |
+|---|---:|
+| BLEU | **0,2817** |
+| BLEU corpus | 0,3631 |
+| ROUGE-1 F1 | 0,4333 |
+| ROUGE-2 F1 | 0,2992 |
+| ROUGE-L F1 | **0,3711** |
+| Unique predictions | 32 / 10.117 |
+
+Khác task với stage 1 (`target_exploit_techniques` thay vì full flow `target`), nên **không so
+trực tiếp** với 0,1640 của stage 1 hay 0,7589 của paper. Không phải human evaluation.
+
 ## Thứ tự chạy
 
 ```powershell

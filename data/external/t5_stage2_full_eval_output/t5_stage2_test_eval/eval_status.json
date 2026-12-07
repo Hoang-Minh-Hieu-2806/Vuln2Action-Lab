@@ -1,0 +1,10 @@
+{
+  "status": "COMPLETE",
+  "checkpoint": "/kaggle/input/datasets/ttalgies/v2a-stage2-train-output/final",
+  "split": "validation",
+  "target_field": "target_exploit_techniques",
+  "rows_total": 10117,
+  "rows_written": 10117,
+  "metrics": "metrics.json",
+  "predictions": "predictions.jsonl"
+}
