@@ -1,6 +1,6 @@
-# Báo cáo sai lệch so với paper — DRAFT
+# Báo cáo sai lệch so với paper
 
-Trạng thái: **DRAFT, chưa phải báo cáo cuối**. Ngày: 2026-11-22. HEAD: `4283360`.
+Trạng thái: **CẬP NHẬT ĐẾN 2026-12-07** (commit `b785ad7`). Cập nhật SBERT description mapping, GUI generated-flow, T8 fixed test và Stage-2 fixed test; không còn là draft cũ ngày 22/11. Các báo cáo execution cũ hơn chỉ có giá trị lịch sử, lấy artifact mới nhất làm chuẩn.
 
 Không được trình bày tài liệu này như kết quả tái tạo đầy đủ paper.
 
