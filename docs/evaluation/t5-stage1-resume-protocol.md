@@ -1,0 +1,61 @@
+# Stage 1 — resume đúng từ step 3000
+
+## Điểm xuất phát
+
+Không resume từ `final/` (step 3235) vì thiếu optimizer/scheduler/RNG. Dùng
+`checkpoint-3000` từ kernel `phamquang0606/v2a-t5-group-split-train-only`:
+
+- `global_step = 3000`, `epoch = 4,637`, `max_steps = 32350`.
+- Có `model.safetensors` (891.644.712 B), `optimizer.pt` (1,78 GB), `scheduler.pt`,
+  `rng_state_0/1.pth`, `trainer_state.json`, tokenizer.
+- Dataset Kaggle: `phamquang0606/v2a-stage1-resume-cp3000`.
+
+Ghi đúng: **resume từ checkpoint step 3000 (epoch 4,64)** — KHÔNG phải "từ epoch 6".
+
+## Split đánh giá mới
+
+Test seed 42 (T8 stage 1) và seed 43 (stage 2) đã tiêu → tạo split **seed 44**:
+
+- 171 group, `GROUP_DISJOINT`, overlap 0.
+- Manifest SHA-256: `73818dae4f0cf8a08764d149fabd981e926afb402df374ecb86ef62d948e06f0`.
+- train **46.440** / validation **3.628** / test **5.352**.
+- Dataset Kaggle: `phamquang0606/v2a-stage1-seed44-split`.
+
+## Cấu hình resume
+
+| Hạng mục | Giá trị |
+|---|---|
+| Lệnh | `train_t5.py --resume-from-checkpoint <checkpoint-3000>` |
+| Lịch / dừng | `num_train_epochs=50`, `stop_after_epoch=10` (~5,36 epoch thêm) |
+| Ước tính GPU | ~8 h, nằm trong giới hạn **11,5 h** yêu cầu |
+| Target | `target` (full flow), 512/512 |
+| Precision | FP32, 2×T4 DDP, batch 8 × grad 4 |
+| Không | fp16, load_best_model_at_end, đụng test seed 42/43 |
+
+Vì `trainer_state.json` giữ `max_steps=32350`, lịch warmup/LR tiếp tục đúng thay vì khởi tạo lại.
+
+## Notebook
+
+| Notebook | Vai trò |
+|---|---|
+| `notebooks/kaggle/t5_stage1_resume/` | resume train-only; lưu `final/` + manifest; in `TRAIN_OUTPUT_READY` |
+| `notebooks/kaggle/t5_stage1_resume_eval/` | eval-only trên test seed 44 đúng 1 lần (chạy sau khi có checkpoint output) |
+
+## Thứ tự
+
+```powershell
+# dataset split + checkpoint đã upload lên phamquang0606
+kaggle kernels push -p notebooks/kaggle/t5_stage1_resume
+# đợi COMPLETE + TRAIN_OUTPUT_READY
+
+# tạo dataset từ /kaggle/working/t5_stage1_resume_outputs
+# -> phamquang0606/v2a-stage1-resume-output
+
+kaggle kernels push -p notebooks/kaggle/t5_stage1_resume_eval
+```
+
+## Nghiêm cấm
+
+- Không gọi đây là "resume từ epoch 6" hay "50 epoch hoàn thành".
+- Không tune trên test seed 44 đã chấm.
+- Kết quả dù đạt 10/50 vẫn **không paper-comparable** (CAPEC, T4, dữ liệu tự dựng).
