@@ -1,0 +1,16 @@
+{
+  "resume_from_step": 3000,
+  "resume_from_epoch": 4.637031310398145,
+  "manifest_sha256": "73818dae4f0cf8a08764d149fabd981e926afb402df374ecb86ef62d948e06f0",
+  "expected_rows": {
+    "train": 46440,
+    "validation": 3628,
+    "test": 5352
+  },
+  "written_rows": {
+    "train": 46440,
+    "validation": 3628,
+    "test": 5352
+  },
+  "group_split_disjoint": true
+}
