@@ -32,7 +32,10 @@ Test seed 42 (T8 stage 1) và seed 43 (stage 2) đã tiêu → tạo split **see
 | Precision | FP32, 2×T4 DDP, batch 8 × grad 4 |
 | Không | fp16, load_best_model_at_end, đụng test seed 42/43 |
 
-Vì `trainer_state.json` giữ `max_steps=32350`, lịch warmup/LR tiếp tục đúng thay vì khởi tạo lại.
+Lưu ý: split seed 44 có 46.440 dòng train → `total_steps=36300`, `warmup_steps=3630`
+(ghi trong `training_config.json` của run resume). Lịch LR được tính lại theo dataset mới,
+không phải giữ `max_steps=32350` của split T8 cũ. Resume vẫn dùng đúng optimizer/scheduler
+từ `checkpoint-3000`, nhưng `step 7260 = epoch 10` là trên split seed 44.
 
 ## Notebook
 
