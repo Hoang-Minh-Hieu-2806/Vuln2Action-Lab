@@ -37,6 +37,26 @@ Lưu ý: split seed 44 có 46.440 dòng train → `total_steps=36300`, `warmup_s
 không phải giữ `max_steps=32350` của split T8 cũ. Resume vẫn dùng đúng optimizer/scheduler
 từ `checkpoint-3000`, nhưng `step 7260 = epoch 10` là trên split seed 44.
 
+## Kết quả fixed test (5.352 rows, chấm đúng 1 lần)
+
+Kernel `ttalgies`/`phamquang0606/v2a-t5-stage1-resume-eval-only` version 1 `COMPLETE`.
+Artifact: `data/external/t5_stage1_resume_eval_output/`; metrics SHA-256
+`0b08dea9…508304`, predictions SHA-256 `d8dc88fd…fae8cb`. Đối chiếu: 5.352 CVE id
+đều thuộc test seed 44, 0 train / 0 validation.
+
+| Metric | Giá trị |
+|---|---:|
+| BLEU | **0,1390** |
+| BLEU corpus | 0,1412 |
+| ROUGE-1 F1 | 0,3976 |
+| ROUGE-2 F1 | 0,1557 |
+| ROUGE-L F1 | **0,2563** |
+| Unique predictions | 38 / 5.352 |
+
+Seed-44 test là holdout **khác** với seed-42 T8 test (8.303 rows, BLEU 0,1640) →
+**không so trực tiếp**, không kết luận resume tốt hơn/kém hơn. Không paper-comparable,
+không human evaluation, không tune lại trên test đã chấm.
+
 ## Notebook
 
 | Notebook | Vai trò |

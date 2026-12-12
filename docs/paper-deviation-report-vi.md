@@ -1,6 +1,6 @@
 # Báo cáo sai lệch so với paper
 
-Trạng thái: **CẬP NHẬT ĐẾN 2026-12-07** (commit `b785ad7`). Cập nhật SBERT description mapping, GUI generated-flow, T8 fixed test và Stage-2 fixed test; không còn là draft cũ ngày 22/11. Các báo cáo execution cũ hơn chỉ có giá trị lịch sử, lấy artifact mới nhất làm chuẩn.
+Trạng thái: **CẬP NHẬT ĐẾN 2026-12-12**. Cập nhật SBERT description mapping, GUI generated-flow, T8 fixed test, Stage-2 fixed test và resume Stage 1 (seed 44); không còn là draft cũ ngày 22/11. Các báo cáo execution cũ hơn chỉ có giá trị lịch sử, lấy artifact mới nhất làm chuẩn.
 
 Không được trình bày tài liệu này như kết quả tái tạo đầy đủ paper.
 
@@ -108,6 +108,7 @@ Freeze independent set tại `docs/evaluation/capec-independent-freeze.md`
 | SBERT description mapping | `data/processed/reproduction/flow_dataset_stage2_sbert/` | mean cosine 0,5098; threshold 0,0 đóng băng trước eval; KHÔNG tải mã exploit |
 | GUI generated-flow | Đã nối checkpoint T8 local `data/external/t8_checkpoint/final`, smoke test `status=generated`, đủ 3 phase | Nhãn "observed generated – chưa validated"; demo freeze vẫn SIMULATED/reference-only |
 | T8 fixed test | Sentence BLEU 0,1640, corpus BLEU 0,2581, ROUGE-1 F1 0,4036, ROUGE-2 F1 0,1923, ROUGE-L F1 0,2808 | 8.303 CVE, không trùng nhóm với train hoặc validation theo manifest, 5 epoch trên 2×T4 |
+| Stage 1 resume fixed test (mới) | BLEU 0,1390; ROUGE-1 F1 0,3976; ROUGE-2 F1 0,1557; ROUGE-L F1 0,2563; 5.352 rows | Resume đúng từ step 3000 → epoch 10, test seed 44 khác T8 seed 42 → **không so trực tiếp**; không paper-comparable |
 | Group-split validation (lần chạy nhầm) | BLEU 0,2033; ROUGE-L F1 0,2895; 5.736 rows | Do notebook cũ ghi cả 3 split; **không phải test**, chỉ để đối chiếu |
 
 ## 12. Human evaluation
@@ -145,9 +146,9 @@ Không gọi là 3 chuyên gia, không tái tạo Table 6 của paper.
 
 ## 15. Future work
 
-Human eval 3 reviewer, FLAN-T5 + đo tài nguyên. SBERT mapping, GUI generated-flow
-và Stage 2 đã có kết quả observed; phần còn thiếu của §2.4 là retrieve code từ
-ExploitDB. Lab `cve-002/003` chỉ làm nếu còn thời gian.
+Human eval 3 reviewer, FLAN-T5 + đo tài nguyên. SBERT mapping, GUI generated-flow,
+Stage 2 và resume Stage 1 đã có kết quả observed; phần còn thiếu của §2.4 là retrieve
+code từ ExploitDB. Lab `cve-002/003` chỉ làm nếu còn thời gian.
 
 ## Cấm khi hoàn thiện báo cáo
 

@@ -1,0 +1,10 @@
+{
+  "status": "COMPLETE",
+  "checkpoint": "/kaggle/input/datasets/phamquang0606/v2a-stage1-resume-output/final",
+  "split": "validation",
+  "target_field": "target",
+  "rows_total": 5352,
+  "rows_written": 5352,
+  "metrics": "metrics.json",
+  "predictions": "predictions.jsonl"
+}
