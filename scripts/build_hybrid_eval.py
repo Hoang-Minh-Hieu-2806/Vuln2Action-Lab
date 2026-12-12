@@ -33,16 +33,16 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
-from vuln2action.config import project_root
 from vuln2action.domain import CapecRecord
 from vuln2action.generation.flow_dataset import flow_targets
 from vuln2action.mapping.ranking import capec_sort_key
-from vuln2action.utils.filesystem import read_json, read_jsonl, write_json, write_jsonl
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
+from vuln2action.utils.filesystem import (
+    read_json,
+    read_jsonl,
+    resolve_path,
+    write_json,
+    write_jsonl,
+)
 
 
 def _load_capecs(path: Path) -> dict[str, CapecRecord]:
@@ -162,14 +162,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args(argv)
 
-    base_dir = _resolve(args.base_dataset)
+    base_dir = resolve_path(args.base_dataset)
     base_file = base_dir / "flow_validation.jsonl"
     if not base_file.is_file():
         parser.error(f"missing base validation split: {base_file}")
 
-    capecs = _load_capecs(_resolve(args.capec))
-    predictions = _load_predictions(_resolve(args.predictions))
-    references = _load_references(_resolve(args.reference))
+    capecs = _load_capecs(resolve_path(args.capec))
+    predictions = _load_predictions(resolve_path(args.predictions))
+    references = _load_references(resolve_path(args.reference))
     base_rows = list(read_jsonl(base_file))
     if args.limit is not None:
         base_rows = base_rows[: args.limit]
@@ -330,7 +330,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             skipped_no_prediction += 1
 
-    out_dir = _resolve(args.out)
+    out_dir = resolve_path(args.out)
     views = {
         "common_predicted": common_predicted,
         "common_gold": common_gold,
@@ -344,9 +344,9 @@ def main(argv: list[str] | None = None) -> int:
 
     stats = {
         "base_dataset": str(base_dir),
-        "predictions": str(_resolve(args.predictions)),
-        "capec": str(_resolve(args.capec)),
-        "reference": str(_resolve(args.reference)),
+        "predictions": str(resolve_path(args.predictions)),
+        "capec": str(resolve_path(args.capec)),
+        "reference": str(resolve_path(args.reference)),
         "base_rows": len(base_rows),
         "views": {name: len(rows) for name, rows in views.items()},
         "skipped_no_prediction": skipped_no_prediction,

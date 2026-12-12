@@ -59,3 +59,9 @@ def read_jsonl(path: str | Path) -> Iterator[dict[str, Any]]:
 
 def repo_path(*parts: str) -> Path:
     return project_root().joinpath(*parts)
+
+
+def resolve_path(path: str | Path) -> Path:
+    """Absolute path as given; relative paths are anchored at the repo root."""
+    resolved = Path(path)
+    return resolved if resolved.is_absolute() else project_root() / resolved

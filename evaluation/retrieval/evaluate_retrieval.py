@@ -24,16 +24,10 @@ for _entry in (_ROOT, _ROOT / "src"):
         sys.path.insert(0, str(_entry))
 
 from evaluation.retrieval.harness import evaluate, load_benchmark
-from vuln2action.config import project_root
 from vuln2action.retrieval import load_corpus_file, load_seed_corpus
-from vuln2action.utils.filesystem import ensure_dir, write_json
+from vuln2action.utils.filesystem import ensure_dir, resolve_path, write_json
 
 DEFAULT_BENCHMARK = "evaluation/datasets/retrieval_benchmark.json"
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
 
 
 def _table(report: dict[str, Any]) -> str:
@@ -103,8 +97,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json-only", action="store_true", help="Print JSON only.")
     args = parser.parse_args(argv)
 
-    benchmark = load_benchmark(_resolve(args.benchmark))
-    corpus = load_corpus_file(_resolve(args.corpus)) if args.corpus else load_seed_corpus()
+    benchmark = load_benchmark(resolve_path(args.benchmark))
+    corpus = load_corpus_file(resolve_path(args.corpus)) if args.corpus else load_seed_corpus()
     if not corpus:
         parser.error("retrieval corpus is empty")
     backends = [name.strip() for name in args.backends.split(",") if name.strip()]
@@ -121,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.save:
         run_dir = ensure_dir(
-            _resolve(args.save) / f"retrieval_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
+            resolve_path(args.save) / f"retrieval_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
         )
         write_json(run_dir / "report.json", report)
         (run_dir / "report.md").write_text(_markdown(report), encoding="utf-8")

@@ -29,12 +29,7 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
-from vuln2action.config import project_root
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
+from vuln2action.utils.filesystem import resolve_path
 
 
 def _latest_checkpoint(output_dir: Path) -> str | None:
@@ -229,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
         trainer_callback_cls,
     ) = deps
 
-    dataset_dir = _resolve(args.dataset)
+    dataset_dir = resolve_path(args.dataset)
     train_file = dataset_dir / "flow_train.jsonl"
     validation_file = dataset_dir / "flow_validation.jsonl"
     if not train_file.is_file() or not validation_file.is_file():
@@ -312,7 +307,7 @@ def main(argv: list[str] | None = None) -> int:
         args.warmup_steps if args.warmup_steps >= 0 else int(total_steps * args.warmup_ratio)
     )
 
-    output_dir = _resolve(args.output_dir)
+    output_dir = resolve_path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     training_kwargs: dict[str, Any] = {
         "output_dir": str(output_dir),
@@ -415,7 +410,7 @@ def main(argv: list[str] | None = None) -> int:
 
     resume: str | None = None
     if args.resume_from_checkpoint:
-        resume = str(_resolve(args.resume_from_checkpoint))
+        resume = str(resolve_path(args.resume_from_checkpoint))
     elif args.auto_resume:
         resume = _latest_checkpoint(output_dir)
         if resume:

@@ -115,7 +115,10 @@ python scripts/build_reproduction_dataset.py --target-cves 55000 --selection-str
 
 The generated `data/processed/reproduction/` uses the paper-faithful mode:
 CVE 2002-2023, ExploitDB only 1999-2023. The previous latest-2026 snapshot is
-preserved at `data/processed/reproduction_latest/` for comparison.
+preserved at `data/processed/reproduction_latest/` for comparison. A clean clone
+does not ship these generated snapshots: the tracked directory is only a 3-CVE
+demo fixture, so the counts below describe a builder output that must be
+regenerated from external inputs, not data present in the repository.
 
 The current primary dataset has 114,560 CVEs (89,311 with CWE), 96,368
 CVE-CWE pairs, 80,807 non-empty CVE2CAPEC references, 13,161 ExploitDB rows

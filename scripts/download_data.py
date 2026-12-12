@@ -30,16 +30,11 @@ for _entry in (_ROOT, _ROOT / "src"):
 
 import requests
 
-from vuln2action.config import project_root
 from vuln2action.connectors.nvd import NvdClient, save_nvd_snapshot
+from vuln2action.utils.filesystem import resolve_path
 
 CWE_URL = "https://cwe.mitre.org/data/xml/cwec_latest.xml.zip"
 CAPEC_URL = "https://capec.mitre.org/data/xml/capec_latest.xml"
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
 
 
 def _download(url: str, timeout: float) -> bytes:
@@ -86,7 +81,7 @@ def download_nvd(args: argparse.Namespace) -> list[Path]:
         api_key=os.environ.get(args.api_key_env) or None,
         timeout=args.timeout,
     )
-    out_dir = _resolve(args.out) / "nvd"
+    out_dir = resolve_path(args.out) / "nvd"
     if args.cve:
         if _nvd_query_params(args) or args.keyword:
             raise ValueError("--cve cannot be combined with keyword or date-range filters")
@@ -118,12 +113,12 @@ def download_nvd(args: argparse.Namespace) -> list[Path]:
 
 def download_cwe(args: argparse.Namespace) -> list[Path]:
     content = _extract_xml(_download(CWE_URL, args.timeout))
-    return [_save_catalog(content, _resolve(args.out) / "cwe" / "cwec_latest.xml")]
+    return [_save_catalog(content, resolve_path(args.out) / "cwe" / "cwec_latest.xml")]
 
 
 def download_capec(args: argparse.Namespace) -> list[Path]:
     content = _extract_xml(_download(CAPEC_URL, args.timeout))
-    return [_save_catalog(content, _resolve(args.out) / "capec" / "capec_latest.xml")]
+    return [_save_catalog(content, resolve_path(args.out) / "capec" / "capec_latest.xml")]
 
 
 def main(argv: list[str] | None = None) -> int:

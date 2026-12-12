@@ -15,6 +15,8 @@ Stage 2 fine-tune T5 trên **mô tả ExploitDB đã được ánh xạ bằng S
 
 **Test T8 seed 42 đã tiêu ở stage 1 không được dùng lại.** Stage 2 dùng test seed 43 hoàn toàn khác.
 
+Artifact Stage 2 hiện tại ghi `"split": "validation"` trong `metrics.json` vì notebook cũ chép dòng test vào `flow_validation.jsonl`; đây là nhãn lịch sử, không đổi artifact. Notebook eval đã đổi sang `flow_test.jsonl` và `--split test` cho lần chạy sau.
+
 ## Cấu hình
 
 | Hạng mục | Giá trị |

@@ -1,5 +1,8 @@
 """Real-execution guards, validator parsing, and verdict mapping."""
 
+import subprocess
+from pathlib import Path
+
 import pytest
 
 from vuln2action.domain import (
@@ -179,3 +182,57 @@ def test_generated_text_never_becomes_a_command():
     )
     _, _, command = select_validation_command(plan, _allowlist_manifest())
     assert command == ["python", "probe.py"]
+
+
+@pytest.mark.parametrize(
+    ("teardown_returncode", "expected"),
+    [
+        (0, ReproductionStatus.PASS),
+        (2, ReproductionStatus.ERROR),
+    ],
+)
+def test_teardown_failure_invalidates_pass(
+    monkeypatch: pytest.MonkeyPatch,
+    teardown_returncode: int,
+    expected: ReproductionStatus,
+) -> None:
+    plan = ExecutionPlan(
+        cve_id="CVE-2024-0001",
+        lab_id="cve-001",
+        steps=[PlanStep(id="s1", action="probe", detail="safe", lab_id="cve-001")],
+    )
+    manifest = LabManifest(
+        lab_id="cve-001",
+        vulnerability_id="CVE-2024-0001",
+        status="ready",
+        validation_command=["python", "validate.py"],
+        teardown_command=["python", "down.py"],
+        has_patched_counterfactual=True,
+    )
+
+    def fake_run(argv: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        if "down.py" in argv:
+            return subprocess.CompletedProcess(argv, teardown_returncode, "", "cleanup exploded")
+        return subprocess.CompletedProcess(
+            argv,
+            0,
+            'V2A_VALIDATION_JSON:{"status": "PASS"}\n',
+            "",
+        )
+
+    monkeypatch.setattr("vuln2action.reproduction.executor.subprocess.run", fake_run)
+    executor = ReproductionExecutor(
+        simulate=False,
+        labs_root=Path(__file__).resolve().parents[2] / "labs",
+    )
+    execution = executor.execute(plan, manifest=manifest)
+    result = Validator().validate("CVE-2024-0001", "cve-001", execution)
+
+    assert execution.validation is not None
+    assert execution.validation["status"] == "PASS"
+    assert result.status is expected
+    if teardown_returncode:
+        assert execution.error is not None
+        assert "teardown" in execution.error
+    else:
+        assert execution.error is None

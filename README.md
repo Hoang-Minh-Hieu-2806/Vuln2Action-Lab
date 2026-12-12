@@ -112,6 +112,13 @@ references, ExploitDB metadata, leakage-free splits, and `stats.json` under
 `data/processed/reproduction/`. Exploit source code is never downloaded or
 written.
 
+A clean clone does **not** contain that generated dataset: the tracked
+`data/processed/reproduction/` directory is a 3-CVE demo fixture, with an empty
+`cve2capec_reference.jsonl` and no predictions or technique map. The large
+snapshots live outside Git (`data/external/` / private Kaggle datasets). Do not
+read the counts below as evidence that a fresh clone can reproduce them
+without running the builders and supplying the external inputs.
+
 Primary snapshot: **114,560 CVEs** (stratified 2002-2023), 89,311 with a
 CWE, 96,368 CVE-CWE pairs, 80,807 non-empty CVE2CAPEC references, **13,161
 ExploitDB rows** matched to selected CVEs, and 45,538 ExploitDB descriptions

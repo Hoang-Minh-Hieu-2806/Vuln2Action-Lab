@@ -16,12 +16,7 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
-from vuln2action.config import project_root
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
+from vuln2action.utils.filesystem import resolve_path
 
 
 def _load_metrics(run_dir: Path) -> dict[str, object] | None:
@@ -41,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default=None, help="Optional JSON output path.")
     args = parser.parse_args(argv)
 
-    root = _resolve(args.runs_root)
+    root = resolve_path(args.runs_root)
     if not root.is_dir():
         parser.error(f"missing runs root: {root}")
 
@@ -73,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if args.out:
-        out = _resolve(args.out)
+        out = resolve_path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"wrote {out}")

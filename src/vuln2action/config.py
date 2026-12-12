@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 try:
     import yaml
@@ -26,6 +26,14 @@ class RetrievalSettings(BaseModel):
     default_backend: str = "semantic"
     backends: list[str] = Field(default_factory=lambda: ["keyword", "tfidf", "semantic"])
     top_k: int = Field(default=3, ge=1)
+
+    @model_validator(mode="after")
+    def _default_backend_must_be_registered(self) -> RetrievalSettings:
+        if self.default_backend not in self.backends:
+            raise ValueError(
+                f"default_backend {self.default_backend!r} is not in backends {self.backends}"
+            )
+        return self
 
 
 class LabSettings(BaseModel):

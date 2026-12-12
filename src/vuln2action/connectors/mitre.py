@@ -12,19 +12,9 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from vuln2action.domain import CapecRecord, CapecStep, CweRecord
+from vuln2action.utils.xml import read_xml
 
 _WHITESPACE = re.compile(r"\s+")
-
-
-def _read_xml(source: str | bytes | Path) -> bytes:
-    if isinstance(source, bytes):
-        return source
-    if isinstance(source, Path):
-        return source.read_bytes()
-    text = str(source)
-    if text.lstrip().startswith("<"):
-        return text.encode("utf-8")
-    return Path(text).read_bytes()
 
 
 def _strip_namespaces(root: ElementTree.Element) -> ElementTree.Element:
@@ -62,7 +52,7 @@ def _related_ids(parent: ElementTree.Element | None, tag: str, attr: str, prefix
 
 def parse_cwe_xml(source: str | bytes | Path) -> list[CweRecord]:
     """Parse a CWE catalog into deduplicated :class:`CweRecord` items."""
-    root = _strip_namespaces(ElementTree.fromstring(_read_xml(source)))
+    root = _strip_namespaces(ElementTree.fromstring(read_xml(source)))
     seen: set[str] = set()
     records: list[CweRecord] = []
     for weakness in root.iter("Weakness"):
@@ -121,7 +111,7 @@ def _parse_execution_flow(attack: ElementTree.Element) -> list[CapecStep]:
 
 def parse_capec_xml(source: str | bytes | Path) -> list[CapecRecord]:
     """Parse a CAPEC catalog into deduplicated :class:`CapecRecord` items."""
-    root = _strip_namespaces(ElementTree.fromstring(_read_xml(source)))
+    root = _strip_namespaces(ElementTree.fromstring(read_xml(source)))
     seen: set[str] = set()
     records: list[CapecRecord] = []
     for attack in root.iter("Attack_Pattern"):

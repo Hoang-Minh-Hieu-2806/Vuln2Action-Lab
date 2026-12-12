@@ -11,13 +11,8 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
-from vuln2action.config import project_root
 from vuln2action.generation.flow_dataset import build_flow_dataset
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
+from vuln2action.utils.filesystem import resolve_path
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -33,16 +28,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     stats = build_flow_dataset(
-        dataset_dir=_resolve(args.dataset),
-        predictions_path=_resolve(args.predictions),
-        out_dir=_resolve(args.out),
+        dataset_dir=resolve_path(args.dataset),
+        predictions_path=resolve_path(args.predictions),
+        out_dir=resolve_path(args.out),
     )
     print(
         f"rows={stats['rows']} train={stats['train']} validation={stats['validation']} "
         f"unique_capec={stats['unique_capec']} all_phases={stats['rows_with_all_phases']} "
         f"target_words_mean={stats['target_words_mean']:.1f}"
     )
-    print(f"wrote flow dataset to {_resolve(args.out)}")
+    print(f"wrote flow dataset to {resolve_path(args.out)}")
     return 0
 
 

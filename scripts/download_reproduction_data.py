@@ -30,7 +30,7 @@ for _entry in (_ROOT, _ROOT / "src"):
         sys.path.insert(0, str(_entry))
 
 from scripts.download_data import CAPEC_URL, CWE_URL, _extract_xml, _save_catalog
-from vuln2action.config import project_root
+from vuln2action.utils.filesystem import resolve_path
 
 NVD_FEED_URL = "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{year}.json.gz"
 EXPLOITDB_CSV_URL = "https://gitlab.com/exploit-database/exploitdb/-/raw/main/files_exploits.csv"
@@ -38,11 +38,6 @@ CVE2CAPEC_URL = (
     "https://raw.githubusercontent.com/Galeax/CVE2CAPEC/main/database/CVE-{year}.jsonl.gz"
 )
 USER_AGENT = "vuln2action-lab/0.2"
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
 
 
 def _download(url: str, dest: Path, timeout: float, force: bool = False) -> Path:
@@ -160,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.start_year > args.end_year:
         parser.error("--start-year must be <= --end-year")
 
-    out_dir = _resolve(args.out)
+    out_dir = resolve_path(args.out)
     jobs = (
         ["nvd", "cwe", "capec", "exploitdb", "cve2capec"] if args.source == "all" else [args.source]
     )

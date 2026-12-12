@@ -33,6 +33,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from vuln2action.retrieval.text import STOPWORDS, split_camel_case, tokenize
 from vuln2action.utils.filesystem import repo_path
 from vuln2action.utils.vectors import mean_vector
+from vuln2action.utils.xml import read_xml
 
 RAW_CAPEC = ("data", "raw", "capec", "capec_latest.xml")
 
@@ -136,17 +137,6 @@ class CapecIndex:
         return self.documents[capec_id].boosted_text(name_weight=name_weight)
 
 
-def _read_xml(source: str | bytes | Path) -> bytes:
-    if isinstance(source, bytes):
-        return source
-    if isinstance(source, Path):
-        return source.read_bytes()
-    text = str(source)
-    if text.lstrip().startswith("<"):
-        return text.encode("utf-8")
-    return Path(text).read_bytes()
-
-
 def _clean(text: str | None) -> str:
     return " ".join((text or "").split())
 
@@ -160,7 +150,7 @@ def parse_capec_related_weaknesses(source: str | bytes | Path) -> list[CapecDocu
     never becomes a candidate. ``Execution_Flow`` steps are intentionally not
     parsed here: this module ranks *which* pattern applies, not its steps.
     """
-    root = ElementTree.fromstring(_read_xml(source))
+    root = ElementTree.fromstring(read_xml(source))
     for element in root.iter():
         if isinstance(element.tag, str) and "}" in element.tag:
             element.tag = element.tag.split("}", 1)[1]

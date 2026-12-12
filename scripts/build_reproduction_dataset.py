@@ -27,7 +27,6 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
-from vuln2action.config import project_root
 from vuln2action.connectors.cve2capec import load_cve2capec
 from vuln2action.connectors.exploitdb import parse_exploitdb_csv
 from vuln2action.connectors.reproduction import (
@@ -44,12 +43,7 @@ from vuln2action.connectors.reproduction import (
     sample_records_by_year,
     select_newest_records,
 )
-from vuln2action.utils.filesystem import write_json, write_jsonl
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
+from vuln2action.utils.filesystem import resolve_path, write_json, write_jsonl
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -82,11 +76,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.exploit_start_year > args.exploit_end_year:
         parser.error("--exploit-start-year must be <= --exploit-end-year")
 
-    feed_dir = _resolve(args.nvd_feed_dir)
-    cwe_path = _resolve(args.cwe)
-    capec_path = _resolve(args.capec)
-    exploitdb_path = _resolve(args.exploitdb)
-    cve2capec_path = _resolve(args.cve2capec)
+    feed_dir = resolve_path(args.nvd_feed_dir)
+    cwe_path = resolve_path(args.cwe)
+    capec_path = resolve_path(args.capec)
+    exploitdb_path = resolve_path(args.exploitdb)
+    cve2capec_path = resolve_path(args.cve2capec)
     for path, label in (
         (feed_dir, "NVD feed directory"),
         (cwe_path, "CWE catalog"),
@@ -154,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
         capec_meta=catalog_metadata(capec_path),
     )
 
-    out_dir = _resolve(args.out_dir)
+    out_dir = resolve_path(args.out_dir)
     write_jsonl(out_dir / "cves.jsonl", [record.model_dump(mode="json") for record in selected])
     write_json(out_dir / "cwe.json", [record.model_dump(mode="json") for record in cwes])
     write_json(out_dir / "capec.json", [record.model_dump(mode="json") for record in capecs])

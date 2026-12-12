@@ -39,7 +39,7 @@ for _entry in (_ROOT, _ROOT / "src"):
         sys.path.insert(0, str(_entry))
 
 from vuln2action.config import project_root
-from vuln2action.utils.filesystem import ensure_dir, write_json
+from vuln2action.utils.filesystem import ensure_dir, resolve_path, write_json
 
 RAW_CAPEC = ("data", "raw", "capec", "capec_latest.xml")
 OUTPUT = ("data", "processed", "t5_flows.json")
@@ -78,11 +78,6 @@ def _xml_root(path: Path) -> ElementTree.Element:
 
 def _clean(text: str | None) -> str:
     return _CLEAN.sub(" ", (text or "")).strip()
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
 
 
 def parse_capec_flows(path: Path | None = None) -> list[dict[str, Any]]:
@@ -290,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
     if not 0.0 <= args.validation_fraction < 1.0:
         parser.error("--validation-fraction must be in [0, 1)")
 
-    source = _resolve(args.source)
+    source = resolve_path(args.source)
     try:
         records = parse_capec_flows(source)
     except (MissingSourceError, ElementTree.ParseError) as exc:
@@ -309,8 +304,8 @@ def main(argv: list[str] | None = None) -> int:
         seed=args.seed,
         validation_fraction=args.validation_fraction,
     )
-    out_path = write_json(_resolve(args.out), payload)
-    ensure_dir(_resolve(args.out).parent)
+    out_path = write_json(resolve_path(args.out), payload)
+    ensure_dir(resolve_path(args.out).parent)
 
     print(f"wrote {payload['record_count']} flows -> {out_path}")
     print(

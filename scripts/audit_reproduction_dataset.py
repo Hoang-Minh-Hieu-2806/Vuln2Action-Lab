@@ -19,13 +19,7 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
-from vuln2action.config import project_root
-from vuln2action.utils.filesystem import read_json, read_jsonl
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
+from vuln2action.utils.filesystem import read_json, read_jsonl, resolve_path
 
 
 def _duplicates(values: list[str]) -> list[str]:
@@ -33,7 +27,7 @@ def _duplicates(values: list[str]) -> list[str]:
 
 
 def audit(dataset_dir: str | Path) -> dict[str, Any]:
-    root = _resolve(dataset_dir)
+    root = resolve_path(dataset_dir)
     errors: list[str] = []
     warnings: list[str] = []
 
