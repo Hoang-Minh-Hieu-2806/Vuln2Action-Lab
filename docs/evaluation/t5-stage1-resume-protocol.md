@@ -77,6 +77,18 @@ kaggle kernels push -p notebooks/kaggle/t5_stage1_resume
 kaggle kernels push -p notebooks/kaggle/t5_stage1_resume_eval
 ```
 
+## Session 2 — resume tiếp từ step 7000
+
+Test seed 44 đã chấm xong → holdout mới **seed 45**: 171 group, `GROUP_DISJOINT`,
+manifest SHA-256 `1a6834f0330fc4458132abaa06e5db8522befa5e27c1518b503bfa4df857efff`,
+train 52.280 / validation 1.591 / test 1.549.
+
+- Checkpoint nguồn: `checkpoint-7000`, `global_step=7000`, `epoch=9,642`, có optimizer/scheduler/RNG.
+- Dataset: `phamquang0606/v2a-stage1-seed45-split` + `phamquang0606/v2a-stage1-resume-cp7000`.
+- Notebook: `notebooks/kaggle/t5_stage1_resume2/` — lịch vẫn 50 epoch, `stop_after_epoch=16`
+  (~6,36 epoch, dự kiến ~11 h, nằm trong giới hạn **11,5 h/session**).
+- Seed 45 test chỉ dùng khi chấm cuối, không tune; seed 42/43/44 đã tiêu.
+
 ## Nghiêm cấm
 
 - Không gọi đây là "resume từ epoch 6" hay "50 epoch hoàn thành".

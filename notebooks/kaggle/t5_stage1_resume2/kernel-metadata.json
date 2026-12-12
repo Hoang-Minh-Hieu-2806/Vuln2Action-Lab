@@ -1,0 +1,19 @@
+{
+  "id": "phamquang0606/v2a-t5-stage1-resume2-only",
+  "title": "V2A T5 stage1 resume2 only",
+  "code_file": "kaggle_t5_stage1_resume2.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "machine_shape": "",
+  "dataset_sources": [
+    "phamquang0606/v2a-stage1-seed45-split",
+    "phamquang0606/v2a-stage1-resume-cp7000"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
