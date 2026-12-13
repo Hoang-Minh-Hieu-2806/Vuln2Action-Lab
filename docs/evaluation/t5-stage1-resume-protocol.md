@@ -1,0 +1,108 @@
+# Stage 1 — resume đúng từ step 3000
+
+## Điểm xuất phát
+
+Không resume từ `final/` (step 3235) vì thiếu optimizer/scheduler/RNG. Dùng
+`checkpoint-3000` từ kernel `phamquang0606/v2a-t5-group-split-train-only`:
+
+- `global_step = 3000`, `epoch = 4,637`, `max_steps = 32350`.
+- Có `model.safetensors` (891.644.712 B), `optimizer.pt` (1,78 GB), `scheduler.pt`,
+  `rng_state_0/1.pth`, `trainer_state.json`, tokenizer.
+- Dataset Kaggle: `phamquang0606/v2a-stage1-resume-cp3000`.
+
+Ghi đúng: **resume từ checkpoint step 3000 (epoch 4,64)** — KHÔNG phải "từ epoch 6".
+
+## Split đánh giá mới
+
+Test seed 42 (T8 stage 1) và seed 43 (stage 2) đã tiêu → tạo split **seed 44**:
+
+- 171 group, `GROUP_DISJOINT`, overlap 0.
+- Manifest SHA-256: `73818dae4f0cf8a08764d149fabd981e926afb402df374ecb86ef62d948e06f0`.
+- train **46.440** / validation **3.628** / test **5.352**.
+- Dataset Kaggle: `phamquang0606/v2a-stage1-seed44-split`.
+
+## Cấu hình resume
+
+| Hạng mục | Giá trị |
+|---|---|
+| Lệnh | `train_t5.py --resume-from-checkpoint <checkpoint-3000>` |
+| Lịch / dừng | `num_train_epochs=50`, `stop_after_epoch=10` (~5,36 epoch thêm) |
+| Ước tính GPU | ~8 h, nằm trong giới hạn **11,5 h** yêu cầu |
+| Target | `target` (full flow), 512/512 |
+| Precision | FP32, 2×T4 DDP, batch 8 × grad 4 |
+| Không | fp16, load_best_model_at_end, đụng test seed 42/43 |
+
+Lưu ý: split seed 44 có 46.440 dòng train → `total_steps=36300`, `warmup_steps=3630`
+(ghi trong `training_config.json` của run resume). Lịch LR được tính lại theo dataset mới,
+không phải giữ `max_steps=32350` của split T8 cũ. Resume vẫn dùng đúng optimizer/scheduler
+từ `checkpoint-3000`, nhưng `step 7260 = epoch 10` là trên split seed 44.
+
+## Kết quả fixed test (5.352 rows, chấm đúng 1 lần)
+
+Kernel `ttalgies`/`phamquang0606/v2a-t5-stage1-resume-eval-only` version 1 `COMPLETE`.
+Artifact: `data/external/t5_stage1_resume_eval_output/`; metrics SHA-256
+`0b08dea9…508304`, predictions SHA-256 `d8dc88fd…fae8cb`. Đối chiếu: 5.352 CVE id
+đều thuộc test seed 44, 0 train / 0 validation.
+
+| Metric | Giá trị |
+|---|---:|
+| BLEU | **0,1390** |
+| BLEU corpus | 0,1412 |
+| ROUGE-1 F1 | 0,3976 |
+| ROUGE-2 F1 | 0,1557 |
+| ROUGE-L F1 | **0,2563** |
+| Unique predictions | 38 / 5.352 |
+
+Seed-44 test là holdout **khác** với seed-42 T8 test (8.303 rows, BLEU 0,1640) →
+**không so trực tiếp**, không kết luận resume tốt hơn/kém hơn. Không paper-comparable,
+không human evaluation, không tune lại trên test đã chấm.
+
+## Notebook
+
+| Notebook | Vai trò |
+|---|---|
+| `notebooks/kaggle/t5_stage1_resume/` | resume train-only; lưu `final/` + manifest; in `TRAIN_OUTPUT_READY` |
+| `notebooks/kaggle/t5_stage1_resume_eval/` | eval-only trên test seed 44 đúng 1 lần (chạy sau khi có checkpoint output) |
+
+## Thứ tự
+
+```powershell
+# dataset split + checkpoint đã upload lên phamquang0606
+kaggle kernels push -p notebooks/kaggle/t5_stage1_resume
+# đợi COMPLETE + TRAIN_OUTPUT_READY
+
+# tạo dataset từ /kaggle/working/t5_stage1_resume_outputs
+# -> phamquang0606/v2a-stage1-resume-output
+
+kaggle kernels push -p notebooks/kaggle/t5_stage1_resume_eval
+```
+
+## Session 2 — resume tiếp từ step 7000
+
+Test seed 44 đã chấm xong → holdout mới **seed 45**: 171 group, `GROUP_DISJOINT`,
+manifest SHA-256 `1a6834f0330fc4458132abaa06e5db8522befa5e27c1518b503bfa4df857efff`,
+train 52.280 / validation 1.591 / test 1.549.
+
+- Checkpoint nguồn: `checkpoint-7000`, `global_step=7000`, `epoch=9,642`, có optimizer/scheduler/RNG.
+- Dataset: `phamquang0606/v2a-stage1-seed45-split` + `phamquang0606/v2a-stage1-resume-cp7000`.
+- Notebook: `notebooks/kaggle/t5_stage1_resume2/` — lịch vẫn 50 epoch, `stop_after_epoch=16`
+  (~6,36 epoch, dự kiến ~11 h, nằm trong giới hạn **11,5 h/session**).
+- Seed 45 test chỉ dùng khi chấm cuối, không tune; seed 42/43/44 đã tiêu.
+
+## Session 3 — resume từ step 12000 sau khi session 2 timeout
+
+Session 2 bị Kaggle cancel ở ~43.059 s (12 h) khi đang epoch ~14,93, trước khi đạt epoch 16.
+Tuy nhiên `save_steps=1000` đã lưu `checkpoint-12000`: `global_step=12000`, `epoch=14,688`,
+`max_steps=40850`, kèm optimizer/scheduler/RNG — dùng để resume chính xác tiếp.
+
+- Dataset: `phamquang0606/v2a-stage1-resume-cp12000` + `phamquang0606/v2a-stage1-seed45-split`.
+- Notebook: `notebooks/kaggle/t5_stage1_resume3/` — lịch 50 epoch, `stop_after_epoch=20`
+  (~5,3 epoch, dự kiến ~10,4 h), output `/kaggle/working/t5_stage1_resume3_outputs`.
+- Seed-45 test vẫn chưa từng được chấm (eval session 2 không chạy) → giữ làm holdout cuối.
+- Đặt `stop_after_epoch=21` sẽ ~12,3 h → lại timeout; không dùng.
+
+## Nghiêm cấm
+
+- Không gọi đây là "resume từ epoch 6" hay "50 epoch hoàn thành".
+- Không tune trên test seed 44 đã chấm.
+- Kết quả dù đạt 10/50 vẫn **không paper-comparable** (CAPEC, T4, dữ liệu tự dựng).

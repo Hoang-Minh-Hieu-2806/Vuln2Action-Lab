@@ -1,0 +1,10 @@
+{
+  "exact_duplicate_groups": 160,
+  "cve_multi_target_groups": 0,
+  "cve_split_overlap": 0,
+  "near_duplicate_pairs_merged": 5,
+  "shared_groups_train_validation": 0,
+  "shared_groups_train_test": 0,
+  "shared_groups_validation_test": 0,
+  "status": "GROUP_DISJOINT"
+}

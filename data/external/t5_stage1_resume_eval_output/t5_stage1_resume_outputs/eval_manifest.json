@@ -1,0 +1,18 @@
+{
+  "status": "COMPLETE",
+  "checkpoint": "/kaggle/input/datasets/phamquang0606/v2a-stage1-resume-output/final",
+  "files": {
+    "metrics.json": {
+      "bytes": 818,
+      "sha256": "0b08dea9173f09a453bea40ea9ad0889ce8e8d0e37a48ced986f47157b508304"
+    },
+    "predictions.jsonl": {
+      "bytes": 20266317,
+      "sha256": "d8dc88fd3f2362402b876bd0a3f5bd05370e8b70d239bc4cbff49335edfae8cb"
+    },
+    "eval_status.json": {
+      "bytes": 280,
+      "sha256": "4e2b53d7774ad0fbf14101cae8c31c54d4c1dee9a4b00170e055549395191945"
+    }
+  }
+}
