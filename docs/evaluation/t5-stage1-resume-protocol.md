@@ -89,6 +89,18 @@ train 52.280 / validation 1.591 / test 1.549.
   (~6,36 epoch, dự kiến ~11 h, nằm trong giới hạn **11,5 h/session**).
 - Seed 45 test chỉ dùng khi chấm cuối, không tune; seed 42/43/44 đã tiêu.
 
+## Session 3 — resume từ step 12000 sau khi session 2 timeout
+
+Session 2 bị Kaggle cancel ở ~43.059 s (12 h) khi đang epoch ~14,93, trước khi đạt epoch 16.
+Tuy nhiên `save_steps=1000` đã lưu `checkpoint-12000`: `global_step=12000`, `epoch=14,688`,
+`max_steps=40850`, kèm optimizer/scheduler/RNG — dùng để resume chính xác tiếp.
+
+- Dataset: `phamquang0606/v2a-stage1-resume-cp12000` + `phamquang0606/v2a-stage1-seed45-split`.
+- Notebook: `notebooks/kaggle/t5_stage1_resume3/` — lịch 50 epoch, `stop_after_epoch=20`
+  (~5,3 epoch, dự kiến ~10,4 h), output `/kaggle/working/t5_stage1_resume3_outputs`.
+- Seed-45 test vẫn chưa từng được chấm (eval session 2 không chạy) → giữ làm holdout cuối.
+- Đặt `stop_after_epoch=21` sẽ ~12,3 h → lại timeout; không dùng.
+
 ## Nghiêm cấm
 
 - Không gọi đây là "resume từ epoch 6" hay "50 epoch hoàn thành".
