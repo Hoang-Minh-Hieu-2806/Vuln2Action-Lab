@@ -72,6 +72,7 @@ def build_generation_view(
     generated_flow: list[dict[str, Any]] | None = None,
     reason: str = "",
     reference_is_sample: bool = False,
+    checkpoint_id: str | None = None,
 ) -> dict[str, Any]:
     if status == "generated" and not generated_flow:
         raise ValueError("generated status requires a non-empty generated_flow")
@@ -92,6 +93,7 @@ def build_generation_view(
         "generated_flow": generated_flow,
         "reason": reason,
         "reference_is_sample": reference_is_sample,
+        "checkpoint_id": checkpoint_id,
     }
 
 
@@ -227,7 +229,7 @@ def create_app(
     def analyze(cve_id: str, description: str) -> dict[str, Any]:
         cve = dataset.cves.get(cve_id)
         if cve_id and cve is None:
-            return {"error": f"unknown CVE in the local 55k dataset: {cve_id}"}
+            return {"error": f"unknown CVE in the local reproduction dataset: {cve_id}"}
         if cve is not None:
             description = cve.description
         if not description.strip():
@@ -254,16 +256,24 @@ def create_app(
             if candidate is not None:
                 candidate_details.append({"capec_id": candidate_id, "name": candidate.name})
         reference_flow = _flow_view(capec, technique_map)
-        code_provenance = [
-            {
-                "exploit_id": item.get("exploit_id", ""),
-                "sha256": item.get("exploit_code_sha256", ""),
-                "source_url": item.get("exploit_code_source_url", ""),
-                "snippet": item["exploit_code_snippet"],
-            }
-            for item in technique_map.values()
-            if item.get("exploit_code_snippet")
-        ]
+        code_provenance = []
+        seen_code: set[tuple[str, str]] = set()
+        for phase in reference_flow:
+            for step in phase["steps"]:
+                for item in step.get("exploit_code", []):
+                    identity = (item["exploit_id"], item["source_url"])
+                    if identity in seen_code:
+                        continue
+                    seen_code.add(identity)
+                    match = technique_map.get(item["technique"], {})
+                    code_provenance.append(
+                        {
+                            "exploit_id": item["exploit_id"],
+                            "sha256": match.get("exploit_code_sha256", ""),
+                            "source_url": item["source_url"],
+                            "snippet": item["snippet"],
+                        }
+                    )
         generation = build_generation_view(
             provider="unavailable",
             status="unavailable",
@@ -274,6 +284,7 @@ def create_app(
             reference_is_sample=not bool(cve_id),
         )
         if generator is not None:
+            checkpoint_id = getattr(generator, "checkpoint", None)
             try:
                 from vuln2action.domain import CveRecord
 
@@ -289,10 +300,8 @@ def create_app(
                         provider="t5",
                         status="generated",
                         generated_flow=generated,
-                        reason=(
-                            "observed generated – chưa validated. Checkpoint epoch 5; "
-                            "không phải kết quả đã xác thực bởi lab."
-                        ),
+                        reason="Observed model output; it has not been validated by the lab.",
+                        checkpoint_id=checkpoint_id,
                     )
                 else:
                     generation = build_generation_view(
@@ -304,6 +313,7 @@ def create_app(
                 generation = build_generation_view(
                     provider="t5",
                     status="failed",
+                    checkpoint_id=checkpoint_id,
                     reason=f"T5 generation failed: {exc}",
                 )
         response = {

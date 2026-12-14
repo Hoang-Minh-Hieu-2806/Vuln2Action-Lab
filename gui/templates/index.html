@@ -86,6 +86,9 @@
 
     <div class="generation-status">
       <p><strong>Generation status:</strong> {{ result.generation_status.status }} ({{ result.generation_status.provider }})</p>
+      {% if result.generation_status.checkpoint_id %}
+      <p class="muted"><strong>Checkpoint:</strong> {{ result.generation_status.checkpoint_id }}</p>
+      {% endif %}
       {% if result.generation_status.reason %}
       <p class="muted">{{ result.generation_status.reason }}</p>
       {% endif %}

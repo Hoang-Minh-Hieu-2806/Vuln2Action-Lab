@@ -158,6 +158,15 @@ def test_gui_displays_reference_poc_warning_and_omits_empty_code(tmp_path: Path)
             "exploit_code_snippet": "",
             "exploit_code_source_url": "",
         },
+        {
+            "technique": "Unrelated technique",
+            "exploit_id": "EDB-3",
+            "description": "Unrelated PoC.",
+            "score": 0.6,
+            "exploit_code_snippet": "unrelated secret text",
+            "exploit_code_source_url": "https://gitlab.com/unrelated.py",
+            "exploit_code_sha256": "def456",
+        },
     ]
     write_jsonl(technique_map, rows)
 
@@ -188,6 +197,7 @@ def test_gui_displays_reference_poc_warning_and_omits_empty_code(tmp_path: Path)
             "snippet": "print('reference')",
         }
     ]
+    assert "unrelated secret text" not in str(payload["evidence_bundle"])
     assert payload["generated_flow"][0]["steps"][0]["techniques"] == []
     page = client.post("/analyze", data={"cve_id": "CVE-2024-0001"}).data
     assert "KHÔNG được thực thi trong lab này".encode() in page
@@ -213,6 +223,16 @@ def test_generation_view_generated_successfully():
     assert view["provider"] == "t5"
     assert view["status"] == "generated"
     assert view["generated_flow"] == flow
+
+
+def test_generation_view_exposes_checkpoint_id():
+    view = build_generation_view(
+        provider="t5",
+        status="generated",
+        generated_flow=[{"phase": "Explore", "steps": []}],
+        checkpoint_id="checkpoint-42",
+    )
+    assert view["checkpoint_id"] == "checkpoint-42"
 
 
 def test_generation_view_generated_requires_flow():
@@ -274,6 +294,7 @@ def test_generation_view_simulated_is_distinct_from_generated():
 class _FakeGenerator:
     def __init__(self) -> None:
         self.calls = 0
+        self.checkpoint = "dummy-checkpoint"
 
     def generate_flow(self, cve: CveRecord, contexts: list[object]) -> object:
         from types import SimpleNamespace
@@ -304,7 +325,8 @@ def test_gui_generated_flow_wiring(tmp_path: Path) -> None:
     payload = app.test_client().get("/api/analyze?cve_id=CVE-2024-0001").get_json()
     assert payload["generation_status"]["status"] == "generated"
     assert payload["generation_status"]["provider"] == "t5"
-    assert "chưa validated" in payload["generation_status"]["reason"]
+    assert "not been validated" in payload["generation_status"]["reason"]
+    assert payload["generation_status"]["checkpoint_id"] == "dummy-checkpoint"
     assert payload["generated_flow"][0]["steps"][0]["description"] == "generated survey"
     assert payload["flow"] == payload["reference_flow"]
     assert generator.calls == 1
@@ -326,5 +348,5 @@ def test_gui_checkpoint_from_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     payload = app.test_client().get("/api/analyze?cve_id=CVE-2024-0001").get_json()
 
     assert payload["generation_status"]["status"] == "generated"
-    assert "chưa validated" in payload["generation_status"]["reason"]
+    assert "not been validated" in payload["generation_status"]["reason"]
     assert payload["generated_flow"][0]["steps"][0]["description"] == "generated survey"

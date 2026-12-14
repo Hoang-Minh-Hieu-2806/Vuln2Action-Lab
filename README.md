@@ -15,7 +15,7 @@ Vulnerability Knowledge Retrieval
     v
 Relevant Context
     v
-Workflow Generation (rule-based baseline / LLM API / local T5 in future)
+Workflow Generation (rule-based baseline; optional local T5 checkpoint)
     v
 Reproduction Workflow
     v
@@ -48,9 +48,9 @@ Vuln2Action-Lab/
     evidence/      # typed collector and run-scoped reports
     pipeline/      # analysis + end-to-end orchestration
     cli.py         # installed `vuln2action` command
-  api/             # optional FastAPI layer (scaffold only)
+  api/             # optional FastAPI routes for CVE, analysis, reproduction, results
   labs/            # isolated Docker labs: cve-001, cve-002, cve-003
-  evaluation/      # retrieval harness (real metrics) + generation/reproduction stubs
+  evaluation/      # retrieval/CAPEC and generation metrics; reproduction metrics partly placeholder
   tests/           # unit + integration (pytest)
   scripts/         # run_pipeline.py, run_evaluation.py, download_data.py, ...
   results/         # generated evidence (git-ignored except .gitkeep)
@@ -79,13 +79,15 @@ Vuln2Action-Lab/
 - [x] Stage-1 execution-flow dataset (55,420 train/validation rows)
 - [x] Stage-1 T5 training and BLEU/ROUGE evaluation scripts for T4 x2
 - [x] Stage-2 technique -> ExploitDB description dataset
-- [x] Local Flask GUI for CVE/CAPEC/flow inspection
+- [x] Local Flask GUI for CVE/CAPEC/reference-flow inspection and optional,
+      unvalidated local T5 output
 - [x] Tracked CVE→CWE retrieval benchmark with measured P@k / R@k / F1@k / MRR
 - [x] CVE→CWE→CAPEC mapping (TF-IDF vs Word2Vec + cosine) with a tracked
       120-CVE benchmark and a measured, caveated comparison
 - [x] Sample end-to-end CLI pipeline over fake sample CVEs
 - [x] T5 GPU training run and full evaluation
-- [ ] Live labs for `cve-002`/`cve-003`; generation and reproduction benchmarks
+- [ ] Paper-comparable generation/retrieval benchmarks and expert evaluation;
+      live labs for `cve-002`/`cve-003`
 
 ## Paper-reproduction dataset (step 1)
 

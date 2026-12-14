@@ -1,157 +1,41 @@
-# Báo cáo sai lệch so với paper
+﻿# Sai lệch so với paper Vuln2Action
 
-Trạng thái: **CẬP NHẬT ĐẾN 2026-12-12**. Cập nhật SBERT description mapping, GUI generated-flow, T8 fixed test, Stage-2 fixed test và resume Stage 1 (seed 44); không còn là draft cũ ngày 22/11. Các báo cáo execution cũ hơn chỉ có giá trị lịch sử, lấy artifact mới nhất làm chuẩn.
+**Nguồn chuẩn:** PDF “Vuln2Action: An LLM-based framework for generating vulnerability reproduction steps and mapping exploits”, Shalini Kumari và Geeta Yadav, *Journal of Information Security and Applications* 99 (2026), 104420. Đối chiếu theo số trang PDF.
 
-Không được trình bày tài liệu này như kết quả tái tạo đầy đủ paper.
+## Kết luận hiện tại
 
-## 1. Mục tiêu và phạm vi
+Repo hiện thực được nhiều khối phương pháp, nhưng chưa tái hiện paper. Rubric coverage implementation tại `reports/execution/paper-alignment-matrix.md` là **46.6/100**, chỉ là điểm coverage theo trọng số do nhóm khai báo; không phải tỷ lệ scientific reproduction.
 
-Vuln2Action-Lab là đồ án phòng thủ, lấy cảm hứng từ kiến trúc của Vuln2Action
-(Kumari & Yadav, JISA 99 (2026) 104420). Mục tiêu là xây pipeline có bằng chứng
-trong lab cô lập, không phải sao chép số liệu hay trọng số của paper.
+## Đã hiện thực một phần
 
-## 2. Paper methodology (tóm tắt)
+- NVD/CWE/CAPEC/ExploitDB connectors và dataset builder; có chế độ chọn 114,560 CVE lịch sử, nhưng full dataset không có trong checkout hiện tại. Checkout có fixture 3 CVE.
+- TF-IDF và Word2Vec với cosine cho chọn CAPEC. Kết quả 87/100 và 86/100 thuộc benchmark có circular label. Bộ độc lập 21 mẫu có coverage 12/21, accuracy TF-IDF 0.3333, Word2Vec 0.1905; không tương đương protocol hai người đánh giá 100 mẫu trong paper.
+- T5 dataset/training/inference/evaluation và checkpoint local epoch 5. T8 test theo nhóm: 8,303 mẫu, sentence BLEU 0.1640, corpus BLEU 0.2581, ROUGE-L F1 0.2808, chỉ 18 output khác nhau. Đây là kết quả nhóm, không so trực tiếp với Table 5.
+- Mapping technique sang ExploitDB description và stage-2 training/evaluation có code/artifact, nhưng task khác paper Table 5.
+- SBERT mapping và fetch PoC có implementation. Một file EDB-46000 đã được fetch smoke, kèm source/hash. Chưa đánh giá retrieval trên corpus; không gọi §2.4 hoàn tất.
+- Flask GUI/API tách `reference_flow` và `generated_flow`; PoC chỉ hiển thị dạng text không tin cậy, không tự thực thi. Checkpoint provenance chưa được hiển thị đầy đủ.
+- Lab cve-001 là toy fixture vulnerable/patched. Artifact PASS có phạm vi validator cố định; artifact demo freeze riêng có verdict SIMULATED.
 
-CVE/CWE/CAPEC/ExploitDB -> TF-IDF hoặc Word2Vec + cosine chọn CAPEC -> T5 sinh
-execution flow Explore/Experiment/Exploit -> ánh xạ technique sang ExploitDB ->
-truy xuất code bằng SBERT -> Flask GUI -> BLEU/ROUGE, CAPEC accuracy, so sánh
-FLAN-T5, đo tài nguyên và human evaluation.
+## Kết quả không được tuyên bố là reproduction
 
-## 3. Kiến trúc repo
+- Paper Table 5: T5 BLEU 0.7589; FLAN-T5 BLEU 0.6813. Repo chưa có run FLAN-T5 BASE tương đương.
+- Paper Table 6: correctness 86.9%, completeness 4.3/5, clarity 4.4/5 từ 20 CVE/3 chuyên gia. Repo chưa có reviewer scores.
+- Paper resource numbers đo trên A100: 2.67 giây/20 vulnerability, CPU resident memory khoảng 1609 MB, GPU peak khoảng 1773 MB. Kết quả CPU local không so sánh được.
+- Validation BLEU 0.4802 có 11,083/11,089 target overlap train; đó là leakage, không phải generalization.
+- Word2Vec similarity ví dụ 0.9124 là similarity, không phải accuracy.
 
-`connectors/` -> `domain/` -> `retrieval/` -> `generation/` ->
-`reproduction/` -> `evidence/` -> `pipeline/`; API và GUI là lớp demo. Mọi
-xuất phát đều opt-in, executor chỉ chạy argv từ manifest trên localhost.
+## Chỗ paper có diễn đạt không hoàn toàn nhất quán
 
-## 4. Nguồn dữ liệu
+Trang 2 và phần limitations trang 12 nhấn mạnh execution flow là abstraction dạng văn bản, không phải exploit có thể chạy và không có validation thành công trong sandbox. Phần contribution trang 3 nói rộng hơn về exploit scripts, còn §2.4 trang 7 mô tả truy xuất code PoC. Vì vậy repo phân biệt rõ text workflow, PoC reference được truy xuất, và lab toy riêng; tuyệt đối không tự động chạy code từ ExploitDB.
 
-| Thành phần | Nguồn | Nhóm tự gán? |
-|---|---|---|
-| CVE description | NVD 2.0 | Không |
-| CVE->CWE | NVD | Không |
-| CWE->CAPEC | MITRE `Related_Weakness` | Không |
-| CAPEC flow | MITRE `Execution_Flow` | Không |
-| CVE->CAPEC reference | Galeax/CVE2CAPEC | Không |
-| Independent label | MITRE `Example_Instances` | Nhóm viết tiêu chí trích xuất, nhãn chép nguyên văn |
-| Sample CVE | Nhóm tạo (fake) | Có |
-| Validator XSS | Nhóm viết | Có |
+## Gaps ưu tiên
 
-Snapshot 114.560 CVE nằm ở dataset Kaggle riêng, **không có trong Git**.
-Repo chỉ lưu script build.
+1. Full dataset snapshot và provenance/version hashes trong checkout/repro package.
+2. CAPEC inference khi CVE không có CWE.
+3. Đánh giá độc lập CAPEC đủ 100 mẫu và consensus thật.
+4. Khắc phục target repetition/collapse trước khi retrain; chạy fixed test không dùng để tuning.
+5. Paper-aligned stage-2 + SBERT retrieval evaluation.
+6. FLAN-T5 BASE, resource measurement và human eval 20×3 reviewers.
+7. Hiển thị checkpoint ID/hash và nguồn context trong GUI; tích hợp generation context có provenance.
 
-## 5. Mapping CVE/CWE/CAPEC
-
-- TF-IDF 86/100, Word2Vec 87/100; paper 89/100.
-- Benchmark 120 CVE có circular label: Galeax sinh nhãn từ cùng quan hệ
-  CWE->CAPEC dùng để tạo candidate. Không được dùng làm bằng chứng ranking.
-- Independent set 21 case: TF-IDF Top-1 0,3333, Word2Vec 0,1905; coverage 12/21.
-  Kết luận đảo ngược so với benchmark circular.
-
-## 6. Retrieval
-
-Benchmark 9 CVE tracked. README ghi semantic P@3 0,296; máy có raw MITRE XML
-chạy ra 0,3333 do enricher đọc snapshot local (`retrieval/semantic.py:236-240`).
-Đây là khác biệt môi trường, không phải lỗi code; phải ghi rõ khi trích số.
-
-## 7. T5 generation
-
-- Stage 1 sau resume trên kernel `alexdannguyen/v2a-stage1-resume-checkpoint-3465`:
-  BLEU 0,4802 và ROUGE-L F1 0,5659 trên 11,089 validation rows; checkpoint
-  `3465 → 4158`, epoch 6. Đây là observed validation result trên split có leakage
-  11,083/11,089; không phải independent evaluation, generalization evidence hay
-  paper-comparable result. Chi tiết: `docs/t5-stage1-final-vi.md`.
-- T8 đã chấm 8.303 CVE thuộc tập test chia theo nhóm, với sentence BLEU 0,1640,
-  corpus BLEU 0,2581 và ROUGE-L F1 0,2808. Số liệu này thuộc bộ dữ liệu và giao
-  thức của nhóm. Xem [bộ kết quả đã lưu](../data/external/t8_full_eval_output/README.md).
-- Tập test có 17 văn bản tham chiếu khác nhau và T5 sinh 18 văn bản khác nhau.
-  Năm văn bản sinh phổ biến nhất chiếm 6.877/8.303 mẫu. Trong một nhóm có
-  2.207 CVE chung tham chiếu, 2.181 CVE nhận cùng một đầu ra. Các số đếm này
-  mô tả độ lặp, còn độ phù hợp với tham chiếu được đo bằng BLEU và ROUGE.
-- Kết quả cũ đã có (không phải kết quả chạy hiện tại): CVE-only BLEU 0,1640
-  (10 epoch) / 0,2567 (1 epoch), paper 0,7589; collapse về 25 prediction duy
-  nhất trên 11.089 dòng; 11.083/11.089 validation target trùng train.
-- CAPEC-conditioned 0,8594 và hybrid 0,7508 là protocol khác, **không so trực
-  tiếp** với 0,7589 của paper.
-- Validation cũ có trùng lặp văn bản đích. T8 giữ riêng các nhóm test theo
-  manifest. Các kết quả test đã công bố được dùng để báo cáo, với việc chọn
-  cấu hình cho thí nghiệm sau thực hiện trên dữ liệu phát triển riêng.
-
-## 8. Reproduction lab
-
-`cve-001`: vulnerable + patched, validator kiểm tra marker, allowlist action,
-evidence có generation input/output, workflow, plan. Hai action cùng gọi một
-validator marker cố định -> đây là provenance, chưa phải bằng chứng workflow
-sinh đúng payload. `cve-002/003` là placeholder.
-
-## 9. Evidence
-
-`EvidenceBundle` lưu generation (CVE, contexts, CAPEC, output), workflow, plan,
-log và validation result. Chưa lưu checkpoint/model id; chưa phân biệt
-reference flow và generated flow. Xem `reports/t5-pipeline-evidence-audit.md`.
-
-## 10. Benchmark methodology
-
-Freeze independent set tại `docs/evaluation/capec-independent-freeze.md`
-(SHA-256 `93128e50...49c8`). Protocol group-split cho T5 nằm ở
-`docs/evaluation/t5-group-split-plan.md`. Không tune benchmark theo kết quả.
-
-## 11. Kết quả đánh giá
-
-| Hạng mục | Giá trị repo | Ghi chú |
-|---|---|---|
-| Retrieval P@3 (README) | 0,296 | local có raw XML: 0,3333 |
-| CAPEC Top-1 (120, circular) | 87/100 | không dùng làm bằng chứng độc lập |
-| CAPEC Top-1 (independent, TF-IDF) | 0,3333 all / 0,5833 reachable | 21 case, coverage 12/21 |
-| Stage 1 BLEU/ROUGE | BLEU 0,4802; ROUGE-L F1 0,5659 | 11,089 validation rows, resume 3465→4158, epoch 6; observed validation, leakage 11,083/11,089, không generalization |
-| SBERT retrieval | Đã chạy `--mapper sbert`: 665 technique → 45.538 mô tả | Chỉ mô tả + `file_path`; không tải mã exploit; chưa phải §2.4 đầy đủ |
-| Stage 2 CVE-only | Fixed test seed 43: BLEU 0,2817; ROUGE-L F1 0,3711; 10.117 rows | Có artifact + hash; khác task với stage 1, không paper-comparable. Lượt cũ NaN vẫn không dùng |
-| SBERT description mapping | `data/processed/reproduction/flow_dataset_stage2_sbert/` | mean cosine 0,5098; threshold 0,0 đóng băng trước eval; KHÔNG tải mã exploit |
-| GUI generated-flow | Đã nối checkpoint T8 local `data/external/t8_checkpoint/final`, smoke test `status=generated`, đủ 3 phase | Nhãn "observed generated – chưa validated"; demo freeze vẫn SIMULATED/reference-only |
-| T8 fixed test | Sentence BLEU 0,1640, corpus BLEU 0,2581, ROUGE-1 F1 0,4036, ROUGE-2 F1 0,1923, ROUGE-L F1 0,2808 | 8.303 CVE, không trùng nhóm với train hoặc validation theo manifest, 5 epoch trên 2×T4 |
-| Stage 1 resume fixed test (mới) | BLEU 0,1390; ROUGE-1 F1 0,3976; ROUGE-2 F1 0,1557; ROUGE-L F1 0,2563; 5.352 rows | Resume đúng từ step 3000 → epoch 10, test seed 44 khác T8 seed 42 → **không so trực tiếp**; không paper-comparable |
-| Group-split validation (lần chạy nhầm) | BLEU 0,2033; ROUGE-L F1 0,2895; 5.736 rows | Do notebook cũ ghi cả 3 split; **không phải test**, chỉ để đối chiếu |
-
-## 12. Human evaluation
-
-Dự kiến 20 CVE, **1 advisor reviewer**. Bộ tài liệu nằm ở
-`docs/human-evaluation/`; chưa gửi được vì thiếu split cuối và output workflow.
-Không gọi là 3 chuyên gia, không tái tạo Table 6 của paper.
-
-## 13. Giới hạn
-
-- Dataset nhỏ hơn paper về số CAPEC có flow (176 so với ~1.024).
-- FP16 từng gây NaN; chuyển FP32 là lựa chọn triển khai, không đổi protocol.
-- Chạy 6 epoch thực tế sau resume từ checkpoint epoch 5, không phải 50 epoch hoàn thành.
-- T4 x2 thay A100 32GB.
-- Local exploit code không được đưa vào Kaggle hay evidence công khai.
-- CI chưa kiểm chứng Docker lab integration (2 test skip).
-- SBERT đã ánh xạ technique → mô tả/đường dẫn ExploitDB; chưa truy xuất code, không gọi là hoàn thành §2.4.
-- GUI đã có generated-flow với checkpoint T8 local, nhưng demo freeze vẫn dùng SIMULATED/reference flow; output sinh được dán nhãn "observed generated – chưa validated".
-- Bộ kết quả đánh giá T8 có trong Git. Báo cáo T8 ghi checkpoint của lượt
-  huấn luyện mới được lưu trên Kaggle.
-
-## 14. Bảng sai lệch bắt buộc
-
-| Paper | Repo implementation | Deviation | Evidence |
-|---|---|---|---|
-| 114.560 CVE, A100 | 114.560 CVE, T4 x2 | Khác phần cứng | `docs/paper-reproduction.md`, Kaggle kernel |
-| Một số thí nghiệm chạy 50 epoch | T8 dừng sau 5 epoch, FP32 | Khác lịch huấn luyện | [Báo cáo T8](../reports/execution/t8-group-split-retrain-report.md) |
-| BLEU 0,7589 (Bảng 5) | T8 test sentence BLEU 0,1640, corpus BLEU 0,2581 | Dữ liệu và giao thức đánh giá khác nhau | [Metrics T8](../data/external/t8_full_eval_output/t5_group_split_test_eval/metrics.json) |
-| 3 chuyên gia | 1 advisor reviewer | Khác số reviewer | `docs/human-evaluation/protocol.md` |
-| CAPEC 89/100 | 87/100; independent TF-IDF 0,3333 | Thấp hơn và đảo chiều ranker | `docs/capec-selection-report-vi.md`, `docs/analysis.md` |
-| SBERT + threshold | Đã chạy `--mapper sbert` bằng `all-MiniLM-L6-v2`, threshold 0,0 | Chỉ mô tả + `file_path`; chưa retrieve code; không paper-comparable | `scripts/map_techniques_exploitdb.py`, `data/processed/reproduction/flow_dataset_stage2_sbert/flow_stats.json` |
-| Flask GUI với generated flow | Đã nối checkpoint T8 local, smoke test `generated` + nhãn observed | Demo freeze vẫn SIMULATED/reference-only | `gui/app.py`, `gui/templates/index.html` |
-| Stage 2 / exploit-enriched target | Fixed test seed 43: BLEU 0,2817, ROUGE-L F1 0,3711 (10.117 rows) | Khác task với stage 1; không paper-comparable | [Artifact Stage 2](../data/external/t5_stage2_full_eval_output/README.md) |
-| 80% train / 20% validation | T8 chia theo nhóm với 41.381 dòng train, 5.736 validation và 8.303 test | Nhóm báo cáo điểm trên tập test cố định | [Báo cáo T8](../reports/execution/t8-group-split-retrain-report.md) |
-
-## 15. Future work
-
-Human eval 3 reviewer, FLAN-T5 + đo tài nguyên. SBERT mapping, GUI generated-flow,
-Stage 2 và resume Stage 1 đã có kết quả observed; phần còn thiếu của §2.4 là retrieve
-code từ ExploitDB. Lab `cve-002/003` chỉ làm nếu còn thời gian.
-
-## Cấm khi hoàn thiện báo cáo
-
-Không ghi 3 chuyên gia; không gộp CVE-only/gold-CAPEC/hybrid; không ghi 50 epoch
-đã hoàn thành; không gọi BLEU leakage là generalization; không nói SBERT/Stage 2
-đã tái hiện đầy đủ paper; không nói nhóm tái tạo đầy đủ paper.
+Xem ma trận cho từng trang, file, artifact, test, mức độ và điểm số; xem roadmap để biết thứ tự thực hiện.

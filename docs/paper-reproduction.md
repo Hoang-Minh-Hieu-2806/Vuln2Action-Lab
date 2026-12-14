@@ -101,7 +101,7 @@ Paper-faithful mode (the generated primary dataset):
 ```bash
 python scripts/download_reproduction_data.py --source all --start-year 2002 --end-year 2023
 python scripts/build_reproduction_dataset.py \
-  --target-cves 55000 --seed 42 --selection-strategy stratified \
+  --target-cves 114560 --seed 42 --selection-strategy stratified \
   --start-year 2002 --end-year 2023 \
   --exploit-start-year 1999 --exploit-end-year 2023
 ```
