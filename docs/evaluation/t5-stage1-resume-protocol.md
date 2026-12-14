@@ -96,10 +96,26 @@ Tuy nhiên `save_steps=1000` đã lưu `checkpoint-12000`: `global_step=12000`, 
 `max_steps=40850`, kèm optimizer/scheduler/RNG — dùng để resume chính xác tiếp.
 
 - Dataset: `phamquang0606/v2a-stage1-resume-cp12000` + `phamquang0606/v2a-stage1-seed45-split`.
-- Notebook: `notebooks/kaggle/t5_stage1_resume3/` — lịch 50 epoch, `stop_after_epoch=20`
-  (~5,3 epoch, dự kiến ~10,4 h), output `/kaggle/working/t5_stage1_resume3_outputs`.
-- Seed-45 test vẫn chưa từng được chấm (eval session 2 không chạy) → giữ làm holdout cuối.
-- Đặt `stop_after_epoch=21` sẽ ~12,3 h → lại timeout; không dùng.
+- Notebook: `notebooks/kaggle/t5_stage1_resume3/` — lịch 50 epoch, output
+  `/kaggle/working/t5_stage1_resume3_outputs`.
+- **Lỗi đã xảy ra**: bản push đầu tiên vẫn giữ `stop_after_epoch=16` do thay thế chuỗi hỏng.
+  Kernel `COMPLETE` nhưng chỉ đi từ epoch 14,688 → **16,0** (`global_step=13072`),
+  không phải 20 như dự kiến. Manifest status `COMPLETE`, final weights SHA-256
+  `fe512b31…f1541`. Checkpoint `checkpoint-13000` (epoch 15,912, step 13000, có
+  optimizer/scheduler/RNG) là điểm resume chính xác tiếp theo.
+- Đã sửa notebook thành `stop_after_epoch=20`; session 4 sẽ chạy từ `cp13000` → epoch 20
+  (~4,1 epoch, dự kiến ~9 h). Seed-45 test vẫn chưa từng được chấm → giữ làm holdout cuối.
+
+## Session 4 — resume từ step 13000 tới epoch 20
+
+Session 3 chạy xong nhưng do lỗi `stop_after_epoch=16` nên chỉ đi từ epoch 14,688 → 16,0.
+`checkpoint-13000` (epoch 15,912, step 13000) có optimizer/scheduler/RNG là điểm xuất phát.
+
+- Dataset: `phamquang0606/v2a-stage1-resume-cp13000` + `phamquang0606/v2a-stage1-seed45-split`.
+- Notebook: `notebooks/kaggle/t5_stage1_resume4/` — `stop_after_epoch=20`
+  (~4,1 epoch, dự kiến ~9 h ≤ 11,5 h), output `/kaggle/working/t5_stage1_resume4_outputs`.
+  Version 2 (epoch 21) đã bị cancel; cấu hình epoch 20 được push lại thành version 3.
+- Seed-45 test vẫn chưa chấm; giữ làm holdout cuối. Không dùng lại seed 42/43/44.
 
 ## Nghiêm cấm
 
