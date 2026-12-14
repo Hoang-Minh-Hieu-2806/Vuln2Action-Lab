@@ -106,6 +106,16 @@ Tuy nhiên `save_steps=1000` đã lưu `checkpoint-12000`: `global_step=12000`, 
 - Đã sửa notebook thành `stop_after_epoch=20`; session 4 sẽ chạy từ `cp13000` → epoch 20
   (~4,1 epoch, dự kiến ~9 h). Seed-45 test vẫn chưa từng được chấm → giữ làm holdout cuối.
 
+## Session 4 — resume từ step 13000 tới epoch 20
+
+Session 3 chạy xong nhưng do lỗi `stop_after_epoch=16` nên chỉ đi từ epoch 14,688 → 16,0.
+`checkpoint-13000` (epoch 15,912, step 13000) có optimizer/scheduler/RNG là điểm xuất phát.
+
+- Dataset: `phamquang0606/v2a-stage1-resume-cp13000` + `phamquang0606/v2a-stage1-seed45-split`.
+- Notebook: `notebooks/kaggle/t5_stage1_resume4/` — `stop_after_epoch=20`
+  (~4,1 epoch, dự kiến ~9 h ≤ 11,5 h), output `/kaggle/working/t5_stage1_resume4_outputs`.
+- Seed-45 test vẫn chưa chấm; giữ làm holdout cuối. Không dùng lại seed 42/43/44.
+
 ## Nghiêm cấm
 
 - Không gọi đây là "resume từ epoch 6" hay "50 epoch hoàn thành".
