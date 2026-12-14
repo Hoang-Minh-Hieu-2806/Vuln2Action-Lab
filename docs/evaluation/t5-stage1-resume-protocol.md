@@ -112,8 +112,8 @@ Session 3 chạy xong nhưng do lỗi `stop_after_epoch=16` nên chỉ đi từ 
 `checkpoint-13000` (epoch 15,912, step 13000) có optimizer/scheduler/RNG là điểm xuất phát.
 
 - Dataset: `phamquang0606/v2a-stage1-resume-cp13000` + `phamquang0606/v2a-stage1-seed45-split`.
-- Notebook: `notebooks/kaggle/t5_stage1_resume4/` — `stop_after_epoch=20`
-  (~4,1 epoch, dự kiến ~9 h ≤ 11,5 h), output `/kaggle/working/t5_stage1_resume4_outputs`.
+- Notebook: `notebooks/kaggle/t5_stage1_resume4/` — `stop_after_epoch=21`
+  (~5,1 epoch, dự kiến ~10 h ≤ 11,5 h), output `/kaggle/working/t5_stage1_resume4_outputs`.
 - Seed-45 test vẫn chưa chấm; giữ làm holdout cuối. Không dùng lại seed 42/43/44.
 
 ## Nghiêm cấm
