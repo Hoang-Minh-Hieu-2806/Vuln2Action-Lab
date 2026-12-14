@@ -157,6 +157,36 @@ def enrich_flow_row(
     return enriched
 
 
+def enrich_flow_row_with_code(
+    row: dict[str, Any],
+    mapping: dict[str, ExploitMatch],
+    code_by_exploit_id: dict[str, dict[str, str]],
+    max_exploits_per_phase: int = 3,
+    max_exploit_words: int = 40,
+    max_lines: int = 40,
+    max_chars: int = 8_000,
+) -> dict[str, Any]:
+    """Attach bounded, read-only PoC excerpts to mapped reference steps."""
+    enriched = enrich_flow_row(row, mapping, max_exploits_per_phase, max_exploit_words)
+    for phase in enriched["phases"]:
+        original_phase = next(item for item in row["phases"] if item["phase"] == phase["phase"])
+        for step, original_step in zip(phase["steps"], original_phase["steps"], strict=True):
+            for technique in original_step["techniques"]:
+                match = mapping.get(technique)
+                code = code_by_exploit_id.get(match.exploit_id) if match else None
+                if not code or not code.get("text"):
+                    continue
+                snippet = "\n".join(code["text"].splitlines()[:max_lines])
+                truncated = len(snippet) > max_chars or len(code["text"].splitlines()) > max_lines
+                snippet = snippet[:max_chars]
+                if truncated:
+                    snippet += "\n... (truncated)"
+                step["exploit_code_snippet"] = snippet
+                step["exploit_code_source_url"] = code["source_url"]
+                break
+    return enriched
+
+
 def _load_predictions(path: Path) -> dict[str, str]:
     predictions: dict[str, str] = {}
     with path.open(encoding="utf-8") as handle:

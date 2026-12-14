@@ -42,6 +42,7 @@ secrets.yaml
 
 # ---- Data (large / generated; keep samples + benchmark tracked) ----
 data/raw/*
+data/raw/exploitdb_code_cache/
 data/processed/*
 data/external/*
 !data/raw/.gitkeep

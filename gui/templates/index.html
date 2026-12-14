@@ -29,6 +29,14 @@
           {% endfor %}
         </ul>
         {% endif %}
+        {% for code in step.exploit_code %}
+        <div class="exploit-code">
+          <strong>Mã PoC tham khảo từ Exploit-DB — chỉ để đọc, KHÔNG được thực thi trong lab này</strong>
+          <span>{{ code.exploit_id }} / {{ code.technique }}</span>
+          <a href="{{ code.source_url }}">Source</a>
+          <pre><code>{{ code.snippet }}</code></pre>
+        </div>
+        {% endfor %}
       </div>
       {% endfor %}
     {% else %}

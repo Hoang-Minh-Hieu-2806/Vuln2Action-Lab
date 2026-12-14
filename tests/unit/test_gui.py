@@ -101,6 +101,8 @@ def test_gui_health_and_analyze_api(tmp_path: Path):
     assert response.status_code == 200
     assert payload["selected_capec_id"] == "CAPEC-66"
     assert payload["flow"][0]["steps"][0]["techniques"][0]["exploit_id"] == "EDB-1"
+    assert "exploit_code" not in payload["flow"][0]["steps"][0]
+    assert "evidence_bundle" not in payload
     assert payload["flow"] == payload["reference_flow"]
     assert payload["generated_flow"] is None
     assert payload["generation_status"]["provider"] == "unavailable"
@@ -134,6 +136,63 @@ def test_gui_form_and_unknown_cve(tmp_path: Path):
     missing = client.get("/api/analyze?cve_id=CVE-9999-9999")
     assert missing.status_code == 400
     assert "unknown CVE" in missing.get_json()["error"]
+
+
+def test_gui_displays_reference_poc_warning_and_omits_empty_code(tmp_path: Path):
+    predictions, technique_map = _build_dataset(tmp_path)
+    rows = [
+        {
+            "technique": "Spidering",
+            "exploit_id": "EDB-1",
+            "description": "Crawl links.",
+            "score": 0.8,
+            "exploit_code_snippet": "print('reference')",
+            "exploit_code_source_url": "https://gitlab.com/example.py",
+            "exploit_code_sha256": "abc123",
+        },
+        {
+            "technique": "Fuzzing",
+            "exploit_id": "EDB-2",
+            "description": "Probe.",
+            "score": 0.7,
+            "exploit_code_snippet": "",
+            "exploit_code_source_url": "",
+        },
+    ]
+    write_jsonl(technique_map, rows)
+
+    class NoTechniqueGenerator:
+        def generate_flow(self, cve, contexts):
+            from types import SimpleNamespace
+
+            return SimpleNamespace(
+                steps=[{"phase": "Explore", "description": "generated", "techniques": []}]
+            )
+
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        generator=NoTechniqueGenerator(),
+    )
+    client = app.test_client()
+    payload = client.get("/api/analyze?cve_id=CVE-2024-0001").get_json()
+    reference_step = payload["reference_flow"][0]["steps"][0]
+    assert reference_step["exploit_code"][0]["snippet"] == "print('reference')"
+    assert "exploit_code" not in payload["generated_flow"][0]["steps"][0]
+    assert payload["evidence_bundle"]["exploit_codes"] == [
+        {
+            "exploit_id": "EDB-1",
+            "sha256": "abc123",
+            "source_url": "https://gitlab.com/example.py",
+            "snippet": "print('reference')",
+        }
+    ]
+    assert payload["generated_flow"][0]["steps"][0]["techniques"] == []
+    page = client.post("/analyze", data={"cve_id": "CVE-2024-0001"}).data
+    assert "KHÔNG được thực thi trong lab này".encode() in page
+    assert b"print(&#39;reference&#39;)" in page
+    assert b"<pre><code></code></pre>" not in page
 
 
 def test_generation_view_reference_only():

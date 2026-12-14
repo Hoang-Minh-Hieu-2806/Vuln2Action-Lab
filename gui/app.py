@@ -30,6 +30,7 @@ DEFAULT_T5_CHECKPOINT = (
 
 from flask import Flask, jsonify, render_template, request
 
+from vuln2action.domain import EvidenceBundle
 from vuln2action.generation.flow_dataset import PHASES, phase_steps
 from vuln2action.mapping import (
     TfidfCapecSelector,
@@ -101,6 +102,7 @@ def _flow_view(capec: Any, technique_map: dict[str, dict[str, Any]]) -> list[dic
         steps: list[dict[str, Any]] = []
         for step in grouped[phase]:
             techniques = []
+            exploit_code = []
             for technique in step.techniques:
                 match = technique_map.get(technique)
                 techniques.append(
@@ -111,13 +113,23 @@ def _flow_view(capec: Any, technique_map: dict[str, dict[str, Any]]) -> list[dic
                         "score": match.get("score", 0.0) if match else 0.0,
                     }
                 )
-            steps.append(
-                {
-                    "step": step.step,
-                    "description": step.description,
-                    "techniques": techniques,
-                }
-            )
+                if match and match.get("exploit_code_snippet"):
+                    exploit_code.append(
+                        {
+                            "technique": technique,
+                            "exploit_id": match.get("exploit_id", ""),
+                            "snippet": match["exploit_code_snippet"],
+                            "source_url": match.get("exploit_code_source_url", ""),
+                        }
+                    )
+            step_view = {
+                "step": step.step,
+                "description": step.description,
+                "techniques": techniques,
+            }
+            if exploit_code:
+                step_view["exploit_code"] = exploit_code
+            steps.append(step_view)
         view.append({"phase": phase, "steps": steps})
     return view
 
@@ -132,6 +144,7 @@ def _generated_flow_view(
         if phase not in grouped:
             continue
         techniques = []
+        exploit_code = []
         for technique in item.get("techniques", []):
             match = technique_map.get(technique)
             techniques.append(
@@ -142,13 +155,23 @@ def _generated_flow_view(
                     "score": match.get("score", 0.0) if match else 0.0,
                 }
             )
-        grouped[phase].append(
-            {
-                "step": index,
-                "description": item.get("description", ""),
-                "techniques": techniques,
-            }
-        )
+            if match and match.get("exploit_code_snippet"):
+                exploit_code.append(
+                    {
+                        "technique": technique,
+                        "exploit_id": match.get("exploit_id", ""),
+                        "snippet": match["exploit_code_snippet"],
+                        "source_url": match.get("exploit_code_source_url", ""),
+                    }
+                )
+        step_view = {
+            "step": index,
+            "description": item.get("description", ""),
+            "techniques": techniques,
+        }
+        if exploit_code:
+            step_view["exploit_code"] = exploit_code
+        grouped[phase].append(step_view)
     return [{"phase": phase, "steps": grouped[phase]} for phase in PHASES]
 
 
@@ -231,6 +254,16 @@ def create_app(
             if candidate is not None:
                 candidate_details.append({"capec_id": candidate_id, "name": candidate.name})
         reference_flow = _flow_view(capec, technique_map)
+        code_provenance = [
+            {
+                "exploit_id": item.get("exploit_id", ""),
+                "sha256": item.get("exploit_code_sha256", ""),
+                "source_url": item.get("exploit_code_source_url", ""),
+                "snippet": item["exploit_code_snippet"],
+            }
+            for item in technique_map.values()
+            if item.get("exploit_code_snippet")
+        ]
         generation = build_generation_view(
             provider="unavailable",
             status="unavailable",
@@ -273,7 +306,7 @@ def create_app(
                     status="failed",
                     reason=f"T5 generation failed: {exc}",
                 )
-        return {
+        response = {
             "cve_id": cve_id or "(description input)",
             "description": description,
             "method": method,
@@ -288,6 +321,12 @@ def create_app(
             "candidates": candidate_details,
             "has_technique_mapping": bool(technique_map),
         }
+        if code_provenance:
+            response["exploit_code_evidence"] = code_provenance
+            response["evidence_bundle"] = EvidenceBundle(exploit_codes=code_provenance).model_dump(
+                mode="json"
+            )
+        return response
 
     @app.get("/")
     def index() -> str:

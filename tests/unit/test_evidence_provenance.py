@@ -44,6 +44,23 @@ def test_old_evidence_without_checkpoint_loads():
     restored = EvidenceBundle.model_validate(old)
     assert restored.checkpoint_id is None
     assert restored.logs == ["old run"]
+    assert restored.exploit_codes == []
+
+
+def test_evidence_records_exploit_code_provenance():
+    from vuln2action.evidence import EvidenceCollector
+
+    collector = EvidenceCollector()
+    collector.add_exploit_code("EDB-123", "abc123", "https://gitlab.com/source.py", "print(1)")
+    saved = EvidenceBundle.model_validate(collector.bundle().model_dump(mode="json"))
+    assert saved.exploit_codes == [
+        {
+            "exploit_id": "EDB-123",
+            "sha256": "abc123",
+            "source_url": "https://gitlab.com/source.py",
+            "snippet": "print(1)",
+        }
+    ]
 
 
 def test_flow_to_workflow_keeps_checkpoint():
