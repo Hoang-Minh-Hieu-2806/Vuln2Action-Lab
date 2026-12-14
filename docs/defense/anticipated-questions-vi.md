@@ -2,7 +2,7 @@
 
 ### 1. Đồ án tái hiện paper được bao nhiêu phần trăm?
 
-Theo rubric coverage implementation đã công khai trong `reports/execution/paper-alignment-matrix.md`, điểm là 46.6/100. Đây là estimate có trọng số cho code, artifacts và evaluation coverage; không phải phần trăm scientific reproduction. Các kết quả chính chưa khớp protocol paper.
+Theo rubric coverage implementation đã công khai trong `reports/execution/paper-alignment-matrix.md`, điểm là 47.7/100. Đây là estimate có trọng số cho code, artifacts và evaluation coverage; không phải phần trăm scientific reproduction. Các kết quả chính chưa khớp protocol paper.
 
 ### 2. T5 thực sự làm gì?
 

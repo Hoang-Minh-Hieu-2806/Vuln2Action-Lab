@@ -17,8 +17,12 @@ Design notes
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +31,6 @@ from vuln2action.domain import CveRecord, RetrievedContext, Workflow, WorkflowSt
 from vuln2action.generation.base import GenerationProvider
 from vuln2action.generation.prompts import build_context_summary
 
-TASK_PREFIX = "Generate the Explore/Experiment/Exploit attack flow for this weakness: "
 PHASES = ("Explore", "Experiment", "Exploit")
 PHASE_RANK = {phase: index for index, phase in enumerate(PHASES)}
 _SAFETY = "generated guidance only; not a validated exploit and not for real-world targets"
@@ -53,18 +56,90 @@ def require_t5_stack() -> None:
 
 
 def build_model_input(cve: CveRecord, contexts: list[RetrievedContext]) -> str:
-    """Compose the model input; mirrors ``scripts/build_t5_dataset.py``."""
-    parts = [TASK_PREFIX, f"{cve.cve_id}."]
-    if cve.description:
-        parts.append(cve.description)
-    if cve.cwe:
-        parts.append("Weaknesses: " + ", ".join(cve.cwe) + ".")
-    patterns = [
-        context.source for context in contexts if context.source.upper().startswith("CAPEC-")
-    ]
-    if patterns:
-        parts.append("Candidate attack patterns: " + ", ".join(sorted(set(patterns))) + ".")
-    return " ".join(parts)
+    """Match Stage 1 training: the dataset ``input`` is the CVE description only.
+
+    Retrieved contexts remain attached to the resulting workflow and API response,
+    but are not silently added to a checkpoint trained without those fields.
+    """
+    del contexts
+    return cve.description
+
+
+@lru_cache(maxsize=16)
+def _sha256_file(path: str, size: int, mtime_ns: int) -> str:
+    del size, mtime_ns  # Cache key invalidates the digest when the file changes.
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def checkpoint_provenance(checkpoint: str | Path | None) -> dict[str, Any]:
+    """Return local model-weight hash and only metadata present on disk."""
+    identifier = Path(checkpoint).name if checkpoint else None
+    result: dict[str, Any] = {
+        "status": "UNAVAILABLE",
+        "metadata_status": "UNAVAILABLE",
+        "checkpoint_id": identifier,
+        "sha256": None,
+        "weight_file": None,
+        "size_bytes": None,
+        "modified_utc": None,
+        "model_type": None,
+        "architectures": [],
+        "epoch": None,
+        "global_step": None,
+        "training_stage": None,
+    }
+    if not checkpoint:
+        return result
+
+    directory = Path(checkpoint)
+    if directory.is_file():
+        directory = directory.parent
+    weights = next(
+        (
+            directory / name
+            for name in ("model.safetensors", "pytorch_model.bin")
+            if (directory / name).is_file()
+        ),
+        None,
+    )
+    if weights is None:
+        return result
+
+    stat = weights.stat()
+    result.update(
+        status="HASHED",
+        sha256=_sha256_file(str(weights.resolve()), stat.st_size, stat.st_mtime_ns),
+        weight_file=weights.name,
+        size_bytes=stat.st_size,
+        modified_utc=datetime.fromtimestamp(stat.st_mtime, UTC).isoformat(),
+    )
+    config_path = directory / "config.json"
+    trainer_state_path = directory / "trainer_state.json"
+    metadata_seen = False
+    if config_path.is_file():
+        try:
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+        else:
+            result["model_type"] = config.get("model_type")
+            result["architectures"] = config.get("architectures", [])
+            metadata_seen = True
+    if trainer_state_path.is_file():
+        try:
+            state = json.loads(trainer_state_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+        else:
+            result["epoch"] = state.get("epoch")
+            result["global_step"] = state.get("global_step")
+            metadata_seen = True
+    result["metadata_status"] = "PARTIAL" if metadata_seen else "UNAVAILABLE"
+    return result
 
 
 @dataclass
@@ -150,6 +225,9 @@ def flow_to_workflow(
     lab_id: str = "",
     normalise: bool = True,
     checkpoint_id: str | None = None,
+    checkpoint_sha256: str | None = None,
+    checkpoint_provenance_status: str = "UNAVAILABLE",
+    input_protocol: str = "",
 ) -> Workflow:
     """Convert generated text into the pipeline's typed Workflow.
 
@@ -195,6 +273,9 @@ def flow_to_workflow(
         safety=safety,
         steps=steps,
         checkpoint_id=checkpoint_id,
+        checkpoint_sha256=checkpoint_sha256,
+        checkpoint_provenance_status=checkpoint_provenance_status,
+        input_protocol=input_protocol,
     )
 
 
@@ -299,11 +380,15 @@ class T5Generator(GenerationProvider):
 
     def generate(self, cve: CveRecord, contexts: list[RetrievedContext]) -> Workflow:
         flow = self.generate_flow(cve, contexts)
+        provenance = checkpoint_provenance(self.checkpoint)
         return flow_to_workflow(
             flow.text,
             cve,
             contexts,
             provider=self.name,
             normalise=self.settings.normalise_output,
-            checkpoint_id=flow.checkpoint,
+            checkpoint_id=provenance["checkpoint_id"] or flow.checkpoint,
+            checkpoint_sha256=provenance["sha256"],
+            checkpoint_provenance_status=provenance["status"],
+            input_protocol="CVE description only (Stage 1 training input)",
         )

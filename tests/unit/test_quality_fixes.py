@@ -79,3 +79,38 @@ def test_api_loads_settings_once_at_app_creation(monkeypatch):
     assert len(calls) == 1
     assert app.state.settings is not None
     assert len(calls) == 1
+
+
+def test_analysis_api_preserves_retrieved_context(monkeypatch):
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    import api.main as api_main
+    from vuln2action.domain import RetrievedContext
+    from vuln2action.generation import RuleBasedGenerator
+
+    context = RetrievedContext(
+        source="CAPEC-66",
+        text="SQL injection pattern reference",
+        score=0.9,
+        backend="test-fixture",
+    )
+    monkeypatch.setattr(
+        "vuln2action.pipeline.analyze.build_contexts_for_cve",
+        lambda *args, **kwargs: [context],
+    )
+    monkeypatch.setattr(
+        "vuln2action.pipeline.analyze.get_generator",
+        lambda _provider: RuleBasedGenerator(),
+    )
+
+    client = TestClient(api_main.create_app())
+    response = client.post(
+        "/analysis",
+        json={"cve_id": "CVE-2024-9999", "description": "SQL injection in a lab fixture"},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["contexts"] == [context.model_dump(mode="json")]
+    assert "CAPEC-66" in payload["workflow"]["context_summary"]

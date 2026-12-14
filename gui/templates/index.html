@@ -89,6 +89,16 @@
       {% if result.generation_status.checkpoint_id %}
       <p class="muted"><strong>Checkpoint:</strong> {{ result.generation_status.checkpoint_id }}</p>
       {% endif %}
+      <p class="muted"><strong>Checkpoint provenance:</strong> {{ result.generation_status.provenance_status }}</p>
+      {% if result.generation_status.checkpoint_sha256 %}
+      <p class="muted"><strong>Weights SHA-256:</strong> <code>{{ result.generation_status.checkpoint_sha256 }}</code></p>
+      {% endif %}
+      {% if result.generation_status.input_protocol %}
+      <p class="muted"><strong>Model input:</strong> {{ result.generation_status.input_protocol }}</p>
+      {% endif %}
+      {% if result.generation_status.context_sources %}
+      <p class="muted"><strong>Displayed reference context:</strong> {{ result.generation_status.context_sources | join(", ") }} (not added to this checkpoint's model input)</p>
+      {% endif %}
       {% if result.generation_status.reason %}
       <p class="muted">{{ result.generation_status.reason }}</p>
       {% endif %}

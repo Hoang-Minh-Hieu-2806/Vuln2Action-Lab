@@ -86,19 +86,55 @@ def test_flow_to_workflow_keeps_technique_text():
     assert "Use a proxy to record requests" in workflow.steps[0].detail
 
 
-def test_build_model_input_mentions_cwe_and_capec():
+def test_build_model_input_matches_stage1_cve_description_training_input():
     cve = CveRecord(cve_id="CVE-2024-9999", description="SQL injection in login", cwe=["CWE-89"])
     contexts = [
         RetrievedContext(source="CAPEC-66", text="SQL Injection", score=0.9),
         RetrievedContext(source="CWE-89", text="SQL injection", score=1.0),
     ]
     prompt = build_model_input(cve, contexts)
-    assert prompt.startswith("Generate the Explore/Experiment/Exploit attack flow")
-    assert "CVE-2024-9999" in prompt
-    assert "CWE-89" in prompt
-    assert "CAPEC-66" in prompt
-    # CWE contexts are not CAPEC candidates and must not be listed as such.
-    assert "Candidate attack patterns: CAPEC-66." in prompt
+    assert prompt == "SQL injection in login"
+    assert "CVE-2024-9999" not in prompt
+    assert "CWE-89" not in prompt
+    assert "CAPEC-66" not in prompt
+
+
+def test_checkpoint_provenance_hashes_local_weights_and_reads_metadata(tmp_path):
+    import hashlib
+    import json
+
+    from vuln2action.generation.t5 import checkpoint_provenance
+
+    checkpoint = tmp_path / "checkpoint-7"
+    checkpoint.mkdir()
+    weights = b"test weights"
+    (checkpoint / "model.safetensors").write_bytes(weights)
+    (checkpoint / "config.json").write_text(
+        json.dumps({"model_type": "t5", "architectures": ["T5ForConditionalGeneration"]}),
+        encoding="utf-8",
+    )
+    (checkpoint / "trainer_state.json").write_text(
+        json.dumps({"epoch": 2.0, "global_step": 7}), encoding="utf-8"
+    )
+
+    result = checkpoint_provenance(checkpoint)
+
+    assert result["status"] == "HASHED"
+    assert result["checkpoint_id"] == "checkpoint-7"
+    assert result["sha256"] == hashlib.sha256(weights).hexdigest()
+    assert result["model_type"] == "t5"
+    assert result["epoch"] == 2.0
+    assert result["global_step"] == 7
+    assert "path" not in result
+
+
+def test_checkpoint_provenance_is_unavailable_when_weights_are_missing(tmp_path):
+    from vuln2action.generation.t5 import checkpoint_provenance
+
+    result = checkpoint_provenance(tmp_path / "missing-checkpoint")
+    assert result["status"] == "UNAVAILABLE"
+    assert result["sha256"] is None
+    assert result["checkpoint_id"] == "missing-checkpoint"
 
 
 class _FakeTokenizer:
@@ -130,6 +166,8 @@ def test_generator_uses_injected_model_without_download():
     cve = get_sample_cve("CVE-2024-0002")
     workflow = generator.generate(cve, [])
     assert workflow.provider == "t5"
+    assert workflow.input_protocol.startswith("CVE description only")
+    assert workflow.checkpoint_provenance_status == "UNAVAILABLE"
     assert [step.id.split("-")[0] for step in workflow.steps] == [
         "explore",
         "experiment",

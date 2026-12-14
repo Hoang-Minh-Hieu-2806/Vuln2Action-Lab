@@ -1,0 +1,107 @@
+{
+  "t8_stage1": [
+    {
+      "capec_id": "CAPEC-127",
+      "rows": 70,
+      "unique_predictions": 6,
+      "top_prediction_ratio": 0.38571428571428573
+    },
+    {
+      "capec_id": "CAPEC-141",
+      "rows": 5,
+      "unique_predictions": 4,
+      "top_prediction_ratio": 0.4
+    },
+    {
+      "capec_id": "CAPEC-160",
+      "rows": 4,
+      "unique_predictions": 3,
+      "top_prediction_ratio": 0.5
+    },
+    {
+      "capec_id": "CAPEC-20",
+      "rows": 66,
+      "unique_predictions": 6,
+      "top_prediction_ratio": 0.5757575757575758
+    },
+    {
+      "capec_id": "CAPEC-31",
+      "rows": 114,
+      "unique_predictions": 8,
+      "top_prediction_ratio": 0.45614035087719296
+    },
+    {
+      "capec_id": "CAPEC-34",
+      "rows": 4,
+      "unique_predictions": 3,
+      "top_prediction_ratio": 0.5
+    },
+    {
+      "capec_id": "CAPEC-459",
+      "rows": 437,
+      "unique_predictions": 10,
+      "top_prediction_ratio": 0.38215102974828374
+    },
+    {
+      "capec_id": "CAPEC-50",
+      "rows": 94,
+      "unique_predictions": 7,
+      "top_prediction_ratio": 0.5425531914893617
+    },
+    {
+      "capec_id": "CAPEC-540",
+      "rows": 2912,
+      "unique_predictions": 14,
+      "top_prediction_ratio": 0.5796703296703297
+    },
+    {
+      "capec_id": "CAPEC-588",
+      "rows": 2138,
+      "unique_predictions": 12,
+      "top_prediction_ratio": 0.5916744621141253
+    },
+    {
+      "capec_id": "CAPEC-647",
+      "rows": 10,
+      "unique_predictions": 4,
+      "top_prediction_ratio": 0.5
+    },
+    {
+      "capec_id": "CAPEC-692",
+      "rows": 1,
+      "unique_predictions": 1,
+      "top_prediction_ratio": 1.0
+    },
+    {
+      "capec_id": "CAPEC-7",
+      "rows": 2207,
+      "unique_predictions": 8,
+      "top_prediction_ratio": 0.9882193022202084
+    },
+    {
+      "capec_id": "CAPEC-79",
+      "rows": 205,
+      "unique_predictions": 12,
+      "top_prediction_ratio": 0.5414634146341464
+    },
+    {
+      "capec_id": "CAPEC-94",
+      "rows": 2,
+      "unique_predictions": 1,
+      "top_prediction_ratio": 1.0
+    },
+    {
+      "capec_id": "CAPEC-95",
+      "rows": 24,
+      "unique_predictions": 6,
+      "top_prediction_ratio": 0.4166666666666667
+    },
+    {
+      "capec_id": "CAPEC-97",
+      "rows": 10,
+      "unique_predictions": 3,
+      "top_prediction_ratio": 0.6
+    }
+  ],
+  "t5_stage2": []
+}

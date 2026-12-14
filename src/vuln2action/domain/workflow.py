@@ -33,6 +33,9 @@ class Workflow(BaseModel):
     safety: str = "localhost lab only"
     lab_id: str = ""
     checkpoint_id: str | None = None
+    checkpoint_sha256: str | None = None
+    checkpoint_provenance_status: str = "UNAVAILABLE"
+    input_protocol: str = ""
 
 
 class ReproductionStatus(str, Enum):

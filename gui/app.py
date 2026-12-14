@@ -73,6 +73,10 @@ def build_generation_view(
     reason: str = "",
     reference_is_sample: bool = False,
     checkpoint_id: str | None = None,
+    checkpoint_sha256: str | None = None,
+    provenance_status: str = "UNAVAILABLE",
+    input_protocol: str = "",
+    context_sources: list[str] | None = None,
 ) -> dict[str, Any]:
     if status == "generated" and not generated_flow:
         raise ValueError("generated status requires a non-empty generated_flow")
@@ -94,6 +98,10 @@ def build_generation_view(
         "reason": reason,
         "reference_is_sample": reference_is_sample,
         "checkpoint_id": checkpoint_id,
+        "checkpoint_sha256": checkpoint_sha256,
+        "provenance_status": provenance_status,
+        "input_protocol": input_protocol,
+        "context_sources": context_sources or [],
     }
 
 
@@ -285,15 +293,27 @@ def create_app(
         )
         if generator is not None:
             checkpoint_id = getattr(generator, "checkpoint", None)
+            from vuln2action.domain import RetrievedContext
+            from vuln2action.generation.t5 import checkpoint_provenance
+
+            provenance = checkpoint_provenance(checkpoint_id)
+            model_contexts = [
+                RetrievedContext(
+                    source=capec.capec_id,
+                    text=f"{capec.name}: {capec.description}",
+                    score=max(0.0, min(1.0, float(score))),
+                    backend="gui-capec-selection",
+                )
+            ]
             try:
                 from vuln2action.domain import CveRecord
 
                 t5_cve = CveRecord(
                     cve_id=cve_id or "(description input)",
                     description=description,
-                    cwe=[selected_id],
+                    cwe=[],
                 )
-                flow = generator.generate_flow(t5_cve, [])
+                flow = generator.generate_flow(t5_cve, model_contexts)
                 generated = _generated_flow_view(flow.steps, technique_map)
                 if any(item["steps"] for item in generated):
                     generation = build_generation_view(
@@ -301,20 +321,33 @@ def create_app(
                         status="generated",
                         generated_flow=generated,
                         reason="Observed model output; it has not been validated by the lab.",
-                        checkpoint_id=checkpoint_id,
+                        checkpoint_id=provenance["checkpoint_id"],
+                        checkpoint_sha256=provenance["sha256"],
+                        provenance_status=provenance["status"],
+                        input_protocol="CVE description only (Stage 1 training input)",
+                        context_sources=[capec.capec_id],
                     )
                 else:
                     generation = build_generation_view(
                         provider="t5",
                         status="failed",
                         reason="model produced no Explore/Experiment/Exploit steps",
+                        checkpoint_id=provenance["checkpoint_id"],
+                        checkpoint_sha256=provenance["sha256"],
+                        provenance_status=provenance["status"],
+                        input_protocol="CVE description only (Stage 1 training input)",
+                        context_sources=[capec.capec_id],
                     )
-            except Exception as exc:  # noqa: BLE001 - the read-only GUI must stay available
+            except Exception:  # noqa: BLE001 - the read-only GUI must stay available
                 generation = build_generation_view(
                     provider="t5",
                     status="failed",
-                    checkpoint_id=checkpoint_id,
-                    reason=f"T5 generation failed: {exc}",
+                    checkpoint_id=provenance["checkpoint_id"],
+                    checkpoint_sha256=provenance["sha256"],
+                    provenance_status=provenance["status"],
+                    input_protocol="CVE description only (Stage 1 training input)",
+                    context_sources=[capec.capec_id],
+                    reason="T5 generation failed; the checkpoint could not be loaded or generation did not complete.",
                 )
         response = {
             "cve_id": cve_id or "(description input)",

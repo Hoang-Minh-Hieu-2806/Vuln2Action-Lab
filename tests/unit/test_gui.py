@@ -233,6 +233,7 @@ def test_generation_view_exposes_checkpoint_id():
         checkpoint_id="checkpoint-42",
     )
     assert view["checkpoint_id"] == "checkpoint-42"
+    assert view["provenance_status"] == "UNAVAILABLE"
 
 
 def test_generation_view_generated_requires_flow():
@@ -294,12 +295,16 @@ def test_generation_view_simulated_is_distinct_from_generated():
 class _FakeGenerator:
     def __init__(self) -> None:
         self.calls = 0
+        self.last_cve = None
+        self.last_contexts = None
         self.checkpoint = "dummy-checkpoint"
 
     def generate_flow(self, cve: CveRecord, contexts: list[object]) -> object:
         from types import SimpleNamespace
 
         self.calls += 1
+        self.last_cve = cve
+        self.last_contexts = contexts
         return SimpleNamespace(
             steps=[
                 {
@@ -327,6 +332,10 @@ def test_gui_generated_flow_wiring(tmp_path: Path) -> None:
     assert payload["generation_status"]["provider"] == "t5"
     assert "not been validated" in payload["generation_status"]["reason"]
     assert payload["generation_status"]["checkpoint_id"] == "dummy-checkpoint"
+    assert payload["generation_status"]["input_protocol"].startswith("CVE description only")
+    assert payload["generation_status"]["context_sources"] == ["CAPEC-66"]
+    assert generator.last_cve.cwe == []
+    assert [context.source for context in generator.last_contexts] == ["CAPEC-66"]
     assert payload["generated_flow"][0]["steps"][0]["description"] == "generated survey"
     assert payload["flow"] == payload["reference_flow"]
     assert generator.calls == 1

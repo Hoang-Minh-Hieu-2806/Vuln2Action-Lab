@@ -33,8 +33,10 @@ readiness dimensions into one status.
 - Checkpoint-4158 weights are not local; epoch-5 checkpoint-3465 is local.
 - Human evaluation blocked: no authoritative `splits.json`, no advisor contact.
 - Group-split manifest verified: 171 disjoint groups, overlap 0. Fixed test was
-  evaluated once: BLEU 0.1640 / ROUGE-L F1 0.2808 on 8,303 rows, with 18 unique
-  predictions out of 8,303 (severe mode collapse). Stage-2 fixed test: BLEU
+  evaluated once: BLEU 0.1640 / ROUGE-L F1 0.2808 on 8,303 rows. The test has
+  17 CAPEC-level reference targets and the model has 18 unique outputs; the
+  row-level unique ratio alone does not prove severe mode collapse. Some CAPEC
+  groups have concentrated outputs. Stage-2 fixed test: BLEU
   0.2817 / ROUGE-L F1 0.3711 on 10,117 rows. Neither is paper-comparable.
 
 ## 4. Defense — READY WITH LIMITATIONS

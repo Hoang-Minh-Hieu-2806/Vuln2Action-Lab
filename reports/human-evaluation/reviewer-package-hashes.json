@@ -1,0 +1,29 @@
+{
+  "status": "VERIFIED",
+  "case_count": 20,
+  "distinct_cves": 20,
+  "capec_labels": 17,
+  "provider_counts": {
+    "t5": 20
+  },
+  "checkpoint_weight_hash_status": "UNAVAILABLE: remote T8 checkpoint weights are not in this checkout",
+  "files": {
+    "pilot-dataset.csv": {
+      "bytes": 48918,
+      "sha256": "f08c82af7617dce5fa4b765a646be0445b563a49996d064830790b2aa279ffff"
+    },
+    "pilot-reference-key.csv": {
+      "bytes": 28216,
+      "sha256": "aca84e00caea0607a0e9364b2a9c3c131a10f1eafdf5d4986d8daf8832275d64"
+    },
+    "selection-manifest.json": {
+      "bytes": 3471,
+      "sha256": "20596e22256e7dba5cfbf8a4309158490e65fcbbe52f1d734efbb62164dd2b20"
+    },
+    "reviewer-score-sheet-template.csv": {
+      "bytes": 639,
+      "sha256": "ea596e34106ca3224f07252b44c8e3022f80abbbd4a91ce423370588ad5dd775"
+    }
+  },
+  "score_status": "BLANK; reviewer scores were not created or inferred"
+}

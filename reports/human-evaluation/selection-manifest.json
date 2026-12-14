@@ -1,0 +1,99 @@
+{
+  "status": "READY_FOR_REVIEW",
+  "case_count": 20,
+  "source_split": "T8 group-disjoint fixed test (8,303 CVEs); selection did not change model or split",
+  "selection": "one per CAPEC selected at within-CAPEC median sentence BLEU; three additional low/median/high sentence-BLEU cases; deterministic CVE ID tie-break",
+  "scoring_metric_for_sampling_only": "project sentence BLEU with effective_order=true; not shown in reviewer packet",
+  "checkpoint_id": "/kaggle/input/datasets/ttalgies/v2a-t8-train-output/final",
+  "checkpoint_weights_sha256": null,
+  "prediction_artifact_sha256_lf_normalized": "154237781f911ea67c8a1bf5e535f57d89b0aac5da9c3e9b3fe14a14542d88c7",
+  "prediction_artifact_sha256_raw_local": "5fde06a57fa284ad656355e2e8f47f5c1a34a86d82d52969cae57bfaa1dab99f",
+  "eval_manifest": "data\\external\\t8_full_eval_output\\t5_group_split_test_eval\\eval_manifest.json",
+  "split_assignments_sha256": "ec317eb0dd7b4f6fed842d26b9566732df5fb796671eb4eac592187b8f97dc6b",
+  "test_rows_sha256": "c414894df13c5c431966ae05e1b2f99727da55c53ed82a74fea26cc07db9c0f8",
+  "capec_xml_sha256": "70279a2dff0cb0ad79e546adb07828335a704ad5210e047e09e986172fc9e34d",
+  "scoring_values_internal_for_sampling_audit_only": {
+    "CVE-2018-10841": {
+      "capec_id": "CAPEC-127",
+      "sentence_bleu": 0.02870624259543161
+    },
+    "CVE-2019-3979": {
+      "capec_id": "CAPEC-141",
+      "sentence_bleu": 0.07211658340130116
+    },
+    "CVE-2021-39175": {
+      "capec_id": "CAPEC-160",
+      "sentence_bleu": 0.038879908628038556
+    },
+    "CVE-2013-7469": {
+      "capec_id": "CAPEC-20",
+      "sentence_bleu": 0.005636060517412083
+    },
+    "CVE-2008-1114": {
+      "capec_id": "CAPEC-31",
+      "sentence_bleu": 0.06653122718105411
+    },
+    "CVE-2020-3200": {
+      "capec_id": "CAPEC-34",
+      "sentence_bleu": 0.055835799157664866
+    },
+    "CVE-2006-7246": {
+      "capec_id": "CAPEC-459",
+      "sentence_bleu": 0.020698109535661095
+    },
+    "CVE-2012-5686": {
+      "capec_id": "CAPEC-50",
+      "sentence_bleu": 0.008273485602904258
+    },
+    "CVE-1999-0006": {
+      "capec_id": "CAPEC-540",
+      "sentence_bleu": 0.0743159203959173
+    },
+    "CVE-2000-1205": {
+      "capec_id": "CAPEC-588",
+      "sentence_bleu": 0.509060917577539
+    },
+    "CVE-2020-9081": {
+      "capec_id": "CAPEC-647",
+      "sentence_bleu": 0.03045551874007184
+    },
+    "CVE-2023-40254": {
+      "capec_id": "CAPEC-692",
+      "sentence_bleu": 0.05830019832222447
+    },
+    "CVE-2002-2305": {
+      "capec_id": "CAPEC-7",
+      "sentence_bleu": 0.023871064498117826
+    },
+    "CVE-2006-0707": {
+      "capec_id": "CAPEC-79",
+      "sentence_bleu": 0.06135631625175665
+    },
+    "CVE-2021-33083": {
+      "capec_id": "CAPEC-94",
+      "sentence_bleu": 0.07419918037675205
+    },
+    "CVE-2016-15056": {
+      "capec_id": "CAPEC-95",
+      "sentence_bleu": 0.028169023696433624
+    },
+    "CVE-2020-1810": {
+      "capec_id": "CAPEC-97",
+      "sentence_bleu": 0.00749750024994419
+    },
+    "CVE-2020-37158": {
+      "capec_id": "CAPEC-50",
+      "sentence_bleu": 0.004545095617076428
+    },
+    "CVE-1999-0022": {
+      "capec_id": "CAPEC-540",
+      "sentence_bleu": 0.0743159203959173
+    },
+    "CVE-2023-6783": {
+      "capec_id": "CAPEC-588",
+      "sentence_bleu": 0.5385607529234419
+    }
+  },
+  "reviewer_scores": "NOT COLLECTED",
+  "consensus": "NOT AVAILABLE"
+}

@@ -4,7 +4,7 @@
 
 ## Kết luận hiện tại
 
-Repo hiện thực được nhiều khối phương pháp, nhưng chưa tái hiện paper. Rubric coverage implementation tại `reports/execution/paper-alignment-matrix.md` là **46.6/100**, chỉ là điểm coverage theo trọng số do nhóm khai báo; không phải tỷ lệ scientific reproduction.
+Repo hiện thực được nhiều khối phương pháp, nhưng chưa tái hiện paper. Rubric coverage implementation tại `reports/execution/paper-alignment-matrix.md` là **47.7/100**, chỉ là điểm coverage theo trọng số do nhóm khai báo; không phải tỷ lệ scientific reproduction.
 
 ## Đã hiện thực một phần
 

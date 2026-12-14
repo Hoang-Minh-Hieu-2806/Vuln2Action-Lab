@@ -194,9 +194,13 @@ training is deferred until the target/data coverage is fixed. See
 Group-disjoint fixed-test results are now available and supersede the leaked
 validation number for any generalization discussion: stage-1 T8 fixed test
 (8,303 rows) reached BLEU 0.1640 / ROUGE-L F1 0.2808 with only 18 unique
-predictions (severe mode collapse), and stage-2 fixed test (10,117 rows)
+predictions. A subsequent target-distribution audit found 17 distinct reference
+flows in that test (one per CAPEC), so the row-level unique ratio alone does not
+prove severe model collapse; predictions remain concentrated for some CAPECs
+and overlap with reference text is weak. Stage-2 fixed test (10,117 rows)
 reached BLEU 0.2817 / ROUGE-L F1 0.3711. Neither is paper-comparable or a
 human evaluation. See `reports/execution/t8-group-split-retrain-report.md`,
+`reports/execution/item-2-collapse-analysis.md`,
 `data/external/t5_stage2_full_eval_output/README.md`, and
 `docs/paper-deviation-report-vi.md`. SBERT technique→ExploitDB description
 mapping and GUI generated-flow wiring are implemented; GUI output is labelled
