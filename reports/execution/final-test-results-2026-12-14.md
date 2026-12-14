@@ -19,3 +19,7 @@ Repository: `main` at `b28f9ad44d1544bc6737ae1c70e2334b683a3ff2`. These are loca
 | Kaggle / training / remote GitHub action | NOT RUN | No upload, training, push, commit, or external repository action. |
 
 A first full-suite run before correcting the reference-flow iteration had 6 GUI failures; after root-cause fix and checkpoint provenance addition, the full suite above passed. This initial failure is retained here for an honest audit trail.
+
+## Branch merge follow-up
+
+After this test run, `origin/dev` was merged into `main` (merge commit `a63c558`). The merge adds resume3/resume4 protocol notebooks only; neither notebook was run. Their JSON was parsed and their code cells statically reviewed. The two notebooks were changed to refuse existing output/data paths rather than delete them, and now clone `main`. No Python application code changed after the 363-pass test run.

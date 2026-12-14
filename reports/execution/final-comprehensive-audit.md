@@ -78,3 +78,9 @@ Results are recorded after execution in the final response and `reports/executio
 - **Defense readiness:** achievable with honest scope: explain method, show real implementation, compare local metrics, disclose leakage/collapse, and describe further experiments.
 
 See `paper-alignment-matrix.md`, `paper-alignment-roadmap.md`, and `docs/defense/` for detailed evidence and the Wednesday sequence.
+
+## Post-audit branch merge review
+
+After the initial audit commit, `origin/dev` was fetched and reviewed. Its four unique commits are protocol/notebook updates for Stage-1 resume3/resume4 (resume4 targets epoch 20 from step 13000). The three remote feature branches have no commits ahead of `main`, so they required no merge. `origin/dev` was merged into `main` with merge commit `a63c558`.
+
+The notebooks were not executed. Before publishing, both resume notebooks were made non-destructive: they no longer remove the existing Kaggle checkout, dataset directory, or run output; they stop with `FileExistsError` when a target path already exists and clone `main`. Both notebooks parse as JSON and contain no saved execution outputs. This safety edit does not add training results or change the matrix score.
