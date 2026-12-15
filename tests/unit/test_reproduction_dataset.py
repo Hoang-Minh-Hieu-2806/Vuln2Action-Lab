@@ -5,12 +5,15 @@ from __future__ import annotations
 import gzip
 import json
 
+import pytest
+
 from scripts import audit_reproduction_dataset, build_reproduction_dataset
 from vuln2action.connectors.cve2capec import load_cve2capec
 from vuln2action.connectors.exploitdb import parse_exploitdb_csv
 from vuln2action.connectors.mitre import parse_capec_xml, parse_cwe_xml
 from vuln2action.connectors.reproduction import (
     allocate_quotas,
+    build_candidate_rows,
     build_cve_cwe_pairs,
     build_cwe_capec_pairs,
     make_splits,
@@ -197,6 +200,60 @@ def test_cve_cwe_pairs_flag_legacy_cwes():
         {"cve_id": "CVE-2023-0001", "cwe_id": "CWE-79", "cwe_in_catalog": True},
         {"cve_id": "CVE-2023-0001", "cwe_id": "CWE-264", "cwe_in_catalog": False},
     ]
+
+
+def test_similarity_inference_is_opt_in_and_preserves_cwe_rows():
+    records = [
+        CveRecord(cve_id="CVE-2023-0001", description="known weakness", cwe=["CWE-79"]),
+        CveRecord(cve_id="CVE-2023-0002", description="cross site injection", cwe=[]),
+    ]
+    pairs = [{"cwe_id": "CWE-79", "capec_id": "CAPEC-66"}]
+    scores = {
+        "CVE-2023-0002": {
+            "CAPEC-100": 0.4,
+            "CAPEC-66": 0.9,
+            "CAPEC-7": 0.6,
+            "CAPEC-8": 0.6,
+            "CAPEC-9": 0.6,
+            "CAPEC-10": 0.6,
+        }
+    }
+    default_rows = build_candidate_rows(records, pairs)
+    explicit_off_rows = build_candidate_rows(
+        records, pairs, infer_missing_cwe=False, inferred_similarity_scores=scores
+    )
+    assert explicit_off_rows == default_rows
+    assert default_rows == [
+        {
+            "cve_id": "CVE-2023-0001",
+            "cwe_id": "CWE-79",
+            "candidate_capec_ids": ["CAPEC-66"],
+            "candidate_source": "cwe_capec",
+        }
+    ]
+
+    inferred_rows = build_candidate_rows(
+        records,
+        pairs,
+        infer_missing_cwe=True,
+        inferred_similarity_scores=scores,
+        inferred_top_k=3,
+    )
+    assert inferred_rows[0] == default_rows[0]
+    assert [row["candidate_capec_ids"][0] for row in inferred_rows[1:]] == [
+        "CAPEC-66",
+        "CAPEC-7",
+        "CAPEC-8",
+    ]
+    assert all(row["inferred_from_similarity"] is True for row in inferred_rows[1:])
+    assert [row["similarity_score"] for row in inferred_rows[1:]] == [0.9, 0.6, 0.6]
+    assert all(row["cwe_id"] is None for row in inferred_rows[1:])
+
+
+def test_similarity_inference_requires_scores_for_cwe_less_cve():
+    record = CveRecord(cve_id="CVE-2023-0002", description="no CWE", cwe=[])
+    with pytest.raises(ValueError, match="missing similarity scores"):
+        build_candidate_rows([record], [], infer_missing_cwe=True, inferred_similarity_scores={})
 
 
 def test_make_splits_keeps_evaluation_sets_disjoint():

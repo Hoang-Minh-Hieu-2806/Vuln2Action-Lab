@@ -190,12 +190,47 @@ def build_candidate_rows(
     records: Iterable[CveRecord],
     cwe_capec_pairs: Iterable[dict[str, str]],
     known_cwe_ids: set[str] | None = None,
+    *,
+    infer_missing_cwe: bool = False,
+    inferred_similarity_scores: Mapping[str, Mapping[str, float]] | None = None,
+    inferred_top_k: int = 5,
 ) -> list[dict[str, Any]]:
+    if infer_missing_cwe and inferred_top_k < 1:
+        raise ValueError("inferred_top_k must be >= 1")
     by_cwe: dict[str, list[str]] = defaultdict(list)
     for pair in cwe_capec_pairs:
         by_cwe[pair["cwe_id"]].append(pair["capec_id"])
     rows: list[dict[str, Any]] = []
     for record in records:
+        if infer_missing_cwe and not record.cwe:
+            if (
+                inferred_similarity_scores is None
+                or record.cve_id not in inferred_similarity_scores
+            ):
+                raise ValueError(f"missing similarity scores for CWE-less CVE {record.cve_id}")
+            scores = inferred_similarity_scores[record.cve_id]
+            candidates = sorted(
+                scores,
+                key=lambda capec_id: (
+                    -float(scores[capec_id]),
+                    int(re.search(r"(\d+)", capec_id).group(1))
+                    if re.search(r"(\d+)", capec_id)
+                    else 0,
+                    capec_id,
+                ),
+            )[:inferred_top_k]
+            rows.extend(
+                {
+                    "cve_id": record.cve_id,
+                    "cwe_id": None,
+                    "candidate_capec_ids": [capec_id],
+                    "candidate_source": "tfidf_similarity",
+                    "inferred_from_similarity": True,
+                    "similarity_score": float(scores[capec_id]),
+                }
+                for capec_id in candidates
+            )
+            continue
         for cwe_id in record.cwe:
             candidates = sorted(set(by_cwe.get(cwe_id, [])))
             row: dict[str, Any] = {

@@ -43,6 +43,7 @@ from vuln2action.connectors.reproduction import (
     sample_records_by_year,
     select_newest_records,
 )
+from vuln2action.mapping.tfidf import TfidfCapecSelector
 from vuln2action.utils.filesystem import resolve_path, write_json, write_jsonl
 
 
@@ -68,6 +69,11 @@ def main(argv: list[str] | None = None) -> int:
         help="stratified = paper-faithful sample by year; newest = latest published CVEs.",
     )
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--infer-missing-cwe",
+        action="store_true",
+        help="add provenance-marked TF-IDF CAPEC candidates for CVEs without CWE labels",
+    )
     args = parser.parse_args(argv)
     if args.target_cves < 1:
         parser.error("--target-cves must be >= 1")
@@ -113,7 +119,27 @@ def main(argv: list[str] | None = None) -> int:
     known_cwe_ids = {record.cwe_id for record in cwes}
     cve_cwe_pairs = build_cve_cwe_pairs(selected, known_cwe_ids)
     cwe_capec_pairs = build_cwe_capec_pairs(cwes, capecs)
-    candidate_rows = build_candidate_rows(selected, cwe_capec_pairs, known_cwe_ids)
+    inferred_scores = None
+    if args.infer_missing_cwe:
+        missing_cwe_records = [record for record in selected if not record.cwe]
+        capec_by_id = {record.capec_id: record for record in capecs}
+        selector = TfidfCapecSelector(
+            capec_by_id,
+            background_texts=[record.description for record in selected],
+        )
+        inferred_scores = {
+            record.cve_id: selector.scores(record.description, selector.capec_ids)
+            if record.description.strip()
+            else {}
+            for record in missing_cwe_records
+        }
+    candidate_rows = build_candidate_rows(
+        selected,
+        cwe_capec_pairs,
+        known_cwe_ids,
+        infer_missing_cwe=args.infer_missing_cwe,
+        inferred_similarity_scores=inferred_scores,
+    )
 
     print("loading CVE2CAPEC evaluation references...")
     references = load_cve2capec(cve2capec_path, selected_ids)
@@ -147,6 +173,13 @@ def main(argv: list[str] | None = None) -> int:
         cwe_meta=catalog_metadata(cwe_path),
         capec_meta=catalog_metadata(capec_path),
     )
+    if args.infer_missing_cwe:
+        stats["similarity_inferred_candidate_rows"] = sum(
+            row.get("inferred_from_similarity") is True for row in candidate_rows
+        )
+        stats["similarity_inference_cves_without_description"] = sum(
+            not record.description.strip() for record in selected if not record.cwe
+        )
 
     out_dir = resolve_path(args.out_dir)
     write_jsonl(out_dir / "cves.jsonl", [record.model_dump(mode="json") for record in selected])
