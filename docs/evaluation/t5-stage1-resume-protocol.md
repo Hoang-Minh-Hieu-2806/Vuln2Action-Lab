@@ -117,6 +117,21 @@ Session 3 chạy xong nhưng do lỗi `stop_after_epoch=16` nên chỉ đi từ 
   Version 2 (epoch 21) đã bị cancel; cấu hình epoch 20 được push lại thành version 3.
 - Seed-45 test vẫn chưa chấm; giữ làm holdout cuối. Không dùng lại seed 42/43/44.
 
+## Session 5 — tiếp tục trên `ttalgies`, từ step 16000 → epoch 26
+
+Artifact từ `results.zip` người dùng tải về xác nhận kernel resume4 thực ra `COMPLETE`
+(manifest `status=COMPLETE`, `global_step=16340`, `epoch=20,0`, `stop_after_epoch=20`) dù CLI
+báo `CANCEL_ACKNOWLEDGED`. `checkpoint-16000` có optimizer/scheduler/RNG
+(`epoch=19,584`, `loss=0,0352`) là điểm resume chính xác.
+
+- Dataset: `ttalgies/v2a-stage1-seed45-split` + `ttalgies/v2a-stage1-resume-cp16000`.
+- Notebook: `notebooks/kaggle/t5_stage1_resume5/` — `stop_after_epoch=26`, `save_steps=500`,
+  output `/kaggle/working/t5_stage1_resume5_outputs`.
+- Ước tính: ~6,4 epoch × 817 step × ~8,6 s/step ≈ **12,5 h** — có nguy cơ vượt ngưỡng
+  **11,5 h** bạn yêu cầu. Đã giảm `save_steps` xuống 500 để vẫn có checkpoint dự phòng nếu
+  kernel bị cancel; khi đó resume tiếp từ checkpoint cuối.
+- Seed-45 test vẫn chưa chấm; giữ làm holdout cuối.
+
 ## Nghiêm cấm
 
 - Không gọi đây là "resume từ epoch 6" hay "50 epoch hoàn thành".
