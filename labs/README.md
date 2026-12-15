@@ -19,8 +19,8 @@ Current labs:
 
 - `cve-001` <-> `CVE-2024-0001` — **live** demo (output-encoding / XSS-style)
   with vulnerable + patched services and a real PASS/FAIL validator.
-- `cve-002` <-> `CVE-2024-0002` — placeholder (SQLi-style demo).
-- `cve-003` <-> `CVE-2024-0003` — placeholder (path-traversal demo).
+- `cve-002` <-> `CVE-2024-0002` — live in-memory SQLi counterfactual demo.
+- `cve-003` <-> `CVE-2024-0003` — live in-memory path-traversal counterfactual demo.
 
 Only labs with `status: ready` and a `has_patched_counterfactual: true`
 manifest may produce a real `PASS`.

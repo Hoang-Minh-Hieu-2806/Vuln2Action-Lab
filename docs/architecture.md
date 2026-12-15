@@ -31,7 +31,8 @@ CVE Input
   an explicit stub.
 - **Generation:** `GenerationProvider` ABC with typed `generate(cve, contexts)`.
   `RuleBasedGenerator` builds deterministic steps from CVE/CWE/CPE signals.
-  `LLMGenerator` is an explicit stub (raises a helpful error until configured);
+  `LLMGenerator` is an opt-in OpenAI-compatible client and raises a helpful
+  configuration error when its endpoint is not configured;
   `T5Generator` is implemented for local checkpoints, with optional torch/
   transformers extras. `prompts.py` centralises prompt templates; `parser.py`
   validates/normalises workflow dicts.

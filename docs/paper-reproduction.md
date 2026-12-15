@@ -120,8 +120,8 @@ does not ship these generated snapshots: the tracked directory is only a 3-CVE
 demo fixture, so the counts below describe a builder output that must be
 regenerated from external inputs, not data present in the repository.
 
-The current primary dataset has 114,560 CVEs (89,311 with CWE), 96,368
-CVE-CWE pairs, 80,807 non-empty CVE2CAPEC references, 13,161 ExploitDB rows
+The current primary dataset has 114,560 CVEs (89,368 with CWE), 96,400
+CVE-CWE pairs, 112,427 CVE2CAPEC reference rows, 14,586 ExploitDB rows
 matched to selected CVEs, and 45,538 ExploitDB descriptions in the 1999-2023
 window. The CVE count now matches the paper; exact row-level counts still differ
 because the original dataset and catalog snapshots are not public.
@@ -194,7 +194,7 @@ python scripts/build_flow_dataset.py \
   --out data/processed/reproduction/flow_dataset
 ```
 
-Measured output: **55,420 rows** (44,331 train, 11,089 validation), 176 unique
+Measured output: **55,199 rows** (44,107 train, 11,092 validation), 175 unique
 CAPECs, mean 3.87 steps and 6.23 techniques per flow. 47,903 rows have all three
 phases. Among train/validation CVEs, 44,753 have no selected CAPEC and 14,267
 selected CAPECs have no execution flow.
@@ -219,16 +219,15 @@ python scripts/map_techniques_exploitdb.py \
   --epochs 10
 ```
 
-Measured output: 665 unique techniques, all mapped to 45,538 ExploitDB
-descriptions (1999-2023), mean cosine 0.8907 (median 0.8915). The stage-2 target
-`target_exploit_techniques` has mean length 41.5 words (P90 71), so 128 target
-tokens are sufficient for this field. Full details are in
+Measured output: 655 unique techniques mapped to 45,538 ExploitDB descriptions
+(1999-2023), mean cosine 0.4960. The stage-2 target
+`target_exploit_techniques` has mean length 44.1 words. Full details are in
 `docs/stage2-exploit-mapping-report-vi.md`.
 
-This is a semantic, CVE-independent mapping. The paper-scale sample has 13,161
-ExploitDB rows sharing a CVE with selected CVEs, enough for a pilot of the
-paper's CVE-specific exploit-code retrieval and SBERT threshold study. The SBERT
-stage has not been run yet.
+This is a semantic, CVE-independent mapping. The paper-scale sample has 14,586
+ExploitDB rows sharing a CVE with selected CVEs. SBERT was run on the full
+description corpus; the independent CVE-linked recall artifact reports sparse
+labels (5 evaluable CVEs) and must not be confused with paper accuracy.
 
 ## Step 5: local Flask GUI
 

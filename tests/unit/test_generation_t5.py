@@ -195,7 +195,7 @@ def test_generator_reports_missing_stack_helpfully(monkeypatch):
 
     monkeypatch.setattr(builtins, "__import__", fake_import)
     generator = T5Generator(T5ProviderSettings(checkpoint="does-not-exist"))
-    with pytest.raises(T5UnavailableError, match=r"\.\[t5\]"):
+    with pytest.raises(T5UnavailableError, match=r"\.\[train\]"):
         generator.generate(get_sample_cve("CVE-2024-0001"), [])
 
 
@@ -218,8 +218,10 @@ def test_factory_rejects_unknown_provider():
         get_generator("nope")
 
 
-def test_llm_stub_still_raises():
-    with pytest.raises(NotImplementedError):
+def test_llm_provider_requires_configuration(monkeypatch):
+    for name in ("LLM_API_BASE", "LLM_API_KEY", "LLM_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    with pytest.raises(RuntimeError, match="LLM provider requires"):
         get_generator("llm").generate(get_sample_cve("CVE-2024-0001"), [])
 
 

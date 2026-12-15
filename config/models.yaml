@@ -4,8 +4,8 @@ providers:
   rule_based: {}
   # selected with --provider rule_based; no external deps
 
-  # stub: --provider llm raises a helpful error until implemented
-  # TODO: wire an OpenAI-compatible client.
+  # Optional OpenAI-compatible chat-completions endpoint. Nothing is called
+  # unless --provider llm is selected and all three environment variables exist.
   llm:
     api_base_env: LLM_API_BASE
     api_key_env: LLM_API_KEY
@@ -14,7 +14,7 @@ providers:
     timeout_seconds: 60
 
   # Local T5 generator (P1.1). torch/transformers are OPTIONAL extras:
-  #   python -m pip install -e ".[t5]"
+  #   python -m pip install -e ".[train]"
   # Nothing is downloaded unless allow_download is true or the checkpoint is
   # already present in the local Hugging Face cache.
   t5:

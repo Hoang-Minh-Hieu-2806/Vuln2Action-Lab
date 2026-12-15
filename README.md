@@ -62,7 +62,7 @@ Vuln2Action-Lab/
 - [x] Installable `src/vuln2action` package and CLI entry point
 - [x] Validated settings, domain contracts, lab manifests, logging, filesystem utils
 - [x] Generation abstraction (`GenerationProvider`: rule-based baseline; local T5
-      fine-tune with CPU training + inference; LLM API still a stub)
+      fine-tune with CPU training + inference; opt-in OpenAI-compatible LLM API)
 - [x] Retrieval backends (keyword, TF-IDF, and MITRE-enriched semantic retrieval,
       selectable from the CLI)
 - [x] Reproduction planner/executor/validator boundary (simulated, localhost-only)
@@ -76,7 +76,7 @@ Vuln2Action-Lab/
       full 114,560-CVE paper-scale stratified selection
 - [x] Best-CAPEC selection with TF-IDF and Word2Vec + cosine similarity
       (87/100 top-1 on the CAPEC eval split)
-- [x] Stage-1 execution-flow dataset (55,420 train/validation rows)
+- [x] Stage-1 execution-flow dataset (55,199 train/validation rows)
 - [x] Stage-1 T5 training and BLEU/ROUGE evaluation scripts for T4 x2
 - [x] Stage-2 technique -> ExploitDB description dataset
 - [x] Local Flask GUI for CVE/CAPEC/reference-flow inspection and optional,
@@ -87,7 +87,7 @@ Vuln2Action-Lab/
 - [x] Sample end-to-end CLI pipeline over fake sample CVEs
 - [x] T5 GPU training run and full evaluation
 - [ ] Paper-comparable generation/retrieval benchmarks and expert evaluation;
-      live labs for `cve-002`/`cve-003`
+      live counterfactual labs for `cve-002`/`cve-003`
 
 ## Paper-reproduction dataset (step 1)
 
@@ -121,8 +121,8 @@ snapshots live outside Git (`data/external/` / private Kaggle datasets). Do not
 read the counts below as evidence that a fresh clone can reproduce them
 without running the builders and supplying the external inputs.
 
-Primary snapshot: **114,560 CVEs** (stratified 2002-2023), 89,311 with a
-CWE, 96,368 CVE-CWE pairs, 80,807 non-empty CVE2CAPEC references, **13,161
+Primary snapshot: **114,560 CVEs** (stratified 2002-2023), 89,368 with a
+CWE, 96,400 CVE-CWE pairs, 112,427 CVE2CAPEC reference rows, **14,586
 ExploitDB rows** matched to selected CVEs, and 45,538 ExploitDB descriptions
 from the 1999-2023 window. This matches the paper's CVE count and historical
 cutoff; the 55k snapshot is preserved at `data/processed/reproduction_55k/`.
@@ -154,7 +154,7 @@ python scripts/build_flow_dataset.py \
   --out data/processed/reproduction/flow_dataset
 ```
 
-This produces 55,420 train/validation flows (44,331 train, 11,089 validation)
+This produces 55,199 train/validation flows (44,107 train, 11,092 validation)
 from 176 CAPECs. See `docs/flow-dataset-report-vi.md`.
 
 T5 stage-1 training (Kaggle T4 x2):
@@ -220,7 +220,7 @@ independent `reference_*` views; the latter are the honest end-to-end test. On
 BLEU 0.7508 and ROUGE-L F1 0.7919; selection was correct on 977/997 rows, and the
 selection-correct stage-2 score was BLEU 0.7639 / ROUGE-L F1 0.8030. CVE-only on
 the same reference targets was BLEU 0.0190, while the in-distribution
-CAPEC-conditioned score remained 0.8594. Hybrid coverage is 55,420/114,560
+CAPEC-conditioned score remained 0.8594. Hybrid coverage is 55,199/114,560
 flow-eligible rows (48.4%), so CVE-only fallback is required.
 See `docs/hybrid-two-stage-vi.md`, `docs/hybrid-eval-results.json`,
 `scripts/build_hybrid_eval.py`, and `scripts/summarize_hybrid_eval.py`.
@@ -234,9 +234,9 @@ python scripts/map_techniques_exploitdb.py \
   --out data/processed/reproduction/flow_dataset_stage2 --epochs 10
 ```
 
-This maps 665 unique techniques to 45,538 ExploitDB descriptions (mean cosine
+This maps 655 unique techniques to 45,538 ExploitDB descriptions (mean cosine
 0.8907). It uses descriptions/metadata only. See
-`docs/stage2-exploit-mapping-report-vi.md`; 13,161 ExploitDB rows share a CVE
+`docs/stage2-exploit-mapping-report-vi.md`; 14,586 ExploitDB rows share a CVE
 with the selected sample, enough for a CVE-specific pilot.
 
 Local Flask GUI:
@@ -317,7 +317,7 @@ vuln2action --list-samples
 `t5` is a real local seq2seq generator (optional heavy extra):
 
 ```bash
-python -m pip install -e ".[t5]"
+python -m pip install -e ".[train]"
 python scripts/download_data.py --source capec
 python scripts/build_t5_dataset.py
 python scripts/train_t5.py --allow-download --epochs 6 --batch-size 8 --max-steps 120
@@ -347,8 +347,9 @@ python scripts/run_evaluation.py --stage generation --systems t5-improved \
     --save results/evaluation/generation
 ```
 
-`llm` remains a stub until credentials are configured; the pipeline never
-hard-codes any single model as mandatory.
+`llm` is opt-in and requires an OpenAI-compatible endpoint configured through
+`LLM_API_BASE`, `LLM_API_KEY`, and `LLM_MODEL`; the pipeline never hard-codes
+any single model as mandatory.
 
 Choose the retrieval backend explicitly (default comes from
 `config/settings.yaml`):
@@ -515,7 +516,9 @@ catalog or the optional `gensim` is missing it returns `capec=None` plus a
 Word2Vec needs the optional extra:
 
 ```bash
-python -m pip install -e ".[ranking]"   # gensim
+python -m pip install -e ".[nlp]"   # gensim
+# Optional SBERT exploit-description mapping:
+python -m pip install -e ".[sbert]"
 ```
 
 ### Benchmark

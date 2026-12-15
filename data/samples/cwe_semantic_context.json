@@ -215,7 +215,7 @@
         {
           "cwe_id": "CWE-707",
           "name": "Improper Neutralization",
-          "description": "The product does not ensure or incorrectly ensures that structured messages or data are well-formed and that certain security properties are met before being read from an upstream component or sent to a downstream component."
+          "description": "The product does not ensure or incorrectly ensures that structured messages or data are well-formed and that certain security properties are met before being used when received from an upstream component, or before being sent to a downstream component."
         }
       ]
     },
@@ -288,12 +288,12 @@
       "parents": [
         {
           "cwe_id": "CWE-77",
-          "name": "Improper Neutralization of Special Elements used in a Command ('Command Injection')",
+          "name": "Improper Neutralization of Special Elements used in a Command",
           "description": "The product constructs all or part of a command using externally-influenced input from an upstream component, but it does not neutralize or incorrectly neutralizes special elements that could modify the intended command when it is sent to a downstream component."
         },
         {
           "cwe_id": "CWE-74",
-          "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component ('Injection')",
+          "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component",
           "description": "The product constructs all or part of a command, data structure, or record using externally-influenced input from an upstream component, but it does not neutralize or incorrectly neutralizes special elements that could modify how it is parsed or interpreted when it is sent to a downstream component."
         }
       ]
@@ -301,6 +301,7 @@
     {
       "doc_id": "CWE-79",
       "alternate_terms": [
+        "Cross-site Scripting",
         "XSS",
         "HTML Injection",
         "Reflected XSS / Non-Persistent XSS / Type 1 XSS",
@@ -337,7 +338,7 @@
       "parents": [
         {
           "cwe_id": "CWE-74",
-          "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component ('Injection')",
+          "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component",
           "description": "The product constructs all or part of a command, data structure, or record using externally-influenced input from an upstream component, but it does not neutralize or incorrectly neutralizes special elements that could modify how it is parsed or interpreted when it is sent to a downstream component."
         }
       ]
@@ -345,7 +346,7 @@
     {
       "doc_id": "CWE-89",
       "alternate_terms": [
-        "SQL injection",
+        "SQL Injection",
         "SQLi"
       ],
       "related_attack_patterns": [
@@ -382,7 +383,7 @@
         },
         {
           "cwe_id": "CWE-74",
-          "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component ('Injection')",
+          "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component",
           "description": "The product constructs all or part of a command, data structure, or record using externally-influenced input from an upstream component, but it does not neutralize or incorrectly neutralizes special elements that could modify how it is parsed or interpreted when it is sent to a downstream component."
         }
       ]
@@ -409,7 +410,7 @@
       "parents": [
         {
           "cwe_id": "CWE-74",
-          "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component ('Injection')",
+          "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component",
           "description": "The product constructs all or part of a command, data structure, or record using externally-influenced input from an upstream component, but it does not neutralize or incorrectly neutralizes special elements that could modify how it is parsed or interpreted when it is sent to a downstream component."
         },
         {
@@ -479,7 +480,7 @@
       "parents": [
         {
           "cwe_id": "CWE-118",
-          "name": "Incorrect Access of Indexable Resource ('Range Error')",
+          "name": "Incorrect Access of Indexable Resource",
           "description": "The product does not restrict or incorrectly restricts operations within the boundaries of a resource that is accessed using an index or pointer, such as memory or files."
         },
         {
@@ -558,7 +559,7 @@
         {
           "cwe_id": "CWE-119",
           "name": "Improper Restriction of Operations within the Bounds of a Memory Buffer",
-          "description": "The product performs operations on a memory buffer, but it reads from or writes to a memory location outside the buffer's intended boundary. This may result in read or write operations on unexpected memory locations that could be linked to other variables, data structures, or internal program data."
+          "description": "The product performs operations on a memory buffer, but it reads from or writes to a memory location outside the buffer's intended boundary."
         },
         {
           "cwe_id": "CWE-20",
@@ -582,7 +583,7 @@
         {
           "cwe_id": "CWE-119",
           "name": "Improper Restriction of Operations within the Bounds of a Memory Buffer",
-          "description": "The product performs operations on a memory buffer, but it reads from or writes to a memory location outside the buffer's intended boundary. This may result in read or write operations on unexpected memory locations that could be linked to other variables, data structures, or internal program data."
+          "description": "The product performs operations on a memory buffer, but it reads from or writes to a memory location outside the buffer's intended boundary."
         }
       ]
     },
@@ -591,7 +592,8 @@
       "alternate_terms": [
         "Overflow",
         "Wraparound",
-        "wrap, wrap-around, wrap around"
+        "wrap, wrap-around, wrap around",
+        "Year 2038 problem, Y2K38, Y2038, Epochalypse"
       ],
       "related_attack_patterns": [
         {
@@ -1114,7 +1116,7 @@
         {
           "cwe_id": "CWE-710",
           "name": "Improper Adherence to Coding Standards",
-          "description": "The product does not follow certain coding rules for development, which can lead to resultant weaknesses or increase the severity of the associated vulnerabilities."
+          "description": "The product does not follow certain coding rules for development."
         },
         {
           "cwe_id": "CWE-754",
@@ -1322,7 +1324,7 @@
         {
           "cwe_id": "CWE-119",
           "name": "Improper Restriction of Operations within the Bounds of a Memory Buffer",
-          "description": "The product performs operations on a memory buffer, but it reads from or writes to a memory location outside the buffer's intended boundary. This may result in read or write operations on unexpected memory locations that could be linked to other variables, data structures, or internal program data."
+          "description": "The product performs operations on a memory buffer, but it reads from or writes to a memory location outside the buffer's intended boundary."
         }
       ]
     },
@@ -1358,7 +1360,7 @@
         {
           "cwe_id": "CWE-671",
           "name": "Lack of Administrator Control over Security",
-          "description": "The product uses security features in a way that prevents the product's administrator from tailoring security settings to reflect the environment in which the product is being used. This introduces resultant weaknesses or prevents it from operating at a level of security that is desired by the administrator."
+          "description": "The product uses security features in a way that prevents the product's administrator from tailoring security settings to reflect the environment in which the product is being used."
         }
       ]
     },
@@ -1384,18 +1386,19 @@
     {
       "doc_id": "CWE-917",
       "alternate_terms": [
-        "EL Injection"
+        "EL Injection",
+        "Expression Language Injection"
       ],
       "related_attack_patterns": [],
       "parents": [
         {
           "cwe_id": "CWE-77",
-          "name": "Improper Neutralization of Special Elements used in a Command ('Command Injection')",
+          "name": "Improper Neutralization of Special Elements used in a Command",
           "description": "The product constructs all or part of a command using externally-influenced input from an upstream component, but it does not neutralize or incorrectly neutralizes special elements that could modify the intended command when it is sent to a downstream component."
         },
         {
           "cwe_id": "CWE-74",
-          "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component ('Injection')",
+          "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component",
           "description": "The product constructs all or part of a command, data structure, or record using externally-influenced input from an upstream component, but it does not neutralize or incorrectly neutralizes special elements that could modify how it is parsed or interpreted when it is sent to a downstream component."
         }
       ]
@@ -1415,8 +1418,8 @@
       "parents": [
         {
           "cwe_id": "CWE-441",
-          "name": "Unintended Proxy or Intermediary ('Confused Deputy')",
-          "description": "The product receives a request, message, or directive from an upstream component, but the product does not sufficiently preserve the original source of the request before forwarding the request to an external actor that is outside of the product's control sphere. This causes the product to appear to be the source of the request, leading it to act as a proxy or other intermediary between the upstream component and the external actor."
+          "name": "Unintended Proxy or Intermediary",
+          "description": "The product receives a request, message, or directive from an upstream component, but the product does not sufficiently preserve the original source of the request before forwarding the request to an external actor that is outside of the product's control sphere."
         },
         {
           "cwe_id": "CWE-610",
@@ -1427,7 +1430,9 @@
     },
     {
       "doc_id": "CWE-1321",
-      "alternate_terms": [],
+      "alternate_terms": [
+        "Prototype Pollution"
+      ],
       "related_attack_patterns": [
         {
           "capec_id": "CAPEC-1",

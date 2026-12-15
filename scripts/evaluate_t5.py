@@ -23,6 +23,15 @@ def _resolve(path: str | Path) -> Path:
     return resolved if resolved.is_absolute() else project_root() / resolved
 
 
+def _resolve_checkpoint(value: str) -> str:
+    """Resolve local checkpoints while preserving Hugging Face model IDs."""
+    candidate = Path(value).expanduser()
+    if candidate.is_absolute():
+        return str(candidate)
+    local = project_root() / candidate
+    return str(local) if local.exists() else value
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -148,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.target_field not in raw.column_names:
         parser.error(f"target field {args.target_field!r} is not in the dataset")
 
-    checkpoint = _resolve(args.checkpoint)
+    checkpoint = _resolve_checkpoint(args.checkpoint)
     tokenizer = auto_tokenizer.from_pretrained(str(checkpoint))
     model = auto_model.from_pretrained(str(checkpoint))
     device = "cuda" if torch.cuda.is_available() else "cpu"

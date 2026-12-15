@@ -113,11 +113,15 @@ def _require_training_deps() -> tuple[Any, ...]:
     )
 
 
-def _training_arguments(training_arguments_cls: Any, kwargs: dict[str, Any]) -> Any:
+def _training_arguments(
+    training_arguments_cls: Any,
+    kwargs: dict[str, Any],
+    evaluation_strategy: str = "steps",
+) -> Any:
     """Support both transformers' old and new evaluation-strategy argument."""
     parameters = inspect.signature(training_arguments_cls.__init__).parameters
     strategy_key = "eval_strategy" if "eval_strategy" in parameters else "evaluation_strategy"
-    return training_arguments_cls(**{**kwargs, strategy_key: "steps"})
+    return training_arguments_cls(**{**kwargs, strategy_key: evaluation_strategy})
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -178,6 +182,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-steps", type=int, default=-1)
     parser.add_argument("--save-steps", type=int, default=500)
     parser.add_argument("--eval-steps", type=int, default=500)
+    parser.add_argument(
+        "--eval-during-training",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Run validation during training; disable for long CPU runs that only need a checkpoint.",
+    )
     parser.add_argument("--logging-steps", type=int, default=50)
     parser.add_argument("--save-total-limit", type=int, default=2)
     parser.add_argument("--seed", type=int, default=42)
@@ -340,7 +350,11 @@ def main(argv: list[str] | None = None) -> int:
         training_kwargs["warmup_steps"] = warmup_steps
     elif "warmup_ratio" in training_params:
         training_kwargs["warmup_ratio"] = args.warmup_ratio
-    training_args = _training_arguments(training_arguments_cls, training_kwargs)
+    training_args = _training_arguments(
+        training_arguments_cls,
+        training_kwargs,
+        evaluation_strategy="steps" if args.eval_during_training else "no",
+    )
 
     callbacks = []
     if args.stop_after_epoch is not None:

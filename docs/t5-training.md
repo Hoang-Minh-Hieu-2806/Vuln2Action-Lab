@@ -54,7 +54,7 @@ once the CAPEC snapshot exists.
 
 ```bash
 # 0. Optional heavy extra (not needed for the rule-based baseline or CI)
-python -m pip install -e ".[t5]"
+python -m pip install -e ".[train]"
 
 # 1. Build the dataset (requires the CAPEC snapshot)
 python scripts/download_data.py --source capec      # explicit download
