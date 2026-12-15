@@ -84,3 +84,17 @@ def test_fixture_scale_benchmark_inputs_are_rejected_without_live_data(tmp_path)
             min_labeled_cves=1_000,
         )
     assert not (tmp_path / "out").exists()
+
+
+def test_existing_output_path_is_rejected_before_dataset_access(tmp_path) -> None:
+    output = tmp_path / "existing"
+    output.mkdir()
+    with pytest.raises(FileExistsError, match="refusing to overwrite"):
+        from scripts.benchmark_sbert_retrieval import run_benchmark
+
+        run_benchmark(
+            tmp_path / "missing-inputs",
+            output,
+            tmp_path / "split.json",
+            tmp_path / "missing-model",
+        )

@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.metadata
 import json
+import platform
 import random
 import sys
 from pathlib import Path
@@ -41,6 +43,24 @@ def sha256_file(path: Path) -> str:
 def sha256_ids(ids: list[str]) -> str:
     payload = json.dumps(ids, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
+
+
+def sha256_tree(path: Path) -> str:
+    digest = hashlib.sha256()
+    for file_path in sorted(item for item in path.rglob("*") if item.is_file()):
+        relative = file_path.relative_to(path).as_posix().encode("utf-8")
+        digest.update(len(relative).to_bytes(8, "big"))
+        digest.update(relative)
+        digest.update(file_path.stat().st_size.to_bytes(8, "big"))
+        digest.update(bytes.fromhex(sha256_file(file_path)))
+    return digest.hexdigest()
+
+
+def _package_version(name: str) -> str | None:
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return None
 
 
 def make_split(
@@ -197,6 +217,8 @@ def run_benchmark(
     sbert_model_path: Path,
     min_labeled_cves: int = MIN_LABELED_CVES,
 ) -> dict[str, Any]:
+    if output_dir.exists():
+        raise FileExistsError(f"refusing to overwrite benchmark output: {output_dir}")
     cve_path, exploit_path = dataset_dir / "cves.jsonl", dataset_dir / "exploitdb.jsonl"
     missing = [str(path) for path in (cve_path, exploit_path) if not path.is_file()]
     if missing:
@@ -230,6 +252,7 @@ def run_benchmark(
         raise FileNotFoundError(
             f"SBERT model must be present locally (network disabled): {sbert_model_path}"
         )
+    model_tree_sha256 = sha256_tree(sbert_model_path)
     split = load_or_create_split(split_path, list(relevant), hashes)
     labeled_dev = {
         cve_id: query_text[cve_id] for cve_id in split["dev_cve_ids"] if cve_id in relevant
@@ -295,6 +318,33 @@ def run_benchmark(
             "labeled_without_description_excluded": missing_query_text,
         },
         "dataset_sha256": hashes,
+        "environment": {
+            "python": platform.python_version(),
+            "numpy": np.__version__,
+            "scikit_learn": _package_version("scikit-learn"),
+            "gensim": _package_version("gensim"),
+            "sentence_transformers": _package_version("sentence-transformers"),
+        },
+        "code_sha256": {
+            "benchmark_script": sha256_file(Path(__file__).resolve()),
+            "exploit_mapper": sha256_file(ROOT / "src/vuln2action/mapping/exploit.py"),
+        },
+        "model_configuration": {
+            "tfidf": {"ngram_range": [1, 2], "sublinear_tf": True, "stop_words": "english"},
+            "word2vec": {
+                "vector_size": 100,
+                "window": 5,
+                "epochs": 10,
+                "seed": 42,
+                "workers": 1,
+            },
+            "sbert": {
+                "model_path": str(sbert_model_path),
+                "model_tree_sha256": model_tree_sha256,
+                "batch_size": 64,
+                "device": "cpu",
+            },
+        },
         "split_manifest_sha256": sha256_file(split_path),
         "split": split,
         "metrics": results,

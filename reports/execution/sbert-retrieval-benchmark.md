@@ -25,7 +25,7 @@ These labels are weak: ExploitDB CVE associations are not independent human judg
 
 ## Verification
 
-- `python -m pytest -q tests/unit/test_sbert_exploit_mapper.py tests/unit/test_sbert_retrieval_benchmark.py`: 15 passed. These are unit tests using synthetic inputs, not benchmark results.
+- `python -m pytest -q tests/unit/test_sbert_exploit_mapper.py tests/unit/test_sbert_retrieval_benchmark.py`: 16 passed. These are unit tests using synthetic inputs, not benchmark results.
 - `python -m ruff check src/vuln2action/mapping/exploit.py scripts/benchmark_sbert_retrieval.py tests/unit/test_sbert_exploit_mapper.py tests/unit/test_sbert_retrieval_benchmark.py`: passed.
 - `python -m ruff format --check ...` on the same files: passed.
 
