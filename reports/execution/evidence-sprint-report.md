@@ -67,9 +67,9 @@ Formula is unchanged: COMPLETE=1, MOSTLY COMPLETE=0.75, PARTIAL=0.5, all other s
 
 | Command/check | Result |
 |---|---|
-| `python -m pytest -q` | **396 passed, 6 skipped, 58.06 s**; skips are opt-in Docker tests; Docker was not started |
+| `python -m pytest -q` | **396 passed, 6 skipped, 31.58 s**; skips are opt-in Docker tests; Docker was not started |
 | `python -m ruff check .` | PASS |
-| `python -m ruff format --check .` | PASS; 320 files already formatted |
+| `python -m ruff format --check .` | PASS; 321 files already formatted |
 | `python -m compileall -q src gui api scripts` | PASS |
 | `python scripts/verify_demo_freeze.py` | PASS; SIMULATED artifact, 14 SHA-256 entries verified |
 | `git diff --check origin/main` | PASS after removing trailing blank line in the new full-data audit report |
