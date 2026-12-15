@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 
 import pytest
@@ -216,6 +217,7 @@ def test_similarity_inference_is_opt_in_and_preserves_cwe_rows():
             "CAPEC-8": 0.6,
             "CAPEC-9": 0.6,
             "CAPEC-10": 0.6,
+            "CAPEC-999": 0.0,
         }
     }
     default_rows = build_candidate_rows(records, pairs)
@@ -317,6 +319,16 @@ def test_build_reproduction_dataset_script_end_to_end(tmp_path):
     assert exit_code == 0
     assert (out / "cves.jsonl").exists()
     assert (out / "cve_capec_candidates.jsonl").exists()
+    candidate_bytes = (out / "cve_capec_candidates.jsonl").read_bytes().replace(b"\r\n", b"\n")
+    expected_candidate_bytes = (
+        b'{"cve_id": "CVE-2023-0001", "cwe_id": "CWE-79", '
+        b'"candidate_capec_ids": ["CAPEC-66"], "candidate_source": "cwe_capec", '
+        b'"cwe_in_catalog": true}\n'
+    )
+    assert candidate_bytes == expected_candidate_bytes
+    assert hashlib.sha256(candidate_bytes).hexdigest() == (
+        "affe59cbb9397a4bb8c953a269a4a47e51f060e8f7ccd5acf15574fc180efabd"
+    )
     stats = json.loads((out / "stats.json").read_text(encoding="utf-8"))
     assert stats["selected_cves"] == 1
     assert stats["cve_cwe_pairs"] == 1

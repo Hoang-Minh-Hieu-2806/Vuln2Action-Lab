@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
 import random
 import re
 from collections import defaultdict
@@ -210,7 +211,11 @@ def build_candidate_rows(
                 raise ValueError(f"missing similarity scores for CWE-less CVE {record.cve_id}")
             scores = inferred_similarity_scores[record.cve_id]
             candidates = sorted(
-                scores,
+                (
+                    capec_id
+                    for capec_id, score in scores.items()
+                    if math.isfinite(float(score)) and float(score) > 0.0
+                ),
                 key=lambda capec_id: (
                     -float(scores[capec_id]),
                     int(re.search(r"(\d+)", capec_id).group(1))
