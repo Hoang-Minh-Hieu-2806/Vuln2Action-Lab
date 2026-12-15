@@ -125,11 +125,11 @@ báo `CANCEL_ACKNOWLEDGED`. `checkpoint-16000` có optimizer/scheduler/RNG
 (`epoch=19,584`, `loss=0,0352`) là điểm resume chính xác.
 
 - Dataset: `ttalgies/v2a-stage1-seed45-split` + `ttalgies/v2a-stage1-resume-cp16000`.
-- Notebook: `notebooks/kaggle/t5_stage1_resume5/` — `stop_after_epoch=26`, `save_steps=500`,
-  output `/kaggle/working/t5_stage1_resume5_outputs`.
-- Ước tính: ~6,4 epoch × 817 step × ~8,6 s/step ≈ **12,5 h** — có nguy cơ vượt ngưỡng
-  **11,5 h** bạn yêu cầu. Đã giảm `save_steps` xuống 500 để vẫn có checkpoint dự phòng nếu
-  kernel bị cancel; khi đó resume tiếp từ checkpoint cuối.
+- Notebook: `notebooks/kaggle/t5_stage1_resume5/` — `stop_after_epoch=25`, `save_steps=500`,
+  output `/kaggle/working/t5_stage1_resume5_outputs`. (Ban đầu đặt 26 nhưng dự kiến ~12,5 h
+  vượt ngưỡng 11,5 h, nên đã đổi xuống 25 trước khi push version 2.)
+- Ước tính: ~5,4 epoch × 817 step × ~8,6 s/step ≈ **9,6 h** — nằm trong **11,5 h**.
+  `save_steps=500` vẫn giữ checkpoint dự phòng nếu kernel bị cancel.
 - Seed-45 test vẫn chưa chấm; giữ làm holdout cuối.
 
 ## Nghiêm cấm
