@@ -72,9 +72,13 @@ Validator đảm bảo verdict chỉ đến từ lab validator có kiểm tra ma
 
 Nói rõ:
 
-- GUI hiện có `reference_flow`, `generated_flow=null`, `generation_status=unavailable`.
+- GUI mặc định có `reference_flow`, `generated_flow=null`, `generation_status=unavailable`.
 - `flow` trong API là alias tương thích của `reference_flow`.
 - Không được nói CAPEC reference flow là T5-generated.
+- Nếu muốn minh họa luồng sinh (ngoài demo freeze), chạy bằng interpreter của dự án:
+  `.venv\Scripts\python.exe gui/app.py --checkpoint data/external/t8_checkpoint/final`.
+  Output T5 luôn kèm nhãn `observed generated – chưa validated`; không gán vào demo freeze.
+  Dùng `python` hệ thống sẽ lỗi `ModuleNotFoundError: No module named 'flask'`.
 
 Evidence: `gui/app.py`, `gui/templates/index.html`, `tests/unit/test_gui.py`.
 
