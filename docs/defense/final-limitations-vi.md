@@ -6,11 +6,15 @@
 4. Validation BLEU .4802 bị leakage target ở 11,083/11,089 mẫu; không dùng làm generalization claim.
 5. Checkpoint local là epoch 5, không phải 50 epochs. Có weights không đồng nghĩa đã kiểm tra inference trong phiên audit này.
 6. Stage 2 score .2817 và CAPEC-conditioned/hybrid scores dùng task/protocol riêng; không so trực tiếp với Table 5 BLEU .7589.
-7. Chưa có run FLAN-T5 BASE paper-aligned; chưa đo resource tương đương A100.
+7. FLAN-T5 BASE chưa được chạy. Đã đo riêng đường rule-based trên 20 CVE pilot, 3 lượt; phép đo này không bao gồm T5/lab và không tương đương A100.
 8. SBERT/PoC code retrieval mới có một live fetch smoke với source/hash; chưa benchmark threshold, precision/recall, candidate recall hoặc coverage trên corpus.
-9. Human evaluation forms có nhưng chưa có reviewer scores; chưa đạt paper's 20 CVEs × 3 experts hay Table 6.
+9. Human evaluation package có parser và form, nhưng chưa có reviewer scores (N=0); chưa đạt paper's 20 CVEs × 3 experts hay Table 6.
 10. GUI/API có checkpoint ID, SHA-256 weight hash (nếu weights có sẵn), provenance status và input protocol. Với checkpoint Stage 1 đã audit, model nhận CVE description; CAPEC context được giữ riêng và không được giả là conditioning. Hash không bao phủ toàn thư mục checkpoint. Inference trên checkpoint trong phiên này chưa chạy và generated flow chưa được validator lab xác nhận.
 11. Research GUI/pipeline và guarded lab executor là hai track; retrieved code không tự động vào executor. Đây là giới hạn tích hợp có chủ đích về an toàn.
 12. Toy lab cve-001 chỉ kiểm tra fixture vulnerable/patched với validator cố định; không chứng minh khai thác CVE bên ngoài.
 13. Paper có cách diễn đạt không thống nhất giữa generated exploit scripts và textual non-executable workflow. Repo chọn cách trình bày an toàn: workflow text + PoC reference, không tự thực thi.
 14. Test suite/CI không bao phủ chất lượng khoa học của model. Test pass không đồng nghĩa kết quả paper được tái lập.
+
+## Evidence sprint status — 2026-12-15
+
+SBERT benchmark và full-dataset audit hiện có harness/report nhưng bị BLOCKED vì thiếu ExploitDB/NVD/CVE2CAPEC snapshot và local SBERT model. Missing-CWE CAPEC inference đã được thêm dạng opt-in, nhưng chỉ test bằng fixture tổng hợp; chất lượng trên full data chưa được đánh giá. FLAN-T5-base chỉ được chuẩn bị thành notebook, chưa chạy. Human evaluation vẫn NOT EVALUATED, N=0. Xem `reports/execution/evidence-sprint-report.md`.

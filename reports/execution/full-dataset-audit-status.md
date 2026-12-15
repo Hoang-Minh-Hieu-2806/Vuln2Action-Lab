@@ -17,4 +17,3 @@ The audit script was not run against the demo fixture because that would not ans
 Therefore local counts for paper-scale CVE, CVE-CWE, CWE-CAPEC, CWE and CAPEC relationships are **NOT EVALUATED**. The two MITRE catalogs alone do not supply the missing NVD/ExploitDB/CVE2CAPEC joins. No comparison against the paper counts (114,560 / 28,831 / 46,575 / 915 / 1,024) is claimed. The presence of CWE and CAPEC XML does not prove they are the same dated snapshots used by the paper.
 
 To unblock, place versioned local NVD, ExploitDB and CVE2CAPEC snapshots in the expected input directories, record their source dates and hashes, then run `python scripts/audit_reproduction_dataset.py --dataset <full-processed-snapshot-directory>` only after the full processed dataset has been built into a new/approved output location. The current three-row fixture must remain unchanged.
-

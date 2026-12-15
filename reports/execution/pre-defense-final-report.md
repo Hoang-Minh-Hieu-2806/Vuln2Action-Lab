@@ -49,3 +49,8 @@ Không chạy Docker, model inference, Kaggle, training, tải checkpoint/datase
 ## Trạng thái Git
 
 Branch `main`, HEAD gốc `1d11abb13d32f4574d1ff1b006b16397c1fbdfe4`. Thay đổi hiện vẫn nằm trong working tree, chưa commit/push/merge. File người dùng `docs/paper-progress-assessment-vi.md` được giữ nguyên.
+
+
+## Evidence sprint addendum - 2026-12-15
+
+The earlier test totals and Git state above are a historical 2026-12-14 snapshot. Current branch work is recorded in phase commits on `feat/evidence-sprint-20261218`; see `reports/execution/evidence-sprint-report.md` for current test counts and audit. Since that snapshot, a local rule-based resource measurement was completed (not comparable to A100), a human score parser was added (actual reviewers N=0), and a fixed-split FLAN-T5-base notebook was prepared but not run. The rubric remains 52.5/110 = 47.7/100.

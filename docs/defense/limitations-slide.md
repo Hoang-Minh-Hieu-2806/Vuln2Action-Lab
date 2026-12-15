@@ -59,8 +59,10 @@ Defend the engineering and caveated negative-result story only. Do **not** claim
   local Docker validation was not run.
 - Paper §2.4 exploit-code retrieval: SBERT maps descriptions/paths only; no code
   is downloaded, so that stage remains unimplemented by design.
-- FLAN-T5 baseline and paper-equivalent resource measurement: not implemented;
-  local CPU latency on 5 CVEs is 6,578 s/flow, not comparable to the A100 result.
+- FLAN-T5 BASE has not been run. A local rule-based CPU measurement covers 20 pilot
+  CVEs × 3 repeats but excludes T5 and lab execution; it is not comparable to A100.
+- The separate historical epoch-5 T5 measurement on 5 CVEs is also not comparable
+  to the paper's A100 protocol.
 - Live labs `cve-002/003` need real target apps and validators, not proxy markers.
 
 ## Evidence pointers

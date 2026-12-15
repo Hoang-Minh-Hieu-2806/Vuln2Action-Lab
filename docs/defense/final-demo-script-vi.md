@@ -49,6 +49,7 @@ Phải nói chính xác:
 - Paper CAPEC 89/100 được đánh giá thủ công; repo 87/100 thuộc benchmark circular. Bộ độc lập chỉ 21 trường hợp, coverage 12/21.
 - Checkpoint có weights epoch 5, nhưng demo reference-only không gọi checkpoint. Không tuyên bố generated flow đã qua lab.
 - Human evaluation 20 CVE/3 chuyên gia, FLAN-T5 BASE và resource A100 chưa được tái hiện.
+- Có phép đo local riêng cho rule-based CPU path trên 20 CVE pilot × 3 lượt; không bao gồm T5/lab và không so sánh được với A100 (`reports/execution/resource-measurement-20261215.md`).
 
 ## 5. Lab artifact tùy chọn (1 phút)
 
@@ -72,4 +73,4 @@ Artifact `artifacts/demo/final-cve001-20261123T065251Z/` khác với PASS artifa
 
 ## Câu limitations bắt buộc
 
-“Đây là prototype bám theo một số stage của paper. Demo GUI đang hiển thị flow tham chiếu từ CAPEC, không phải output T5. Kết quả T5 trên test chia theo nhóm thấp hơn paper và có hiện tượng lặp đầu ra. PoC được hiển thị có provenance nhưng không tự thực thi. Chúng tôi chưa tái hiện FLAN-T5, resource A100 và đánh giá 3 chuyên gia.”
+“Đây là prototype bám theo một số stage của paper. Demo GUI đang hiển thị flow tham chiếu từ CAPEC, không phải output T5. Kết quả T5 trên test chia theo nhóm thấp hơn paper và có hiện tượng lặp đầu ra. PoC được hiển thị có provenance nhưng không tự thực thi. Chúng tôi chưa tái hiện FLAN-T5, resource A100 hay đánh giá 3 chuyên gia; phép đo CPU rule-based riêng không tương đương A100.”
