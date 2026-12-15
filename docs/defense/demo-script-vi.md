@@ -79,6 +79,10 @@ Nói rõ:
   `.venv\Scripts\python.exe gui/app.py --checkpoint data/external/t8_checkpoint/final`.
   Output T5 luôn kèm nhãn `observed generated – chưa validated`; không gán vào demo freeze.
   Dùng `python` hệ thống sẽ lỗi `ModuleNotFoundError: No module named 'flask'`.
+- Pin dependency: `transformers>=4.41,<5` và `sentence-transformers>=5.6.0,<6` trong `pyproject.toml`.
+  Transformers 5 không tự tie `shared.weight` của checkpoint T5 → log báo `MISSING` và embedding
+  bị random. Nếu checkpoint có `extra_special_tokens` dạng `list` trong `tokenizer_config.json`
+  (do transformers 5 lưu), bỏ key đó khi load bằng transformers 4 (`extra_ids=100` vẫn tạo đủ token).
 
 Evidence: `gui/app.py`, `gui/templates/index.html`, `tests/unit/test_gui.py`.
 
