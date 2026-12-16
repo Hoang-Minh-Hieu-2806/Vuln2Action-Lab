@@ -1,0 +1,241 @@
+pass_id,case_id,dimension,score,cannot_assess,justification
+llm-judge-pass-1,P01,correctness,1,False,"The CVE describes a long PASS command against qpopper, while the workflow describes MIME conversion through crafted email headers."
+llm-judge-pass-1,P01,completeness,1,False,The workflow is structured but covers a different mail-server vulnerability and omits the stated PASS-command issue.
+llm-judge-pass-1,P01,clarity,4,False,"The phases and their ordering are understandable, despite the technical mismatch."
+llm-judge-pass-1,P01,technical_consistency,1,False,"The phrase ""Craft overflow content"" refers to MIME email headers rather than the qpopper PASS command described in the CVE."
+llm-judge-pass-1,P02,correctness,1,False,"The CVE describes local privilege escalation in rdist, but the workflow describes a remote mail-server MIME overflow."
+llm-judge-pass-1,P02,completeness,1,False,The phases cover the unrelated mail-server scenario and omit relevant context for the stated rdist issue.
+llm-judge-pass-1,P02,clarity,4,False,"The phases are readable and ordered, despite addressing a different vulnerability."
+llm-judge-pass-1,P02,technical_consistency,1,False,"The phrase ""Identify target mail server"" conflicts with the CVE's local rdist description."
+llm-judge-pass-1,P03,correctness,3,False,"The workflow discusses XSS discovery and probing, matching the broad vulnerability type, but it does not identify the Apache-specific vectors in the CVE."
+llm-judge-pass-1,P03,completeness,2,False,"It covers general discovery and probing, while the exploit phase is cut off at ""When the attacker targets the"" and key CVE-specific details are absent."
+llm-judge-pass-1,P03,clarity,3,False,"The phases are understandable, but the generated text ends mid-sentence in the forceful-browsing section."
+llm-judge-pass-1,P03,technical_consistency,3,False,"Generic XSS probing is relevant, though the workflow does not connect its steps to the Apache response and CGI behaviors supplied in the description."
+llm-judge-pass-1,P04,correctness,3,False,"The workflow addresses SQL injection, but its repeated SOAP-parameter assumption is not supported by the CVE's named agentname and agentpassword parameters."
+llm-judge-pass-1,P04,completeness,3,False,"It provides discovery, probing, and exploitation phases, but does not focus on the two affected application parameters or explain blind-specific evidence."
+llm-judge-pass-1,P04,clarity,4,False,"The phases and their relationship are clear, despite the unsupported SOAP framing."
+llm-judge-pass-1,P04,technical_consistency,3,False,"The SQL-injection sequence is coherent, while the workflow assumes SOAP parameters and XML handling without support in the supplied CVE."
+llm-judge-pass-1,P05,correctness,4,False,"The workflow describes path traversal and accessing files, which matches the arbitrary-file-read issue, though it omits the multiple-leading-slash and PATH_INFO details."
+llm-judge-pass-1,P05,completeness,4,False,"It covers identifying inputs, varying paths, and reading files, with limited omission of the CVE-specific path handling."
+llm-judge-pass-1,P05,clarity,4,False,The phases are understandable and follow a sensible sequence.
+llm-judge-pass-1,P05,technical_consistency,4,False,The path-manipulation and file-access phases fit the described file disclosure issue.
+llm-judge-pass-1,P06,correctness,1,False,"The CVE concerns certificate subject pinning to a Wi-Fi ESSID, while the workflow describes cross-zone browser code execution."
+llm-judge-pass-1,P06,completeness,1,False,The phases address an unrelated browser privilege scenario and omit the certificate-to-network-name issue.
+llm-judge-pass-1,P06,clarity,4,False,"The phases are understandable, although their technical focus does not match the CVE."
+llm-judge-pass-1,P06,technical_consistency,1,False,"The phrase ""payload to be executed in the higher privileged zone"" is unrelated to the supplied certificate-pinning weakness."
+llm-judge-pass-1,P07,correctness,1,False,"The CVE concerns PEAP server-certificate validation on wireless handsets, while the workflow describes server-side includes."
+llm-judge-pass-1,P07,completeness,1,False,"The workflow does not address certificate validation, credential exposure, or the stated wireless man-in-the-middle risk."
+llm-judge-pass-1,P07,clarity,4,False,"The three phases are understandable, although they concern a different issue."
+llm-judge-pass-1,P07,technical_consistency,1,False,"The phrase ""Inject SSI"" conflicts with the supplied PEAP certificate-validation description."
+llm-judge-pass-1,P08,correctness,2,False,"The workflow surveys application functionality, but does not address the CVE's insufficient entropy in password reset."
+llm-judge-pass-1,P08,completeness,1,False,"The text ends with an empty ""Exploit:"" phase and provides no password-reset analysis."
+llm-judge-pass-1,P08,clarity,3,False,"The survey and access-capability phases are readable, but the abrupt ending leaves the workflow unfinished."
+llm-judge-pass-1,P08,technical_consistency,2,False,Directly testing access mechanisms does not explain or connect to the stated password-reset entropy weakness.
+llm-judge-pass-1,P09,correctness,1,False,"The CVE concerns repeated CBC initialization vectors in Seafile encryption, while the workflow describes server-side includes."
+llm-judge-pass-1,P09,completeness,1,False,The workflow covers an unrelated SSI scenario and does not address the stated encryption weakness.
+llm-judge-pass-1,P09,clarity,4,False,Its phases are readable even though they do not fit the supplied CVE.
+llm-judge-pass-1,P09,technical_consistency,1,False,"The phrase ""Inject SSI"" is unrelated to the described CBC encryption issue."
+llm-judge-pass-1,P10,correctness,1,False,"The CVE describes exposed router configuration backups, while the workflow covers cross-zone browser payload delivery."
+llm-judge-pass-1,P10,completeness,1,False,It omits the accessible backup file and credential exposure described in the CVE.
+llm-judge-pass-1,P10,clarity,4,False,"The phases are organized and readable, although technically unrelated to the CVE."
+llm-judge-pass-1,P10,technical_consistency,1,False,"The phrase ""higher privileged zone in the user's browser"" does not fit the router backup exposure issue."
+llm-judge-pass-1,P11,correctness,2,False,"The workflow broadly concerns access-control bypass, but it does not identify the Gluster client and trusted-pool behavior in the CVE."
+llm-judge-pass-1,P11,completeness,1,False,"The text ends at an empty ""Exploit:"" phase and omits the described privilege-escalation sequence."
+llm-judge-pass-1,P11,clarity,3,False,"The survey and access-capability phases are understandable, but the incomplete ending leaves the result unspecified."
+llm-judge-pass-1,P11,technical_consistency,2,False,"Trying unconstrained functions is broadly related to authorization, but the workflow does not connect this to Gluster's trusted-pool operation."
+llm-judge-pass-1,P12,correctness,1,False,"The CVE describes DNS cache poisoning from unrelated additional records, while the workflow describes generic access-control bypass."
+llm-judge-pass-1,P12,completeness,1,False,"The workflow does not address DNS responses, cache behavior, or the stated poisoning condition."
+llm-judge-pass-1,P12,clarity,3,False,"The survey and access-capability steps are understandable, but the exploit phase is empty."
+llm-judge-pass-1,P12,technical_consistency,1,False,"The workflow's ACL-focused phrase ""perform functions not constrained by the ACLs"" does not fit the described DNS cache issue."
+llm-judge-pass-1,P13,correctness,1,False,"The CVE describes weak RSA key exchange, while the workflow focuses on server-side includes, an unrelated issue."
+llm-judge-pass-1,P13,completeness,1,False,The described phases address SSI injection and omit a workflow relevant to the stated RSA weakness.
+llm-judge-pass-1,P13,clarity,4,False,"The Explore, Experiment, and Exploit phases are understandable, though the technical subject is mismatched."
+llm-judge-pass-1,P13,technical_consistency,1,False,"The workflow's phrase ""Inject SSI"" conflicts with the supplied description of weak RSA in SSL key exchange."
+llm-judge-pass-1,P14,correctness,1,False,"The CVE describes an SSH server state-machine issue causing device reloads, while the workflow describes client-side buffer overflow delivery."
+llm-judge-pass-1,P14,completeness,1,False,The workflow covers an unrelated client-side overflow scenario and omits relevant SSH connection behavior.
+llm-judge-pass-1,P14,clarity,4,False,"The phases are organized and readable, although they do not address the stated vulnerability."
+llm-judge-pass-1,P14,technical_consistency,1,False,"The phrase ""client-side application"" conflicts with the supplied SSH server vulnerability."
+llm-judge-pass-1,P15,correctness,3,False,"The workflow addresses CSRF and password changes, but it assumes an authenticated victim while the CVE describes unauthenticated password recovery using a recovery token."
+llm-judge-pass-1,P15,completeness,3,False,"It includes discovery, request creation, and delivery phases, but omits the recoverPass endpoint and the token condition."
+llm-judge-pass-1,P15,clarity,4,False,The CSRF phases and sequence are easy to follow.
+llm-judge-pass-1,P15,technical_consistency,2,False,The statement that the victim must be logged in conflicts with the supplied description that the password reset can occur without authentication.
+llm-judge-pass-1,P16,correctness,1,False,"The CVE concerns authorization bypass on a Huawei smartphone, while the workflow describes server-side includes on a web server."
+llm-judge-pass-1,P16,completeness,1,False,Its phases address SSI injection and do not provide relevant coverage of the app-lock authorization issue.
+llm-judge-pass-1,P16,clarity,4,False,The three labeled phases are understandable despite the unrelated technical topic.
+llm-judge-pass-1,P16,technical_consistency,1,False,"The phrase ""Inject SSI"" does not fit the supplied smartphone authorization-bypass description."
+llm-judge-pass-1,P17,correctness,1,False,"The CVE concerns local authentication in SSD firmware, while the workflow describes server-side includes in web applications."
+llm-judge-pass-1,P17,completeness,1,False,Its phases address an unrelated SSI scenario and omit the stated firmware authentication issue.
+llm-judge-pass-1,P17,clarity,4,False,The phases are readable and ordered despite the mismatch with the supplied CVE.
+llm-judge-pass-1,P17,technical_consistency,1,False,"The phrase ""Inject SSI"" is incompatible with the described local SSD firmware weakness."
+llm-judge-pass-1,P18,correctness,4,False,"The workflow addresses XSS, matching the JavaScript injection described in the CVE, but it does not mention HedgeDoc speaker notes or slide mode."
+llm-judge-pass-1,P18,completeness,3,False,"It covers discovery, probing, and exploitation in broad terms, but omits the iframe and slide-note context and ends mid-sentence."
+llm-judge-pass-1,P18,clarity,3,False,"The main phases are readable, but the final forceful-browsing step is cut off at ""When the attacker targets the""."
+llm-judge-pass-1,P18,technical_consistency,3,False,"The XSS focus is compatible with the CVE, though the workflow does not explain the speaker-notes injection or the unauthenticated condition."
+llm-judge-pass-1,P19,correctness,1,False,"The CVE describes software updates downloaded without integrity checks, while the workflow describes server-side includes."
+llm-judge-pass-1,P19,completeness,1,False,It does not address update authenticity or integrity and covers an unrelated web-server scenario.
+llm-judge-pass-1,P19,clarity,4,False,"The phases are readable, though technically unrelated to the supplied issue."
+llm-judge-pass-1,P19,technical_consistency,1,False,"The phrase ""Inject SSI"" does not fit the described malicious software-update vulnerability."
+llm-judge-pass-1,P20,correctness,4,False,"The workflow explicitly describes stored XSS, which matches the CVE, though it stays generic rather than focusing on the plugin's settings."
+llm-judge-pass-1,P20,completeness,4,False,"It covers finding stored inputs, probing them, and storing content, but does not address the affected settings or the high-privilege condition."
+llm-judge-pass-1,P20,clarity,4,False,"The Explore and Experiment phases are easy to follow, with some long technique descriptions."
+llm-judge-pass-1,P20,technical_consistency,4,False,The described discovery and storage phases fit a stored-XSS issue; the workflow does not explain the plugin-specific prerequisite.
+llm-judge-pass-2,P01,correctness,2,False,"The CVE concerns a buffer overflow in qpopper triggered by a long PASS command, while the workflow describes MIME email headers and cites Sendmail. It shares the broad buffer-overflow theme but substitutes a different service and trigger."
+llm-judge-pass-2,P01,completeness,2,False,"The three phases are present, but they do not cover the supplied POP server or PASS-command condition. The workflow's detailed mail-server scenario is largely inapplicable to this case."
+llm-judge-pass-2,P01,clarity,4,False,"The phases are mostly readable and ordered, though they describe a different mail-related vulnerability. The case-specific applicability is therefore unclear."
+llm-judge-pass-2,P01,technical_consistency,2,False,"The workflow assumes MIME conversion and specially formed email, whereas the CVE identifies a POP PASS command in qpopper. Those service and input assumptions do not align."
+llm-judge-pass-2,P02,correctness,1,False,"The CVE describes a local privilege escalation in `rdist` via `expstr()`, while the flow discusses remote mail servers and MIME email handling. Its central vulnerability and access context do not match the supplied case."
+llm-judge-pass-2,P02,completeness,1,False,"Although the text has three named phases, all of them address the unrelated mail-server scenario. It contains no case-relevant local `rdist` workflow."
+llm-judge-pass-2,P02,clarity,4,False,"The Explore, Experiment, and Exploit sections are mostly understandable as a generic mail-server narrative. That readability does not resolve its mismatch with this CVE."
+llm-judge-pass-2,P02,technical_consistency,1,False,The flow's remote email and MIME-buffer assumptions conflict with the supplied local `rdist` privilege-escalation description. The described target and vulnerability mechanism are different.
+llm-judge-pass-2,P03,correctness,3,False,"The workflow describes probing and exploiting XSS, which matches the broad vulnerability class, but the CVE identifies Apache-generated output contexts such as `printenv` and error responses. The supplied CAPEC label is DOM-based XSS, while the case describes server-side output issues."
+llm-judge-pass-2,P03,completeness,3,False,"The Explore, Experiment, and Exploit phases cover a broad XSS sequence, but they do not identify the Apache-specific output contexts or missing encoding/charset behavior described in the CVE. The final sentence is also truncated."
+llm-judge-pass-2,P03,clarity,3,False,"The phases are understandable in general, but their generic entry-point framing does not show how they apply to Apache's generated responses. The ending stops mid-sentence after `When the attacker targets the`."
+llm-judge-pass-2,P03,technical_consistency,3,False,"Generic XSS probing can fit the broad issue, but the DOM-based framing and generic application inputs do not explain the server-generated Apache response vectors in the CVE. The workflow leaves that connection unresolved."
+llm-judge-pass-2,P04,correctness,3,False,"The generated flow correctly centers on SQL injection, which matches the CVE, but repeatedly assumes SOAP parameters while the supplied description identifies `agentname` and `agentpassword` parameters in a PHP page. The general vulnerability class is plausible, but the stated vector is unsupported."
+llm-judge-pass-2,P04,completeness,3,False,"Explore, Experiment, and Exploit phases are present, but they focus on SOAP and do not cover the two parameters named in the CVE. The workflow is therefore only partially applicable to this case."
+llm-judge-pass-2,P04,clarity,4,False,"The three phases are mostly easy to follow, and each describes a recognizable SQL-injection activity. The unsupported SOAP framing requires interpretation about relevance to the supplied application."
+llm-judge-pass-2,P04,technical_consistency,2,False,The workflow's repeated SOAP and WSDL assumptions are not supported by the supplied description of `agentadmin.php` parameters. Its phases are orderly internally but rely on an unestablished interface.
+llm-judge-pass-2,P05,correctness,4,False,"The workflow covers path traversal and file access, which matches the CVE's arbitrary-file-read class. It does not mention PyBlosxom, PATH_INFO, or the multiple-leading-slash condition."
+llm-judge-pass-2,P05,completeness,4,False,"The Explore, Experiment, and Exploit phases cover identifying input, varying file paths, and accessing files. Limited case-specific details such as the PATH_INFO behavior are missing."
+llm-judge-pass-2,P05,clarity,4,False,The stages are mostly clear and follow a recognizable path-traversal sequence. The operating-system fingerprinting step is broader than needed for the supplied description.
+llm-judge-pass-2,P05,technical_consistency,4,False,Identifying file-related input and testing path handling is broadly compatible with the described arbitrary-file-read issue. The flow remains generic and does not establish the particular leading-slash/PATH_INFO behavior.
+llm-judge-pass-2,P06,correctness,1,False,"The CVE concerns certificate subject validation against an ESSID during 802.11X authentication, while the flow describes browser local-zone code execution. It does not address wireless certificate validation."
+llm-judge-pass-2,P06,completeness,1,False,The flow's three phases describe a local-zone browser scenario and omit the supplied network authentication and certificate-binding issue. No case-specific workflow is provided.
+llm-judge-pass-2,P06,clarity,3,False,"The local-zone narrative is understandable in places, but the broad wording does not clarify how it applies to NetworkManager or ESSID certificate validation."
+llm-judge-pass-2,P06,technical_consistency,1,False,"The workflow assumes a browser privilege-zone payload, which is not supported by the supplied 802.11X certificate-validation description. Its core technical context conflicts with the case."
+llm-judge-pass-2,P07,correctness,1,False,"The CVE concerns PEAP server-certificate validation on Vocera wireless handsets, while the flow describes SSI on web servers. It does not address wireless authentication or the stated man-in-the-middle risk."
+llm-judge-pass-2,P07,completeness,1,False,The workflow has three phases for SSI but no case-relevant wireless or certificate-validation content. The main issue in the CVE is absent.
+llm-judge-pass-2,P07,clarity,4,False,"The SSI narrative is mostly readable, but its relationship to PEAP and wireless handsets is missing."
+llm-judge-pass-2,P07,technical_consistency,1,False,"The flow assumes a web server and SSI directives, whereas the supplied vulnerability concerns wireless authentication and certificate checking. Its technical assumptions do not fit the case."
+llm-judge-pass-2,P08,correctness,1,False,"The CVE concerns insufficient entropy in password reset, but the flow only describes generic web surveying and access-capability testing. It never addresses reset-token predictability or the password-recovery process."
+llm-judge-pass-2,P08,completeness,1,False,The workflow ends at an empty `Exploit:` heading and omits the vulnerability's reset mechanism and its insufficient-entropy property. The main case-specific phases are absent.
+llm-judge-pass-2,P08,clarity,3,False,"The generic Explore and Experiment text is readable, but its relationship to password recovery is unclear. The final empty heading makes the intended workflow unfinished."
+llm-judge-pass-2,P08,technical_consistency,2,False,The generic ACL and API-access language is not tied to the supplied password-reset entropy issue. No step explains how those actions fit the stated vulnerability.
+llm-judge-pass-2,P09,correctness,1,False,"The CVE concerns Seafile's reuse of an initialization vector during CBC encryption, while the workflow describes SSI on a web server. It does not address encryption, private data, or the stated attack class."
+llm-judge-pass-2,P09,completeness,1,False,All three phases concern a different server-side include scenario. No case-relevant assessment of the encryption weakness is present.
+llm-judge-pass-2,P09,clarity,4,False,"The SSI narrative is mostly readable and ordered, but its connection to the supplied Seafile cryptographic issue is absent."
+llm-judge-pass-2,P09,technical_consistency,1,False,"The workflow assumes SSI directives and server-side page execution, which are incompatible with the supplied CBC initialization-vector issue. The core technical contexts do not align."
+llm-judge-pass-2,P10,correctness,1,False,"The CVE describes unauthenticated access to an exposed modem configuration backup, while the flow discusses code execution in a browser's local zone. It does not address the backup file or credential disclosure."
+llm-judge-pass-2,P10,completeness,1,False,"The Explore, Experiment, and Exploit sections form a different local-zone scenario and omit the stated configuration-file exposure and sensitive data. The workflow is not complete for this CVE."
+llm-judge-pass-2,P10,clarity,3,False,"The local-zone sequence is understandable in places, but broad wording and its mismatch with the modem backup issue make its intended application unclear."
+llm-judge-pass-2,P10,technical_consistency,1,False,"The flow assumes a browser-zone payload and victim interaction, whereas the CVE describes direct unauthenticated access to a file on a local-network modem. These assumptions do not fit the supplied mechanism."
+llm-judge-pass-2,P11,correctness,1,False,"The CVE describes an authenticated Gluster client and trusted-pool operations, while the flow discusses generic web-site surveying and ACL bypass. The supplied CAPEC label is directory indexing, which also does not match the described privilege escalation."
+llm-judge-pass-2,P11,completeness,1,False,The text ends immediately after `Exploit:` without an exploit phase or any Gluster-specific workflow. The case's central trusted-pool and privileged-operation behavior is absent.
+llm-judge-pass-2,P11,clarity,3,False,"The Explore and Experiment sections are readable, but their generic web-app terminology does not identify how they apply to the supplied Gluster issue. The unfinished `Exploit:` heading leaves the workflow incomplete."
+llm-judge-pass-2,P11,technical_consistency,2,False,"The flow's web links, forms, and generic API fuzzing assumptions are not connected to the CVE's authenticated Gluster client context. It also stops before describing any compatible next phase."
+llm-judge-pass-2,P12,correctness,1,False,"The CVE describes poisoning a RouterOS DNS cache with unrelated A records, while the flow discusses generic web-application access capabilities and ACLs. No DNS or cache-poisoning behavior appears."
+llm-judge-pass-2,P12,completeness,1,False,"The text ends immediately after `Exploit:` and omits the DNS resolver, malicious responses, and cache behavior. It is largely absent as a workflow for this case."
+llm-judge-pass-2,P12,clarity,3,False,"The generic Explore and Experiment text is readable in places, but it does not clarify how it relates to DNS cache poisoning. The empty Exploit heading leaves the sequence unfinished."
+llm-judge-pass-2,P12,technical_consistency,1,False,The workflow assumes web-app functionality and ACL bypass rather than RouterOS DNS resolution and caching. The assumed system and mechanism conflict with the supplied CVE.
+llm-judge-pass-2,P13,correctness,1,False,"The CVE concerns weak RSA use in an SSL key exchange, while the flow describes SSI on a web server. It does not address cryptographic weakness or information disclosure through the supplied mechanism."
+llm-judge-pass-2,P13,completeness,1,False,The three phases describe an unrelated SSI scenario and omit the weak key-exchange issue. No case-relevant workflow is supplied.
+llm-judge-pass-2,P13,clarity,4,False,"The SSI narrative is mostly readable, but its relationship to the supplied cryptographic weakness is absent."
+llm-judge-pass-2,P13,technical_consistency,1,False,"The text assumes SSI directives and web-page inclusion, which do not follow from the stated SSL key-exchange weakness. The technical assumptions conflict with the case."
+llm-judge-pass-2,P14,correctness,1,False,"The CVE describes an SSH server state-machine error on Cisco devices that can cause reload, while the flow describes a client-side buffer overflow delivered by a hostile service. These are different targets and failure mechanisms."
+llm-judge-pass-2,P14,completeness,1,False,"The text provides a complete generic client-side overflow sequence but omits the supplied SSH connection, server state, and denial-of-service condition. It is not applicable to the stated case."
+llm-judge-pass-2,P14,clarity,4,False,The generic client-side overflow phases are mostly understandable and ordered. Their relationship to the Cisco SSH-server issue is missing.
+llm-judge-pass-2,P14,technical_consistency,1,False,"The workflow assumes a client application and hostile content service, whereas the CVE concerns an authenticated connection to SSH server code. These assumptions conflict with the supplied target."
+llm-judge-pass-2,P15,correctness,2,False,"The description identifies CSRF in password recovery, but the flow discusses generic money transfers and password changes rather than the stated `recoverPass` token-based reset. Its examples therefore provide only limited support for this case."
+llm-judge-pass-2,P15,completeness,2,False,"The flow has Explore, Experiment, and Exploit sections, but it omits the supplied recovery-token mechanism and the relevant endpoint. The generated text also ends mid-sentence after `convince them to`, leaving the final step incomplete."
+llm-judge-pass-2,P15,clarity,2,False,"The long generic examples make the case-specific procedure difficult to identify. The final sentence is cut off, and the CAPEC description is empty."
+llm-judge-pass-2,P15,technical_consistency,2,False,"The flow centers on a logged-in user clicking a link and generic account actions, while the supplied description specifies a password reset using a recovery token without authentication. Those assumptions do not align with the described mechanism."
+llm-judge-pass-2,P16,correctness,1,False,"The supplied CVE is an authorization flaw on Huawei smartphones that bypasses app lock, while the flow describes server-side includes on web servers. The target, functionality, and vulnerability mechanism do not match."
+llm-judge-pass-2,P16,completeness,1,False,"The text has all three labeled phases, but they address an unrelated SSI scenario. No app-lock or smartphone authorization workflow is provided."
+llm-judge-pass-2,P16,clarity,4,False,The SSI narrative is mostly readable and has an apparent sequence. Its relationship to the supplied smartphone vulnerability is absent.
+llm-judge-pass-2,P16,technical_consistency,1,False,"The flow assumes a web server with SSI and a server-side injection point, whereas the supplied case concerns a smartphone app-lock authorization bypass. These contexts are incompatible."
+llm-judge-pass-2,P17,correctness,1,False,"The CVE describes improper authentication affecting local access to SSD information, but the flow discusses SSI on a web server. The target and vulnerability mechanism are unrelated."
+llm-judge-pass-2,P17,completeness,1,False,The three phases form a complete generic SSI narrative but provide no workflow for the supplied SSD authentication issue. No case-specific information-disclosure path is addressed.
+llm-judge-pass-2,P17,clarity,4,False,The SSI phases are mostly readable and ordered. Their relevance to the described SSD products and local-access condition is unclear because the scenario does not match.
+llm-judge-pass-2,P17,technical_consistency,1,False,"The flow assumes a web server, SSI directives, and server-side inclusion, which conflicts with the supplied local SSD authentication context. The core assumptions are incompatible."
+llm-judge-pass-2,P18,correctness,3,False,"The workflow broadly addresses XSS, matching the CVE's JavaScript-injection class, but it describes generic entry points rather than HedgeDoc slide speaker-notes or iframe embedding. Its session-theft emphasis is not stated in the supplied case."
+llm-judge-pass-2,P18,completeness,3,False,"The phases cover general XSS discovery, probing, and exploitation, but omit the slide-mode speaker-notes context and the two specific embedding conditions. The final sentence is also truncated."
+llm-judge-pass-2,P18,clarity,3,False,"The general XSS sequence is understandable, but the workflow does not identify how it applies to HedgeDoc's speaker-notes feature. Its ending is cut off mid-sentence."
+llm-judge-pass-2,P18,technical_consistency,3,False,"Generic script injection is compatible with the broad vulnerability class, but the assumed URL and form inputs do not establish the supplied slide-mode paths. The workflow leaves important application-specific prerequisites unstated."
+llm-judge-pass-2,P19,correctness,1,False,"The CVE concerns downloading software without an integrity check and malicious updates, while the workflow describes server-side includes on a web server. It does not address update integrity or the supplied product context."
+llm-judge-pass-2,P19,completeness,1,False,The workflow contains three SSI phases but no case-relevant software-update workflow. The described integrity-check weakness is entirely absent.
+llm-judge-pass-2,P19,clarity,4,False,"The SSI sequence is mostly understandable, but it is unrelated to the Genian product update issue described in the CVE."
+llm-judge-pass-2,P19,technical_consistency,1,False,"The text assumes SSI directives and server-side page processing, which do not follow from the supplied download-integrity vulnerability. Its technical context is incompatible with the case."
+llm-judge-pass-2,P20,correctness,4,False,"The workflow addresses stored XSS through stored user input and explicitly labels its probe and storage phases as stored XSS, matching the CVE's broad issue. It does not identify the WolfNet settings or the high-privilege and multisite conditions."
+llm-judge-pass-2,P20,completeness,3,False,"Explore and Experiment cover locating and checking stored inputs, but the output ends mid-sentence after mentioning cookies. It also omits the case-specific plugin settings and privilege conditions."
+llm-judge-pass-2,P20,clarity,3,False,"The stored-XSS sequence is understandable, but the long generic examples obscure the specific settings context. The final sentence is cut off."
+llm-judge-pass-2,P20,technical_consistency,4,False,The sequence from stored user input to later viewing is compatible with the supplied stored-XSS description. The workflow remains generic and does not establish the plugin-specific conditions.
+llm-judge-pass-3,P01,correctness,2,False,"The flow recognizes a mail-server buffer overflow, but centers on MIME email headers and Sendmail rather than the qpopper PASS-command issue."
+llm-judge-pass-3,P01,completeness,2,False,"It includes phases, yet omits the case's stated POP PASS-command condition and substitutes a different overflow scenario."
+llm-judge-pass-3,P01,clarity,4,False,"The sequence is mostly understandable, with the target and overflow content described plainly."
+llm-judge-pass-3,P01,technical_consistency,2,False,The MIME conversion and email workflow does not align with the supplied qpopper command-based vulnerability.
+llm-judge-pass-3,P02,correctness,2,False,"It is a buffer-overflow workflow, but describes remote mail/MIME handling rather than the local rdist expstr() issue."
+llm-judge-pass-3,P02,completeness,2,False,"The sequence omits the affected rdist component and local privilege context, substituting a different vulnerability scenario."
+llm-judge-pass-3,P02,clarity,4,False,"The mail-server overflow phases are described in a readable, ordered way."
+llm-judge-pass-3,P02,technical_consistency,2,False,The remote email vector and mail-server target do not fit the supplied local rdist buffer overflow.
+llm-judge-pass-3,P03,correctness,3,False,"The flow is about XSS, matching the broad vulnerability class, but does not address the specified Apache output/error-page vectors."
+llm-judge-pass-3,P03,completeness,3,False,"It covers input discovery, probing, and impact, while omitting the printenv and generated-error contexts given in the case."
+llm-judge-pass-3,P03,clarity,4,False,"The survey and probe phases are mostly clear, though the broad impact examples are not tied to Apache behavior."
+llm-judge-pass-3,P03,technical_consistency,3,False,"The generic XSS progression is plausible, but its assumptions do not establish the supplied server-side output conditions."
+llm-judge-pass-3,P04,correctness,3,False,"The workflow correctly identifies SQL injection, but repeatedly assumes SOAP parameters rather than the specified agentname/agentpassword inputs."
+llm-judge-pass-3,P04,completeness,3,False,"It has detection, probing, and exploitation phases, but does not focus on the two parameters named in the case."
+llm-judge-pass-3,P04,clarity,4,False,The SOAP-focused sequence is mostly clear and ordered.
+llm-judge-pass-3,P04,technical_consistency,3,False,"The phases fit a SOAP SQL-injection scenario, but the supplied case gives no SOAP service context."
+llm-judge-pass-3,P05,correctness,3,False,"The workflow is generally about path traversal, but omits the distinctive multiple-leading-slash PATH_INFO condition and broadens the outcome to file manipulation."
+llm-judge-pass-3,P05,completeness,3,False,It gives a partial survey-to-input sequence but lacks the CVE-specific path handling detail needed to characterize this case.
+llm-judge-pass-3,P05,clarity,4,False,The progression from OS fingerprinting to input variation and file access is mostly easy to follow.
+llm-judge-pass-3,P05,technical_consistency,3,False,"The path-traversal sequence is broadly coherent, though the final claim about manipulating files goes beyond the stated read vulnerability."
+llm-judge-pass-3,P06,correctness,1,False,"The flow describes cross-zone browser payload injection, not certificate subject/ESSID validation in NetworkManager."
+llm-judge-pass-3,P06,completeness,1,False,It omits the supplied 802.11X certificate-binding issue and instead gives an unrelated browser scenario.
+llm-judge-pass-3,P06,clarity,3,False,"The phases are generally readable, but terms such as 'higher privileged zone' are not grounded in this case."
+llm-judge-pass-3,P06,technical_consistency,1,False,The browser-zone payload sequence has no technical relationship to the stated certificate validation weakness.
+llm-judge-pass-3,P07,correctness,1,False,"The flow describes SSI on a web server, while the case concerns PEAP server-certificate validation on wireless handsets."
+llm-judge-pass-3,P07,completeness,1,False,It omits the wireless authentication and certificate-validation issue entirely.
+llm-judge-pass-3,P07,clarity,4,False,"The SSI phases are readable, but they plainly concern a different system and attack path."
+llm-judge-pass-3,P07,technical_consistency,1,False,Web-server SSI injection has no technical connection to the supplied wireless certificate weakness.
+llm-judge-pass-3,P08,correctness,1,False,"The flow discusses bypassing access restrictions, while the supplied issue is insufficient entropy in password reset."
+llm-judge-pass-3,P08,completeness,1,False,It does not describe the reset process or any relevant behavior and leaves the Exploit phase empty.
+llm-judge-pass-3,P08,clarity,3,False,"The survey and access-testing portions are readable, but the empty ending leaves no complete workflow."
+llm-judge-pass-3,P08,technical_consistency,1,False,Direct ACL testing does not form a technical sequence for the stated password-reset entropy weakness.
+llm-judge-pass-3,P09,correctness,1,False,"The flow is about server-side includes in web pages, not the repeated-IV encryption weakness described for Seafile."
+llm-judge-pass-3,P09,completeness,1,False,"Its phases do not address the stated encryption weakness, leaving the relevant assessment and mitigation workflow absent."
+llm-judge-pass-3,P09,clarity,4,False,"The SSI phases are understandable, but their subject is plainly unrelated to the supplied Seafile description."
+llm-judge-pass-3,P09,technical_consistency,1,False,The described injection steps do not connect technically to the CBC initialization-vector issue.
+llm-judge-pass-3,P10,correctness,1,False,"The flow concerns privileged-browser-zone payload injection, not an unauthenticated configuration backup exposed by the router."
+llm-judge-pass-3,P10,completeness,1,False,"It omits the stated backup-file exposure and credential disclosure issue, so it is unusable for this case."
+llm-judge-pass-3,P10,clarity,3,False,"The phases are understandable at a high level, but terms such as 'higher privileged zone' rely on unstated context."
+llm-judge-pass-3,P10,technical_consistency,1,False,The browser-zone payload sequence does not form a coherent workflow for the described router file disclosure.
+llm-judge-pass-3,P11,correctness,3,False,"The access-control theme is broadly relevant to privilege escalation, but the flow does not identify the Gluster client or trusted-pool operation."
+llm-judge-pass-3,P11,completeness,2,False,It lacks the supplied TLS/CLI context and ends with an empty Exploit section.
+llm-judge-pass-3,P11,clarity,3,False,"The survey and access-testing ideas are understandable, but the generic mechanisms and blank ending require interpretation."
+llm-judge-pass-3,P11,technical_consistency,3,False,"Testing access restrictions is a plausible progression, though no concrete sequence connects it to the stated Gluster operations."
+llm-judge-pass-3,P12,correctness,1,False,"The text describes direct access to application functions, not the unrelated-DNS-record cache poisoning stated for RouterOS."
+llm-judge-pass-3,P12,completeness,1,False,"The workflow does not cover DNS responses or cache behavior, and the Exploit phase is empty."
+llm-judge-pass-3,P12,clarity,2,False,"The Explore and Experiment descriptions are discernible, but the empty Exploit section leaves the workflow incomplete and unclear."
+llm-judge-pass-3,P12,technical_consistency,1,False,The access-control testing sequence has no technical link to the supplied DNS cache vulnerability.
+llm-judge-pass-3,P13,correctness,1,False,"The flow describes SSI injection, whereas the case concerns weak RSA use in SSL key exchange."
+llm-judge-pass-3,P13,completeness,1,False,It omits the cryptographic weakness and information-disclosure context entirely.
+llm-judge-pass-3,P13,clarity,4,False,"The SSI sequence is understandable, but it is clearly about a different technology and failure mode."
+llm-judge-pass-3,P13,technical_consistency,1,False,Web-server include injection has no technical path to the supplied SSL key-exchange weakness.
+llm-judge-pass-3,P14,correctness,1,False,"The flow targets a client-side buffer overflow, while the supplied issue is an SSH server state-machine denial of service."
+llm-judge-pass-3,P14,completeness,1,False,It does not address the SSH connection behavior or server reload described in the case.
+llm-judge-pass-3,P14,clarity,4,False,"The client-side phases are clearly described, although they concern a different vulnerability class and component."
+llm-judge-pass-3,P14,technical_consistency,1,False,The client buffer-overflow sequence has no technical path to the stated SSH server state error.
+llm-judge-pass-3,P15,correctness,3,False,"The flow recognizes CSRF and password changes, but its logged-in-user assumption differs from the supplied recovery-token scenario."
+llm-judge-pass-3,P15,completeness,2,False,It omits the recoverPass endpoint and recovery-token condition that define the described issue.
+llm-judge-pass-3,P15,clarity,4,False,"The user-action and request phases are easy to understand, despite being generic examples."
+llm-judge-pass-3,P15,technical_consistency,2,False,Requiring a logged-in victim does not align with the supplied description of password changes through the recovery mechanism without authentication.
+llm-judge-pass-3,P16,correctness,1,False,"The workflow describes server-side includes, while the supplied CVE concerns bypassing a smartphone app lock; these mechanisms do not match."
+llm-judge-pass-3,P16,completeness,1,False,"Although it has Explore, Experiment, and Exploit sections, the workflow is unusable for the stated app-lock vulnerability."
+llm-judge-pass-3,P16,clarity,4,False,"The phases and their descriptions are readable, though they clearly concern a different kind of system."
+llm-judge-pass-3,P16,technical_consistency,1,False,The SSI-focused steps do not form a technically coherent path to the supplied smartphone authorization issue.
+llm-judge-pass-3,P17,correctness,1,False,"The flow is about SSI injection in web servers, not improper authentication in local SSD firmware."
+llm-judge-pass-3,P17,completeness,1,False,It does not address the firmware authentication weakness or its information-disclosure outcome.
+llm-judge-pass-3,P17,clarity,4,False,"The described web-server phases are readable, although they are irrelevant to the supplied product and issue."
+llm-judge-pass-3,P17,technical_consistency,1,False,The SSI workflow has no coherent technical connection to local SSD firmware authentication.
+llm-judge-pass-3,P18,correctness,3,False,"The flow correctly centers on script injection, but does not describe the speaker-notes/iframe context that defines this HedgeDoc issue."
+llm-judge-pass-3,P18,completeness,3,False,"It has discovery, probing, and impact phases, but omits the case-specific slide-mode vector and patch information."
+llm-judge-pass-3,P18,clarity,4,False,"The XSS-oriented sequence is understandable, though the broad probe and impact descriptions require context."
+llm-judge-pass-3,P18,technical_consistency,4,False,The discovery-to-script-injection sequence is generally compatible with the stated JavaScript injection issue.
+llm-judge-pass-3,P19,correctness,1,False,"The workflow describes web-server SSI injection, whereas the supplied issue is an update download without an integrity check."
+llm-judge-pass-3,P19,completeness,1,False,The Explore/Experiment/Exploit phases do not cover the supplied software-update integrity problem.
+llm-judge-pass-3,P19,clarity,4,False,"The SSI-oriented sequence is readable, though it does not apply to the stated Genian products."
+llm-judge-pass-3,P19,technical_consistency,1,False,The described web-content injection has no technical connection to the missing update integrity check.
+llm-judge-pass-3,P20,correctness,4,False,"The workflow describes stored XSS, matching the supplied plugin issue, though it does not identify the vulnerable settings or affected privilege level."
+llm-judge-pass-3,P20,completeness,4,False,"It covers discovery, probing, and stored content, with the plugin-specific settings and multisite condition left unspecified."
+llm-judge-pass-3,P20,clarity,4,False,The stored-input and probing phases are mostly clear and specific enough to follow as text.
+llm-judge-pass-3,P20,technical_consistency,4,False,The survey-to-stored-script sequence is compatible with the stated stored XSS vulnerability.

@@ -303,11 +303,11 @@ independent experiments, not evade limits.
    hardware, clearly labelled as T4 x2 rather than A100.
 6. **Human evaluation**: 20 CVEs, correctness/completeness/clarity. The
    paper-faithful split uses 20 deterministic historical CVEs; it is still not
-   guaranteed to be the paper's exact 20 CVEs. The reproduction currently has
-   one advisor reviewer, not the paper's three independent experts. Report this
-   as a **single-expert advisor review**, not as a three-expert study. Optional
-   internal sanity checks may be added, but they must not be merged into the
-   advisor's scores.
+   guaranteed to be the paper's exact 20 CVEs. No advisor score has been
+   collected; human reviewers N=0. The supplementary automated LLM-judge
+   report is not human review and must not be described as the paper's expert
+   study. Optional internal sanity checks may be added, but they must remain
+   separate from any future human scores.
 
 ## Safety boundary
 

@@ -14,7 +14,7 @@
    - Nhập CVE mẫu, xem CAPEC chọn + flow.
    - **Nói rõ**: đây là `reference_flow` từ MITRE, không phải T5-generated.
 5. Kết thúc bằng slide limitations:
-   - không reproduce paper; BLEU thấp; leakage; 1 reviewer; GUI chưa generated flow.
+   - không reproduce paper; BLEU thấp; leakage; human reviewers N=0; GUI chưa generated flow.
 
 ## Artifacts to capture
 
@@ -38,7 +38,7 @@
 ## Never demo / never claim
 
 - Never relabel the CAPEC reference flow as "T5-generated".
-- Never claim 3 experts; only 1 advisor reviewer.
+- Never claim human/expert scoring: human reviewers N=0; automated LLM-judge is supplementary.
 - Never compare 0,8594 or 0,7508 with paper's 0,7589 as if same protocol.
 - Never say SBERT, stage 2, cve-002/003 or Docker CI are complete.
 - Never claim dataset numbers verified from a clean clone.

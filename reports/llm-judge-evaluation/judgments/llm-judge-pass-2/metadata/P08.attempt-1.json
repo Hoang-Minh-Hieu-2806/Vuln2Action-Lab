@@ -1,0 +1,13 @@
+{
+  "pass_id": "llm-judge-pass-2",
+  "case_id": "P08",
+  "attempt": 1,
+  "mode": "manual-agent",
+  "protocol_commit": "c76d4c0b0a7f0f9447165c57b6b18df4b5fd9311",
+  "protocol_sha256": "9dd41058c5e074bacb545c842ae9810aea40180f43091045f706bddc36f2989a",
+  "captured_at_utc": "2026-12-16T04:27:30.137617+00:00",
+  "model_identifier": "GPT-6 family (runtime-reported); exact version unknown",
+  "sampling_settings": "unknown/not exposed",
+  "raw_sha256": "3f23745b528ec6031aac7f22fa3662726c3371a92b45a39339663aefab8469fd",
+  "raw_file": "reports/llm-judge-evaluation/judgments/llm-judge-pass-2/raw/P08.attempt-1.txt"
+}

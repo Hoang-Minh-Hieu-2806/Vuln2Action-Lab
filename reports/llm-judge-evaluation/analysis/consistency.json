@@ -1,0 +1,376 @@
+{
+  "weighted_cohen_kappa_quadratic": {
+    "correctness": {
+      "llm-judge-pass-1__llm-judge-pass-2": {
+        "kappa": 0.8983739837398375,
+        "n_paired_scores": 20,
+        "excluded_cannot_assess_pairs": 0
+      },
+      "llm-judge-pass-1__llm-judge-pass-3": {
+        "kappa": 0.8726114649681529,
+        "n_paired_scores": 20,
+        "excluded_cannot_assess_pairs": 0
+      },
+      "llm-judge-pass-2__llm-judge-pass-3": {
+        "kappa": 0.837962962962963,
+        "n_paired_scores": 20,
+        "excluded_cannot_assess_pairs": 0
+      }
+    },
+    "completeness": {
+      "llm-judge-pass-1__llm-judge-pass-2": {
+        "kappa": 0.902676399026764,
+        "n_paired_scores": 20,
+        "excluded_cannot_assess_pairs": 0
+      },
+      "llm-judge-pass-1__llm-judge-pass-3": {
+        "kappa": 0.8518518518518519,
+        "n_paired_scores": 20,
+        "excluded_cannot_assess_pairs": 0
+      },
+      "llm-judge-pass-2__llm-judge-pass-3": {
+        "kappa": 0.8904109589041096,
+        "n_paired_scores": 20,
+        "excluded_cannot_assess_pairs": 0
+      }
+    },
+    "clarity": {
+      "llm-judge-pass-1__llm-judge-pass-2": {
+        "kappa": 0.41666666666666663,
+        "n_paired_scores": 20,
+        "excluded_cannot_assess_pairs": 0
+      },
+      "llm-judge-pass-1__llm-judge-pass-3": {
+        "kappa": 0.5,
+        "n_paired_scores": 20,
+        "excluded_cannot_assess_pairs": 0
+      },
+      "llm-judge-pass-2__llm-judge-pass-3": {
+        "kappa": 0.4285714285714285,
+        "n_paired_scores": 20,
+        "excluded_cannot_assess_pairs": 0
+      }
+    },
+    "technical_consistency": {
+      "llm-judge-pass-1__llm-judge-pass-2": {
+        "kappa": 0.9518072289156626,
+        "n_paired_scores": 20,
+        "excluded_cannot_assess_pairs": 0
+      },
+      "llm-judge-pass-1__llm-judge-pass-3": {
+        "kappa": 0.8651685393258427,
+        "n_paired_scores": 20,
+        "excluded_cannot_assess_pairs": 0
+      },
+      "llm-judge-pass-2__llm-judge-pass-3": {
+        "kappa": 0.8588235294117648,
+        "n_paired_scores": 20,
+        "excluded_cannot_assess_pairs": 0
+      }
+    }
+  },
+  "krippendorff_alpha_ordinal": {
+    "correctness": {
+      "alpha": 0.8392872523686477,
+      "n_cases_with_at_least_two_scores": 20,
+      "formula": "1 - Do/De; ordinal delta(c,k)=(sum pooled frequencies c..k - (n_c+n_k)/2)^2",
+      "implementation": "local implementation, Python standard library; protocol v1.0"
+    },
+    "completeness": {
+      "alpha": 0.8672416713721062,
+      "n_cases_with_at_least_two_scores": 20,
+      "formula": "1 - Do/De; ordinal delta(c,k)=(sum pooled frequencies c..k - (n_c+n_k)/2)^2",
+      "implementation": "local implementation, Python standard library; protocol v1.0"
+    },
+    "clarity": {
+      "alpha": 0.52043149172048,
+      "n_cases_with_at_least_two_scores": 20,
+      "formula": "1 - Do/De; ordinal delta(c,k)=(sum pooled frequencies c..k - (n_c+n_k)/2)^2",
+      "implementation": "local implementation, Python standard library; protocol v1.0"
+    },
+    "technical_consistency": {
+      "alpha": 0.8761108244467377,
+      "n_cases_with_at_least_two_scores": 20,
+      "formula": "1 - Do/De; ordinal delta(c,k)=(sum pooled frequencies c..k - (n_c+n_k)/2)^2",
+      "implementation": "local implementation, Python standard library; protocol v1.0"
+    }
+  },
+  "duplicate_probes": {
+    "correctness": {
+      "differences": [
+        {
+          "pass_id": "llm-judge-pass-1",
+          "duplicate_id": "DUP01",
+          "original_case_id": "P04",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-1",
+          "duplicate_id": "DUP02",
+          "original_case_id": "P11",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-1",
+          "duplicate_id": "DUP03",
+          "original_case_id": "P19",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-2",
+          "duplicate_id": "DUP01",
+          "original_case_id": "P16",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-2",
+          "duplicate_id": "DUP02",
+          "original_case_id": "P14",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-2",
+          "duplicate_id": "DUP03",
+          "original_case_id": "P18",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-3",
+          "duplicate_id": "DUP01",
+          "original_case_id": "P11",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-3",
+          "duplicate_id": "DUP02",
+          "original_case_id": "P08",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-3",
+          "duplicate_id": "DUP03",
+          "original_case_id": "P13",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        }
+      ],
+      "mean_absolute_score_difference": 0,
+      "cannot_assess_mismatches": 0
+    },
+    "completeness": {
+      "differences": [
+        {
+          "pass_id": "llm-judge-pass-1",
+          "duplicate_id": "DUP01",
+          "original_case_id": "P04",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-1",
+          "duplicate_id": "DUP02",
+          "original_case_id": "P11",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-1",
+          "duplicate_id": "DUP03",
+          "original_case_id": "P19",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-2",
+          "duplicate_id": "DUP01",
+          "original_case_id": "P16",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-2",
+          "duplicate_id": "DUP02",
+          "original_case_id": "P14",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-2",
+          "duplicate_id": "DUP03",
+          "original_case_id": "P18",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-3",
+          "duplicate_id": "DUP01",
+          "original_case_id": "P11",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-3",
+          "duplicate_id": "DUP02",
+          "original_case_id": "P08",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-3",
+          "duplicate_id": "DUP03",
+          "original_case_id": "P13",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        }
+      ],
+      "mean_absolute_score_difference": 0,
+      "cannot_assess_mismatches": 0
+    },
+    "clarity": {
+      "differences": [
+        {
+          "pass_id": "llm-judge-pass-1",
+          "duplicate_id": "DUP01",
+          "original_case_id": "P04",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-1",
+          "duplicate_id": "DUP02",
+          "original_case_id": "P11",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-1",
+          "duplicate_id": "DUP03",
+          "original_case_id": "P19",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-2",
+          "duplicate_id": "DUP01",
+          "original_case_id": "P16",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-2",
+          "duplicate_id": "DUP02",
+          "original_case_id": "P14",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-2",
+          "duplicate_id": "DUP03",
+          "original_case_id": "P18",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-3",
+          "duplicate_id": "DUP01",
+          "original_case_id": "P11",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-3",
+          "duplicate_id": "DUP02",
+          "original_case_id": "P08",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-3",
+          "duplicate_id": "DUP03",
+          "original_case_id": "P13",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        }
+      ],
+      "mean_absolute_score_difference": 0,
+      "cannot_assess_mismatches": 0
+    },
+    "technical_consistency": {
+      "differences": [
+        {
+          "pass_id": "llm-judge-pass-1",
+          "duplicate_id": "DUP01",
+          "original_case_id": "P04",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-1",
+          "duplicate_id": "DUP02",
+          "original_case_id": "P11",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-1",
+          "duplicate_id": "DUP03",
+          "original_case_id": "P19",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-2",
+          "duplicate_id": "DUP01",
+          "original_case_id": "P16",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-2",
+          "duplicate_id": "DUP02",
+          "original_case_id": "P14",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-2",
+          "duplicate_id": "DUP03",
+          "original_case_id": "P18",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-3",
+          "duplicate_id": "DUP01",
+          "original_case_id": "P11",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-3",
+          "duplicate_id": "DUP02",
+          "original_case_id": "P08",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        },
+        {
+          "pass_id": "llm-judge-pass-3",
+          "duplicate_id": "DUP03",
+          "original_case_id": "P13",
+          "absolute_score_difference": 0,
+          "cannot_assess_mismatch": false
+        }
+      ],
+      "mean_absolute_score_difference": 0,
+      "cannot_assess_mismatches": 0
+    }
+  }
+}

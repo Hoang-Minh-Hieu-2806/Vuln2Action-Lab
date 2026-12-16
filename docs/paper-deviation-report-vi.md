@@ -20,6 +20,7 @@ Repo hiện thực được nhiều khối phương pháp, nhưng chưa tái hi�
 
 - Paper Table 5: T5 BLEU 0.7589; FLAN-T5 BLEU 0.6813. Repo chưa có run FLAN-T5 BASE tương đương.
 - Paper Table 6: correctness 86.9%, completeness 4.3/5, clarity 4.4/5 từ 20 CVE/3 chuyên gia. Repo chưa có reviewer scores.
+- Có supplementary automated LLM-judge trên 20 T5 cases, chỉ chấm text; human evaluation vẫn **NOT EVALUATED (N=0)**. Kết quả tự động này không thay thế đánh giá chuyên gia hoặc Table 6; xem `reports/llm-judge-evaluation/report.md`.
 - Paper resource numbers đo trên A100: 2.67 giây/20 vulnerability, CPU resident memory khoảng 1609 MB, GPU peak khoảng 1773 MB. Kết quả CPU local không so sánh được.
 - Validation BLEU 0.4802 có 11,083/11,089 target overlap train; đó là leakage, không phải generalization.
 - Word2Vec similarity ví dụ 0.9124 là similarity, không phải accuracy.

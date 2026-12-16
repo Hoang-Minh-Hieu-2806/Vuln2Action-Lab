@@ -1,0 +1,38 @@
+{
+  "pass_id": "llm-judge-pass-1",
+  "seed": 101,
+  "protocol_commit": "c76d4c0b0a7f0f9447165c57b6b18df4b5fd9311",
+  "protocol_sha256": "9dd41058c5e074bacb545c842ae9810aea40180f43091045f706bddc36f2989a",
+  "case_count_including_duplicates": 23,
+  "unique_case_count": 20,
+  "duplicate_probe_map": {
+    "DUP01": "P04",
+    "DUP02": "P11",
+    "DUP03": "P19"
+  },
+  "case_order": [
+    "P13",
+    "P20",
+    "P16",
+    "P14",
+    "P03",
+    "P02",
+    "P06",
+    "P08",
+    "P05",
+    "P17",
+    "P10",
+    "P04",
+    "DUP01",
+    "P09",
+    "P11",
+    "DUP02",
+    "P01",
+    "P15",
+    "P12",
+    "P18",
+    "P07",
+    "P19",
+    "DUP03"
+  ]
+}

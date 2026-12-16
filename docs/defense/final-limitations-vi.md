@@ -14,3 +14,4 @@
 12. Toy lab cve-001 chỉ kiểm tra fixture vulnerable/patched với validator cố định; không chứng minh khai thác CVE bên ngoài.
 13. Paper có cách diễn đạt không thống nhất giữa generated exploit scripts và textual non-executable workflow. Repo chọn cách trình bày an toàn: workflow text + PoC reference, không tự thực thi.
 14. Test suite/CI không bao phủ chất lượng khoa học của model. Test pass không đồng nghĩa kết quả paper được tái lập.
+15. Có supplementary automated LLM-judge đánh giá text của 20 T5 cases qua ba pass của cùng một judge model; đây chỉ là tín hiệu thăm dò, không phải đánh giá con người hoặc chuyên gia. Human evaluation vẫn **NOT EVALUATED (N=0)**; xem `reports/llm-judge-evaluation/report.md`.

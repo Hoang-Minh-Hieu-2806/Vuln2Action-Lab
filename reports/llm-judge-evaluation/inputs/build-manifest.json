@@ -1,0 +1,160 @@
+{
+  "protocol_commit": "c76d4c0b0a7f0f9447165c57b6b18df4b5fd9311",
+  "protocol_sha256": "9dd41058c5e074bacb545c842ae9810aea40180f43091045f706bddc36f2989a",
+  "package_hashes": {
+    "pilot-dataset.csv": {
+      "expected_manifest_sha256": "f08c82af7617dce5fa4b765a646be0445b563a49996d064830790b2aa279ffff",
+      "raw_sha256": "8b7e8b6c65733399116371f31ecff8ea89867930030a9df5353eb02341ef4f52",
+      "raw_match": false,
+      "canonical_csv_sha256": "f08c82af7617dce5fa4b765a646be0445b563a49996d064830790b2aa279ffff",
+      "canonical_match": true,
+      "verification_mode": "canonical CSV",
+      "verified": true
+    },
+    "pilot-reference-key.csv": {
+      "expected_manifest_sha256": "aca84e00caea0607a0e9364b2a9c3c131a10f1eafdf5d4986d8daf8832275d64",
+      "raw_sha256": "aca84e00caea0607a0e9364b2a9c3c131a10f1eafdf5d4986d8daf8832275d64",
+      "raw_match": true,
+      "canonical_csv_sha256": "aca84e00caea0607a0e9364b2a9c3c131a10f1eafdf5d4986d8daf8832275d64",
+      "canonical_match": true,
+      "verification_mode": "canonical CSV",
+      "verified": true
+    },
+    "selection-manifest.json": {
+      "expected_manifest_sha256": "20596e22256e7dba5cfbf8a4309158490e65fcbbe52f1d734efbb62164dd2b20",
+      "raw_sha256": "20596e22256e7dba5cfbf8a4309158490e65fcbbe52f1d734efbb62164dd2b20",
+      "raw_match": true,
+      "lf_normalized_sha256": "b86fff893990b6f46677d73153332a624f77bce86ea0bc8277efd452cacb0956",
+      "lf_normalized_match": false,
+      "verification_mode": "raw or LF-normalized non-CSV",
+      "verified": true
+    },
+    "reviewer-score-sheet-template.csv": {
+      "expected_manifest_sha256": "ea596e34106ca3224f07252b44c8e3022f80abbbd4a91ce423370588ad5dd775",
+      "raw_sha256": "a275b2e93c913fc8ff30ef47fabe119d36cddad07ec9370b0feeb6904b01c2e2",
+      "raw_match": false,
+      "canonical_csv_sha256": "2cd9138667c005a56ca0b83e99e996ae45400984aa791f5fc9292b47d0201992",
+      "canonical_match": false,
+      "legacy_lf_sha256": "ea596e34106ca3224f07252b44c8e3022f80abbbd4a91ce423370588ad5dd775",
+      "legacy_lf_match": true,
+      "verification_mode": "legacy LF manifest; canonical hash reported separately",
+      "verified": true
+    }
+  },
+  "passes": {
+    "llm-judge-pass-1": {
+      "pass_id": "llm-judge-pass-1",
+      "seed": 101,
+      "protocol_commit": "c76d4c0b0a7f0f9447165c57b6b18df4b5fd9311",
+      "protocol_sha256": "9dd41058c5e074bacb545c842ae9810aea40180f43091045f706bddc36f2989a",
+      "case_count_including_duplicates": 23,
+      "unique_case_count": 20,
+      "duplicate_probe_map": {
+        "DUP01": "P04",
+        "DUP02": "P11",
+        "DUP03": "P19"
+      },
+      "case_order": [
+        "P13",
+        "P20",
+        "P16",
+        "P14",
+        "P03",
+        "P02",
+        "P06",
+        "P08",
+        "P05",
+        "P17",
+        "P10",
+        "P04",
+        "DUP01",
+        "P09",
+        "P11",
+        "DUP02",
+        "P01",
+        "P15",
+        "P12",
+        "P18",
+        "P07",
+        "P19",
+        "DUP03"
+      ]
+    },
+    "llm-judge-pass-2": {
+      "pass_id": "llm-judge-pass-2",
+      "seed": 102,
+      "protocol_commit": "c76d4c0b0a7f0f9447165c57b6b18df4b5fd9311",
+      "protocol_sha256": "9dd41058c5e074bacb545c842ae9810aea40180f43091045f706bddc36f2989a",
+      "case_count_including_duplicates": 23,
+      "unique_case_count": 20,
+      "duplicate_probe_map": {
+        "DUP01": "P16",
+        "DUP02": "P14",
+        "DUP03": "P18"
+      },
+      "case_order": [
+        "P15",
+        "P11",
+        "P08",
+        "P02",
+        "P16",
+        "DUP01",
+        "P04",
+        "P17",
+        "P03",
+        "P09",
+        "P01",
+        "P19",
+        "P14",
+        "DUP02",
+        "P07",
+        "P10",
+        "P20",
+        "P13",
+        "P18",
+        "DUP03",
+        "P06",
+        "P12",
+        "P05"
+      ]
+    },
+    "llm-judge-pass-3": {
+      "pass_id": "llm-judge-pass-3",
+      "seed": 103,
+      "protocol_commit": "c76d4c0b0a7f0f9447165c57b6b18df4b5fd9311",
+      "protocol_sha256": "9dd41058c5e074bacb545c842ae9810aea40180f43091045f706bddc36f2989a",
+      "case_count_including_duplicates": 23,
+      "unique_case_count": 20,
+      "duplicate_probe_map": {
+        "DUP01": "P11",
+        "DUP02": "P08",
+        "DUP03": "P13"
+      },
+      "case_order": [
+        "P16",
+        "P09",
+        "P19",
+        "P10",
+        "P14",
+        "P01",
+        "P05",
+        "P17",
+        "P18",
+        "P12",
+        "P20",
+        "P02",
+        "P11",
+        "DUP01",
+        "P06",
+        "P08",
+        "DUP02",
+        "P13",
+        "DUP03",
+        "P04",
+        "P03",
+        "P07",
+        "P15"
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "pass_id": "llm-judge-pass-1",
+  "case_id": "DUP01",
+  "attempt": 1,
+  "mode": "manual-agent",
+  "protocol_commit": "c76d4c0b0a7f0f9447165c57b6b18df4b5fd9311",
+  "protocol_sha256": "9dd41058c5e074bacb545c842ae9810aea40180f43091045f706bddc36f2989a",
+  "captured_at_utc": "2026-12-16T04:22:18.424321+00:00",
+  "model_identifier": "GPT-6 family (runtime-reported); exact version unknown",
+  "sampling_settings": "unknown/not exposed",
+  "raw_sha256": "a21920490b1fb1aa8458e1f08afffa0e94595e47fc26c45ca5f2f8186fe7f4c8",
+  "raw_file": "reports/llm-judge-evaluation/judgments/llm-judge-pass-1/raw/DUP01.attempt-1.txt"
+}
