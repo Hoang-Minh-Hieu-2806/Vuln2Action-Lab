@@ -30,6 +30,7 @@ class CveRecord(BaseModel):
     cpe: list[str] = Field(default_factory=list)
     references: list[str] = Field(default_factory=list)
     published: str = ""
+    modified: str = ""
     vuln_status: str = ""
     lab_id: str = ""
 

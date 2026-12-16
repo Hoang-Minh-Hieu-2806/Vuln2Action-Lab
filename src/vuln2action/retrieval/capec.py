@@ -90,6 +90,7 @@ class CapecMapping(BaseModel):
     model_config = ConfigDict(extra="forbid")
     cve_id: str
     method: str
+    source: str = ""
     capec_id: str
     score: float
     candidates: list[str] = Field(default_factory=list)
@@ -405,6 +406,7 @@ def map_cve_to_capec(
     return CapecMapping(
         cve_id=cve_id,
         method=(method or "").strip().lower(),
+        source=active_index.source,
         capec_id=best_id,
         score=best_score,
         candidates=candidates,

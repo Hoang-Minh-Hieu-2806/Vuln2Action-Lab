@@ -54,8 +54,9 @@
 
   <section class="panel">
     <form method="post" action="{{ url_for('analyze_form') }}">
-      <label for="cve_id">CVE id from the local 55k dataset</label>
+      <label for="cve_id">CVE ID</label>
       <input id="cve_id" name="cve_id" placeholder="CVE-2026-..." autocomplete="off">
+      <p class="hint">Looks up the local reproduction records, then the NVD-sourced retrieval benchmark. Live NVD lookup is optional and disabled by default.</p>
       <p class="hint">Examples:
         {% for example in examples %}
           <button type="button" class="example" onclick="document.getElementById('cve_id').value='{{ example }}'">{{ example }}</button>
@@ -68,21 +69,136 @@
   </section>
 
   {% if error %}
-  <section class="panel error">{{ error }}</section>
+  <section class="panel error">
+    {% if result.error_code %}<strong>{{ result.error_code }}</strong>: {% endif %}{{ error }}
+  </section>
   {% endif %}
 
   {% if result and not error %}
   <section class="panel result">
     <div class="result-head">
       <div>
-        <h2>{{ result.selected_capec_id }} ? {{ result.selected_capec_name }}</h2>
-        <p class="muted">{{ result.cve_id }} ? {{ result.method }} ? cosine {{ "%.4f"|format(result.score) }}</p>
+        {% if result.selected_capec_id %}
+        <h2>{{ result.selected_capec_id }} — {{ result.selected_capec_name }}</h2>
+        <p class="muted">{{ result.method }} — score {{ "%.4f"|format(result.score) }}</p>
+        {% else %}
+        <h2>CAPEC mapping unavailable</h2>
+        {% endif %}
+        <p class="muted">{{ result.cve_id }}</p>
       </div>
-      <span class="badge">descriptions only</span>
+      <span class="badge">{{ result.capec_mapping.kind }}</span>
     </div>
 
-    <p>{{ result.description }}</p>
-    <p class="cap-desc">{{ result.selected_capec_description }}</p>
+    <section class="cve-information">
+      <h3>CVE information</h3>
+      <p><strong>ID:</strong> {{ result.cve_id }}</p>
+      <p><strong>Description:</strong> {{ result.description }}</p>
+      <p><strong>Resolution:</strong> {{ result.resolution.status }}</p>
+      <p><strong>Data source:</strong> {{ result.resolution.provider or "Unavailable" }}</p>
+      {% if result.resolution.source_uri %}<p><strong>Source file/endpoint:</strong> <code>{{ result.resolution.source_uri }}</code></p>{% endif %}
+      {% if result.resolution.source_record_id %}<p><strong>Source record:</strong> {{ result.resolution.source_record_id }}</p>{% endif %}
+      {% if result.resolution.source_snapshot %}<p><strong>Source snapshot:</strong> {{ result.resolution.source_snapshot }}</p>{% endif %}
+      {% if result.resolution.cwe_source %}<p><strong>CWE source:</strong> {{ result.resolution.cwe_source }}</p>{% endif %}
+      {% if result.resolution.resolved_at %}<p><strong>Resolved at:</strong> {{ result.resolution.resolved_at }}</p>{% endif %}
+      <p><strong>Published:</strong> {{ result.cve_information.published or "Unavailable in this source" }}</p>
+      <p><strong>Modified:</strong> {{ result.cve_information.modified or "Unavailable in this source" }}</p>
+      <p><strong>NVD status:</strong> {{ result.cve_information.vuln_status or "Unavailable in this source" }}</p>
+      <p><strong>CVSS:</strong> {{ result.cve_information.cvss if result.cve_information.cvss is not none else "Unavailable" }}</p>
+      {% if result.cve_information.products %}<p><strong>Vendor / product / version:</strong> {% for product in result.cve_information.products %}{{ product.vendor }} / {{ product.product }} / {{ product.version }}{% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+      {% if result.cve_information.cpe %}<p><strong>Affected CPE criteria:</strong> {{ result.cve_information.cpe | join(", ") }}</p>{% endif %}
+      {% if result.cve_information.references %}<p><strong>References:</strong> {% for reference in result.cve_information.references %}<code>{{ reference }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+    </section>
+
+    <section class="weakness-mapping">
+      <h3>Weakness mapping</h3>
+      <p><strong>Status:</strong> {{ result.weakness_mapping.status }}</p>
+      <p><strong>Method:</strong> {{ result.weakness_mapping.method }}</p>
+      <p><strong>Source:</strong> {{ result.weakness_mapping.source or "Unavailable" }}</p>
+      {% if result.weakness_mapping.cwe_ids %}
+      <ul>{% for cwe_id in result.weakness_mapping.cwe_ids %}<li>{{ cwe_id }}</li>{% endfor %}</ul>
+      {% else %}<p class="muted">No source-assigned CWE is available.</p>{% endif %}
+    </section>
+
+    <section class="capec-mapping">
+      <h3>CAPEC mapping</h3>
+      <p><strong>Status:</strong> {{ result.capec_mapping.status }}</p>
+      <p><strong>Method:</strong> {{ result.capec_mapping.method }}</p>
+      <p><strong>Candidate ranking:</strong> {{ result.capec_mapping.candidate_ranking_method }}</p>
+      <p><strong>Mapping type:</strong> {{ result.capec_mapping.kind }}</p>
+      <p><strong>Evidence source:</strong> {{ result.capec_mapping.source }}</p>
+      <p class="muted">{{ result.capec_mapping.message }}</p>
+      {% if result.selected_capec_id %}<p><strong>Selected prediction:</strong> {{ result.selected_capec_id }} ({{ "%.4f"|format(result.capec_mapping.score) }})</p>{% endif %}
+      {% if result.capec_mapping.evidence %}
+      <details open>
+        <summary>CWE→CAPEC relation evidence and ranked candidates</summary>
+        <ul>
+          {% for candidate in result.candidates %}
+          <li><strong>{{ candidate.capec_id }}</strong> — {{ candidate.name }}; TF-IDF score {{ "%.4f"|format(candidate.score) }}; related CWE: {{ candidate.cwe_ids | join(", ") }}; evidence: {{ candidate.evidence_sources | join(", ") }}</li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
+    </section>
+    {% if result.selected_capec_id %}<p class="cap-desc">{{ result.selected_capec_description }}</p>{% endif %}
+
+    <section class="exploitdb-direct">
+      <h3>ExploitDB — direct CVE match</h3>
+      <p><strong>Label:</strong> DIRECT CVE MATCH</p>
+      <p><strong>Mapping:</strong> {{ result.exploitdb.direct_cve_mapping.mapping_type }} / {{ result.exploitdb.direct_cve_mapping.mapping_method }}</p>
+      <p><strong>Status:</strong> {{ result.exploitdb.direct_cve_mapping.status }}</p>
+      <p class="muted">ExploitDB metadata contains an exact CVE ID match. This does not establish exploitability or version compatibility.</p>
+      <p><strong>Metadata source:</strong> {{ result.exploitdb.direct_cve_mapping.source_url or "Unavailable" }}</p>
+      <p><strong>Source SHA-256:</strong> {{ result.exploitdb.direct_cve_mapping.source_hash or "Unavailable" }}</p>
+      <p><strong>Metadata JSONL hash status:</strong> {{ result.exploitdb.direct_cve_mapping.metadata_artifact_hash_status or "Unavailable" }}</p>
+      <p><strong>Ingested:</strong> {{ result.exploitdb.direct_cve_mapping.ingested_at or "Unavailable" }}</p>
+      {% if result.exploitdb.direct_cve_mapping.matches %}
+      <ul>
+        {% for match in result.exploitdb.direct_cve_mapping.matches %}
+        <li><strong>{{ match.edb_id }}</strong> — {{ match.title }} ({{ match.date_published }}; {{ match.platform }}/{{ match.type }}); matched {{ match.matched_cve }} in field <code>{{ match.evidence.field }}</code></li>
+        {% endfor %}
+      </ul>
+      {% elif result.exploitdb.direct_cve_mapping.status == "NO_MATCH" %}
+      <p class="muted">NO DIRECT EDB MATCH ? {{ result.exploitdb.direct_cve_mapping.message }}</p>
+      {% else %}
+      <p class="muted">Direct mapping unavailable ? {{ result.exploitdb.direct_cve_mapping.status }}: {{ result.exploitdb.direct_cve_mapping.message }}</p>
+      {% endif %}
+    </section>
+
+    <section class="exploitdb-semantic">
+      <h3>ExploitDB — Word2Vec semantic candidates</h3>
+      <p><strong>Label:</strong> WORD2VEC SEMANTIC CANDIDATE</p>
+      <p><strong>Status:</strong> {{ result.exploitdb.technique_semantic_mapping.status }} ({{ result.exploitdb.technique_semantic_mapping.mapping_method }})</p>
+      <p><strong>Technique source:</strong> {{ result.exploitdb.technique_semantic_mapping.technique_source }}</p>
+      {% if result.exploitdb.technique_semantic_mapping.threshold is not none %}
+      <p><strong>Threshold:</strong> {{ result.exploitdb.technique_semantic_mapping.threshold }} ({{ result.exploitdb.technique_semantic_mapping.config.threshold_status }})</p>
+      {% endif %}
+      <p><strong>Execution:</strong> {{ result.exploitdb.technique_semantic_mapping.execution_mode or "Unavailable" }}; model inference on this request: {{ "yes" if result.exploitdb.technique_semantic_mapping.model_inference_per_request else "no" }}</p>
+      <p><strong>Model:</strong> {{ result.exploitdb.technique_semantic_mapping.model_name or "Unavailable" }}</p>
+      <p><strong>Model SHA-256:</strong> {{ result.exploitdb.technique_semantic_mapping.model_hash or "Unavailable" }}</p>
+      {% if result.exploitdb.technique_semantic_mapping.training_corpus_status %}<p><strong>Training corpus:</strong> {{ result.exploitdb.technique_semantic_mapping.training_corpus_status }}</p>{% endif %}
+      <p><strong>Metadata source SHA-256:</strong> {{ result.exploitdb.technique_semantic_mapping.source_hash or "Unavailable" }}</p>
+      <p><strong>Mapping artifact hash status:</strong> {{ result.exploitdb.technique_semantic_mapping.mapping_artifact_hash_status or "Unavailable" }}</p>
+      <p class="muted">This is a semantic similarity candidate, not a verified CVE-to-exploit relationship.</p>
+      {% if result.exploitdb.technique_semantic_mapping.techniques %}
+      <ul>
+        {% for entry in result.exploitdb.technique_semantic_mapping.techniques %}
+        <li><strong>{{ entry.technique }}</strong>
+          {% if entry.candidates %}
+          <ul>
+            {% for candidate in entry.candidates %}
+            <li>{{ candidate.edb_id }} — {{ candidate.edb_title }}; rank {{ candidate.rank }}; similarity {{ "%.3f"|format(candidate.similarity_score) }}</li>
+            {% endfor %}
+          </ul>
+          {% else %}<span class="muted">no candidate above threshold</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% elif result.exploitdb.technique_semantic_mapping.status == "NO_CANDIDATE_ABOVE_THRESHOLD" %}
+      <p class="muted">NO SEMANTIC CANDIDATE ABOVE THRESHOLD</p>
+      {% else %}
+      <p class="muted">Semantic mapping unavailable ? {{ result.exploitdb.technique_semantic_mapping.status }}: {{ result.exploitdb.technique_semantic_mapping.message }}</p>
+      {% endif %}
+    </section>
 
     <div class="generation-status">
       <p><strong>Generation status:</strong> {{ result.generation_status.status }} ({{ result.generation_status.provider }})</p>
@@ -112,18 +228,11 @@
     <p class="muted">No generated flow is available. The flow below is a CAPEC reference flow, not T5 output.</p>
     {% endif %}
 
+    {% if result.selected_capec_id %}
     <h3>Reference execution flow (CAPEC catalog, not generated)</h3>
     {{ render_flow(result.reference_flow) }}
-
-    {% if result.candidates %}
-    <details>
-      <summary>Candidate CAPECs (first 12)</summary>
-      <ul>
-        {% for candidate in result.candidates %}
-        <li><strong>{{ candidate.capec_id }}</strong> ? {{ candidate.name }}</li>
-        {% endfor %}
-      </ul>
-    </details>
+    {% else %}
+    <p class="muted">No CAPEC reference flow is available because no CAPEC was selected from supported evidence.</p>
     {% endif %}
     {% if not result.has_technique_mapping %}
     <p class="muted">Technique ? ExploitDB mapping is not available in this local dataset yet.</p>

@@ -1,0 +1,114 @@
+{
+  "phase": "C.3 CAPEC Ranking Policy Evaluation",
+  "evaluation_timestamp_utc": "2026-12-16T12:06:10.455919+00:00",
+  "repository": {
+    "branch": "feat/llm-judge-eval",
+    "head": "5f9ce801d76a2c89623686b62252eaebef2112d0",
+    "runtime_source_modified": false
+  },
+  "scope": "Offline local-source evaluation; no runtime/data/model changes",
+  "verdict": "COMPLETE for evaluation scope; canonical ranking policy UNDECIDED",
+  "input_sha256": {
+    "data/raw/capec/capec_latest.xml": "70279a2dff0cb0ad79e546adb07828335a704ad5210e047e09e986172fc9e34d",
+    "data/processed/reproduction/capec.json": "937b9e5e7d891a1e12a4874f5abb730be344edbe2ea7334d92f06ed539fa4960",
+    "evaluation/datasets/capec_independent.json": "93128e50b5f694214f46b269979da151acc6f3a9860a06b151a718e937ad49c8",
+    "evaluation/datasets/capec_benchmark.json": "8d0ee327ab3c94911c9e0e427270eb7f5298ad77fa39e69b6c6ea1f6186c92e0",
+    "data/raw/cwe/cwec_latest.xml": "47165a9593def89c69b9ef50c34d99ac68db55df8373613e85e9cc9ceecefb1d"
+  },
+  "final_artifacts": {
+    "00-preflight-audit.md": {
+      "sha256": "830b4c710b4d2dd915da012b3905b8d6d26bb769ec16285684bf6dfdb3e06fba",
+      "bytes": 3094
+    },
+    "01-implementation-reproduction.md": {
+      "sha256": "8a3727c4024720999e22224f3d4d89086690b02fbd22a42aad08ef9afd5a38c7",
+      "bytes": 3068
+    },
+    "02-benchmark-provenance-and-leakage.md": {
+      "sha256": "a48bee1c2598f2d927f28dc423f13dbd7fe49e089bd0a055787237823ae5107b",
+      "bytes": 2811
+    },
+    "03-ranking-methodology.md": {
+      "sha256": "2484c37dc9d1ff5d4d41d2d623d5341912aee0ac5b138cca2524ccf5324bfb30",
+      "bytes": 2352
+    },
+    "04-metrics-and-comparative-results.md": {
+      "sha256": "118de7f8a9256eea4438ce95c6ad66bddf7a4c734b21228523e9fd224cb77c1b",
+      "bytes": 1947
+    },
+    "05-stratified-analysis.md": {
+      "sha256": "106499cf7fa0d947fd847412c84d6f3319f497549bc53f94ac8bbc30c09e446b",
+      "bytes": 1458
+    },
+    "06-determinism-and-stability.md": {
+      "sha256": "3007e1a8badc9aec6d7a47b7b2508c69b4bca194e34838168df261e8b8522156",
+      "bytes": 1376
+    },
+    "07-deprecated-obsolete-policy.md": {
+      "sha256": "9f76571314377cde7241da9e446755ba43202b51dc40e77c535496d0cdc9ca2e",
+      "bytes": 1418
+    },
+    "08-explainability-and-output-contract.md": {
+      "sha256": "10ccfe74a253cdf1121940b42b9de67251a205a2cd96492545d0b49a791d8f41",
+      "bytes": 1574
+    },
+    "09-decision-matrix.md": {
+      "sha256": "2faf6a82fe7ad328b3f0d65e6a3c375bb73d26bfcb77962ed5fe6bde0c4b1a48",
+      "bytes": 2811
+    },
+    "10-phase-c4-test-strategy.md": {
+      "sha256": "9f414b2ed58e062f970c704734579e04a6f1b44235a18ff1c04d628fbc1e3955",
+      "bytes": 2291
+    },
+    "11-phase-c3-final-audit.md": {
+      "sha256": "c97c8fe503e31e2ee056bbd754c26996a61d7d655d0749ea4cee285af8fc1972",
+      "bytes": 4600
+    },
+    "evaluate_capec_ranking.py": {
+      "sha256": "d299b21b29fdee68216a29fe2f4d814dd5ddb757c692965a7f4b038ee4b1ea00",
+      "bytes": 28538
+    },
+    "results-verified/case-level-results.csv": {
+      "sha256": "f77e567fac74543e1a688520819dcafa423aaf4fa9dec2f51c88dbb179be71c7",
+      "bytes": 3016
+    },
+    "results-verified/coverage-analysis.csv": {
+      "sha256": "7b7a8cc8c55353b18c415363c2a3e8c50c8447db03ace7633e6910363fa969b1",
+      "bytes": 1676
+    },
+    "results-verified/ranking-results.csv": {
+      "sha256": "a55f4c75beaea2f4c57e74ae7bd5cf052fc395bf11dfef2a70754e29c438c400",
+      "bytes": 392
+    },
+    "results-verified/results.json": {
+      "sha256": "fa9a781e090c3000f8148e063ce51e2d76c71109a08b11068f8b00651a5578fe",
+      "bytes": 62060
+    },
+    "results-verified/status-policy-comparison.csv": {
+      "sha256": "1ed8816826395fbcf2711c3c0ca61c294e461ed493ef0520f37582a703a1f3fb",
+      "bytes": 1084
+    }
+  },
+  "excluded_superseded_outputs": [
+    "results/",
+    "results-final/",
+    "results-run1.json",
+    "results-run2.json"
+  ],
+  "summary": {
+    "cases": 21,
+    "labels_verified_in_same_example": 21,
+    "candidate_coverage_cases": 12,
+    "unreachable_labels": 9,
+    "circular_cases": 120,
+    "circular_labels_equal_cwe_closure": 120
+  },
+  "limitations": [
+    "21 source-traceable but not human-adjudicated exhaustive labels",
+    "No development or held-out split",
+    "9 labels outside direct CWE-derived candidate pools",
+    "No Deprecated/Obsolete candidate or label in primary benchmark",
+    "Runtime API/GUI tests not run because runtime source was untouched"
+  ],
+  "manifest_sha256_scope": "Manifest does not contain a self-hash; its SHA-256 is reported separately."
+}

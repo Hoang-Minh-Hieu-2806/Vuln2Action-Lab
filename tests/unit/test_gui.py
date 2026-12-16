@@ -134,8 +134,158 @@ def test_gui_form_and_unknown_cve(tmp_path: Path):
     assert b"unavailable (unavailable)" in form.data
 
     missing = client.get("/api/analyze?cve_id=CVE-9999-9999")
-    assert missing.status_code == 400
-    assert "unknown CVE" in missing.get_json()["error"]
+    assert missing.status_code == 404
+    assert missing.get_json()["error_code"] == "NOT_IN_LOCAL_DATASET"
+
+
+def test_gui_resolves_real_cve_from_local_retrieval_benchmark(tmp_path: Path):
+    predictions, technique_map = _build_dataset(tmp_path)
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        checkpoint_path=tmp_path / "missing-checkpoint",
+    )
+    client = app.test_client()
+
+    response = client.get("/api/analyze?cve_id=CVE-2021-44228")
+    payload = response.get_json()
+
+    assert response.status_code == 200
+    assert payload["description"].startswith("Apache Log4j2 2.0-beta9")
+    assert payload["resolution"]["status"] == "RESOLVED_LOCAL"
+    assert payload["resolution"]["provider"] == "local_retrieval_benchmark"
+    assert payload["resolution"]["source_record_id"] == "RET-007"
+    assert payload["resolution"]["source_snapshot"] == "2026-10-27"
+    assert payload["cve_information"]["cwe_ids"] == [
+        "CWE-20",
+        "CWE-400",
+        "CWE-502",
+        "CWE-917",
+    ]
+
+    page = client.post("/analyze", data={"cve_id": "CVE-2021-44228"})
+    assert b"local_retrieval_benchmark" in page.data
+    assert b"RET-007" in page.data
+    assert b"2026-10-27" in page.data
+
+
+@pytest.mark.parametrize(
+    "cve_id",
+    ["CVE-2024-0001", "CVE-2024-0002", "CVE-2024-0003"],
+)
+def test_gui_keeps_all_fake_sample_cves_available(cve_id: str, tmp_path: Path):
+    repo_root = Path(__file__).resolve().parents[2]
+    app = create_app(
+        repo_root / "data" / "processed" / "reproduction",
+        checkpoint_path=tmp_path / "missing-checkpoint",
+    )
+
+    response = app.test_client().get(f"/api/analyze?cve_id={cve_id}")
+    payload = response.get_json()
+
+    assert response.status_code == 200
+    assert payload["resolution"]["provider"] == "local_reproduction_dataset"
+    assert payload["resolution"]["source_record_id"] == cve_id
+    assert payload["description"].startswith("SAMPLE (fake):")
+
+
+def test_real_cve_capec_mapping_is_indirect_and_uses_cwe_catalog_relations(
+    tmp_path: Path,
+):
+    repo_root = Path(__file__).resolve().parents[2]
+    app = create_app(
+        repo_root / "data" / "processed" / "reproduction",
+        checkpoint_path=tmp_path / "missing-checkpoint",
+    )
+    client = app.test_client()
+
+    log4shell = client.get(
+        "/api/analyze?cve_id=CVE-2021-44228"
+    ).get_json()
+    struts = client.get("/api/analyze?cve_id=CVE-2017-5638").get_json()
+    shellshock = client.get("/api/analyze?cve_id=CVE-2014-6271").get_json()
+
+    assert log4shell["weakness_mapping"]["status"] == "AVAILABLE"
+    assert log4shell["weakness_mapping"]["source"].startswith("NVD 2.0 API")
+    assert log4shell["capec_mapping"]["kind"] == "indirect_cwe_to_capec_prediction"
+    assert log4shell["capec_mapping"]["status"] == "AVAILABLE"
+    assert log4shell["selected_capec_id"] in {
+        edge["capec_id"] for edge in log4shell["capec_mapping"]["evidence"]
+    }
+    assert "not CVE→CAPEC ground truth" in log4shell["capec_mapping"]["message"]
+    assert log4shell["capec_mapping"]["evidence"]
+    assert all(
+        set(edge["cwe_ids"]) <= set(log4shell["weakness_mapping"]["cwe_ids"])
+        and "CAPEC related_cwe_ids" in edge["sources"]
+        for edge in log4shell["capec_mapping"]["evidence"]
+    )
+
+    assert struts["weakness_mapping"]["cwe_ids"] == ["CWE-755"]
+    assert struts["capec_mapping"]["status"] == "MAPPING_UNAVAILABLE"
+    assert struts["selected_capec_id"] is None
+    assert struts["reference_flow"] == []
+    assert shellshock["capec_mapping"]["status"] == "AVAILABLE"
+    assert shellshock["capec_mapping"]["evidence"]
+
+
+def test_description_only_capec_prediction_does_not_claim_cwe_evidence(tmp_path: Path):
+    predictions, technique_map = _build_dataset(tmp_path)
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        checkpoint_path=tmp_path / "missing-checkpoint",
+    )
+
+    response = app.test_client().get(
+        "/api/analyze?description=Apache+Log4j2+JNDI+lookup+vulnerability"
+    )
+    mapping = response.get_json()
+
+    assert response.status_code == 200
+    assert mapping["weakness_mapping"]["status"] == "MAPPING_UNAVAILABLE"
+    assert mapping["weakness_mapping"]["cwe_ids"] == []
+    assert mapping["capec_mapping"]["kind"] == "description_similarity_prediction"
+    assert mapping["capec_mapping"]["evidence"] == []
+
+
+def test_gui_invalid_cve_has_specific_status(tmp_path: Path):
+    predictions, technique_map = _build_dataset(tmp_path)
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        checkpoint_path=tmp_path / "missing-checkpoint",
+    )
+
+    response = app.test_client().get("/api/analyze?cve_id=not-a-cve")
+
+    assert response.status_code == 422
+    assert response.get_json()["error_code"] == "INVALID_CVE_ID"
+
+
+def test_gui_external_source_failure_is_distinct_from_not_local(tmp_path: Path):
+    class OfflineNvd:
+        def fetch_cve(self, cve_id):
+            raise TimeoutError("test timeout")
+
+    predictions, technique_map = _build_dataset(tmp_path)
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        checkpoint_path=tmp_path / "missing-checkpoint",
+        benchmark_path=tmp_path / "missing-benchmark.json",
+        nvd_client=OfflineNvd(),
+        enable_nvd_lookup=True,
+    )
+
+    response = app.test_client().get("/api/analyze?cve_id=CVE-2099-12345")
+
+    assert response.status_code == 503
+    assert response.get_json()["error_code"] == "SOURCE_UNAVAILABLE"
+    assert "test timeout" in response.get_json()["error"]
 
 
 def test_gui_displays_reference_poc_warning_and_omits_empty_code(tmp_path: Path):

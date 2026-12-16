@@ -1,0 +1,3 @@
+cwe_id,capec_id,capec_xml_raw_count,cwe_xml_raw_count,diff_kind
+CWE-1258,CAPEC-545,2,1,DUPLICATE_ROW_CAPEC_XML
+CWE-308,CAPEC-644,2,1,DUPLICATE_ROW_CAPEC_XML

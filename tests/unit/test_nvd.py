@@ -20,6 +20,7 @@ def _payload() -> dict:
                 "cve": {
                     "id": "CVE-2021-44228",
                     "vulnStatus": "Analyzed",
+                    "lastModified": "2026-08-11T19:33:44.513",
                     "descriptions": [
                         {"lang": "es", "value": "descripcion"},
                         {"lang": "en", "value": "Apache Log4j2 remote code execution."},
@@ -73,6 +74,7 @@ def test_parse_nvd_cve_normalises_all_fields():
     assert record.cwe == ["CWE-502", "CWE-917"]
     assert record.cpe == ["cpe:2.3:a:apache:log4j:2.0:*:*:*:*:*:*:*"]
     assert record.references == ["https://example.com/a", "https://example.com/b"]
+    assert record.modified == "2026-08-11T19:33:44.513"
     assert record.lab_id == ""
 
 

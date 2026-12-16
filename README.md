@@ -616,6 +616,38 @@ in `docs/analysis.md`.
 
 
 
+## ExploitDB integration (metadata only)
+
+Ingest the official `files_exploits.csv` metadata and build both mapping
+branches (no exploit source code is downloaded or executed):
+
+```bash
+# after files_exploits.csv has been provisioned locally (this command is offline)
+python scripts/build_exploitdb_mappings.py
+# -> data/external/exploitdb/{metadata.jsonl,manifest.json}
+# -> data/processed/exploitdb_mapping/{direct_cve_edb.jsonl,
+#      technique_edb_word2vec.jsonl,mapping_manifest.json}
+```
+
+- **Direct CVE match** (`DIRECT_CVE_EDB`, exact `CVE-YYYY-NNNN` in `codes`).
+  In this snapshot 30,252/46,710 rows carry a CVE id; 13/129 benchmark CVEs
+  (8/9 retrieval-benchmark CVEs) have an exact match. `CVE-2022-22965` has none.
+- **Word2Vec semantic candidates** (`TECHNIQUE_EDB_SEMANTIC`, cosine similarity)
+  are loaded from a precomputed mapping; GUI/API do not load model weights or run
+  inference per request. The existing mapping was built with CAPEC technique texts
+  included in the Word2Vec training corpus (transductive). Model weights were not
+  retained, so model SHA-256 and independent inference reproduction are unavailable.
+  The `0.35` threshold is provisional and uncalibrated: observed candidates score
+  0.699 to 0.976, so it filters none in this snapshot. These are semantic neighbors,
+  not CVE-to-exploit ground truth.
+
+The build command refuses to overwrite existing output files; `--force` is an
+explicit overwrite option. It does not download the CSV or any exploit source.
+The GUI shows the two branches in separate sections. Neither branch asserts
+that an exploit works or is compatible. `data/external/**` and
+`data/processed/**` are git-ignored, so a clean checkout shows
+`METADATA_UNAVAILABLE` / `MODEL_UNAVAILABLE` until the command above is run.
+
 ## Configuration
 
 - `config/settings.yaml` — pipeline defaults (provider, retrieval backend/top-k, lab network, timeouts)

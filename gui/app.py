@@ -30,10 +30,15 @@ DEFAULT_T5_CHECKPOINT = (
 
 from flask import Flask, jsonify, render_template, request
 
+from vuln2action.connectors.catalog import parse_cpe
+from vuln2action.connectors.cve_resolution import CveResolver
+from vuln2action.connectors.nvd import NvdClient
 from vuln2action.domain import EvidenceBundle
+from vuln2action.exploitdb import DirectCveMapper, build_exploitdb_view, load_semantic_index
 from vuln2action.generation.flow_dataset import PHASES, phase_steps
 from vuln2action.mapping import (
     TfidfCapecSelector,
+    capec_sort_key,
     load_selection_dataset,
 )
 
@@ -63,6 +68,29 @@ def _load_technique_map(path: Path) -> dict[str, dict[str, Any]]:
             row = json.loads(line)
             mapping[row["technique"]] = row
     return mapping
+
+
+def _load_exploitdb_semantic(path: Path) -> tuple[dict[str, list[dict[str, Any]]] | None, dict[str, Any], str]:
+    """Load precomputed Word2Vec candidates with manifest-checked provenance."""
+    return load_semantic_index(path)
+
+
+def _load_candidate_cwes(path: Path) -> dict[str, dict[str, set[str]]]:
+    evidence: dict[str, dict[str, set[str]]] = {}
+    if not path.is_file():
+        return evidence
+    with path.open(encoding="utf-8") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            cve_id = str(row.get("cve_id", ""))
+            cwe_id = str(row.get("cwe_id", ""))
+            if not cwe_id:
+                continue
+            for capec_id in row.get("candidate_capec_ids") or []:
+                evidence.setdefault(cve_id, {}).setdefault(capec_id, set()).add(cwe_id)
+    return evidence
 
 
 def build_generation_view(
@@ -191,6 +219,11 @@ def create_app(
     technique_map_path: str | Path | None = None,
     checkpoint_path: str | Path | None = None,
     generator: Any | None = None,
+    benchmark_path: str | Path | None = None,
+    nvd_client: Any | None = None,
+    enable_nvd_lookup: bool | None = None,
+    exploitdb_metadata_path: str | Path | None = None,
+    exploitdb_semantic_path: str | Path | None = None,
 ) -> Flask:
     root = Path(dataset_dir)
     try:
@@ -213,6 +246,37 @@ def create_app(
     )
     predictions = _load_predictions(predictions_file)
     technique_map = _load_technique_map(technique_file)
+    direct_mapper = DirectCveMapper.from_jsonl(
+        Path(exploitdb_metadata_path)
+        if exploitdb_metadata_path is not None
+        else _ROOT / "data" / "external" / "exploitdb" / "metadata.jsonl"
+    )
+    semantic_index, semantic_config, semantic_status = _load_exploitdb_semantic(
+        Path(exploitdb_semantic_path)
+        if exploitdb_semantic_path is not None
+        else _ROOT / "data" / "processed" / "exploitdb_mapping" / "technique_edb_word2vec.jsonl"
+    )
+    candidate_cwes = _load_candidate_cwes(root / "cve_capec_candidates.jsonl")
+    benchmark_file = (
+        Path(benchmark_path)
+        if benchmark_path is not None
+        else _ROOT / "evaluation" / "datasets" / "retrieval_benchmark.json"
+    )
+    use_nvd = (
+        enable_nvd_lookup
+        if enable_nvd_lookup is not None
+        else os.environ.get("V2A_ENABLE_NVD_LOOKUP", "").strip().lower()
+        in {"1", "true", "yes"}
+    )
+    resolver = CveResolver(
+        reproduction_records=dataset.cves,
+        reproduction_source_uri=(root / "cves.jsonl").as_posix(),
+        benchmark_path=benchmark_file,
+        nvd_client=nvd_client if nvd_client is not None else (
+            NvdClient(timeout=10.0, max_retries=1) if use_nvd else None
+        ),
+        enable_nvd=use_nvd,
+    )
 
     if generator is None:
         requested = checkpoint_path or os.environ.get("V2A_GUI_CHECKPOINT")
@@ -233,37 +297,95 @@ def create_app(
     app.config["DATASET_DIR"] = str(root)
     app.config["PREDICTIONS_FILE"] = str(predictions_file)
     app.config["TECHNIQUE_MAP_FILE"] = str(technique_file)
+    app.config["EXPLOITDB_DIRECT_MAPPER"] = direct_mapper
+    app.config["EXPLOITDB_SEMANTIC_INDEX"] = semantic_index
+    app.config["EXPLOITDB_SEMANTIC_STATUS"] = semantic_status
+    app.config["CVE_RESOLVER"] = resolver
 
     def analyze(cve_id: str, description: str) -> dict[str, Any]:
-        cve = dataset.cves.get(cve_id)
-        if cve_id and cve is None:
-            return {"error": f"unknown CVE in the local reproduction dataset: {cve_id}"}
+        resolution = resolver.resolve(cve_id) if cve_id else None
+        if cve_id and (resolution is None or resolution.cve is None):
+            return {
+                "error": resolution.message if resolution else "CVE resolution failed.",
+                "error_code": resolution.status if resolution else "SOURCE_UNAVAILABLE",
+                "resolution": resolution.model_dump() if resolution else None,
+            }
+        cve = resolution.cve if resolution else None
         if cve is not None:
             description = cve.description
         if not description.strip():
-            return {"error": "provide a CVE id or a vulnerability description"}
-        candidate_ids = dataset.candidates.get(cve_id, ()) if cve_id else ()
-        method = "TF-IDF"
-        selected_id = None
-        score = 0.0
-        if cve_id and cve_id in predictions:
-            selected_id = predictions[cve_id]["selected_capec_id"]
-            score = float(predictions[cve_id].get("score", 0.0))
-            method = "precomputed Word2Vec"
-        elif candidate_ids:
-            selected_id, score = fallback_selector.select(description, candidate_ids)
+            return {
+                "error": "Provide a CVE ID or a vulnerability description.",
+                "error_code": "INSUFFICIENT_DESCRIPTION",
+            }
+        cwe_edges: dict[str, set[str]] = {}
+        cwe_edge_sources: dict[str, dict[str, set[str]]] = {}
+        for capec_id, capec_record in dataset.capecs.items():
+            for cwe_id in cve.cwe if cve else ():
+                if cwe_id in capec_record.related_cwe_ids:
+                    cwe_edges.setdefault(capec_id, set()).add(cwe_id)
+                    cwe_edge_sources.setdefault(capec_id, {}).setdefault(cwe_id, set()).add(
+                        "CAPEC related_cwe_ids"
+                    )
+        row_edges = candidate_cwes.get(cve_id, {}) if cve_id else {}
+        for capec_id, cwe_ids in row_edges.items():
+            cwe_edges.setdefault(capec_id, set()).update(cwe_ids)
+            for cwe_id in cwe_ids:
+                cwe_edge_sources.setdefault(capec_id, {}).setdefault(cwe_id, set()).add(
+                    "cve_capec_candidates.jsonl"
+                )
+
+        if cve:
+            candidate_ids = tuple(sorted(cwe_edges, key=capec_sort_key))
         else:
-            selected_id, score = fallback_selector.select(description, dataset.capecs)
-            method = "TF-IDF over all CAPECs"
+            candidate_ids = tuple(dataset.capecs)
+        ranked_scores = fallback_selector.scores(description, candidate_ids)
+        ranked_candidates = sorted(
+            ranked_scores,
+            key=lambda candidate_id: (
+                -ranked_scores[candidate_id],
+                capec_sort_key(candidate_id),
+            ),
+        )
+        positive_candidates = [
+            candidate_id for candidate_id in ranked_candidates if ranked_scores[candidate_id] > 0
+        ]
+        selected_id = positive_candidates[0] if positive_candidates else None
+        score = ranked_scores.get(selected_id, 0.0) if selected_id else 0.0
+        method = (
+            "TF-IDF over CWE→CAPEC candidates"
+            if cve and candidate_ids
+            else "unavailable"
+            if cve
+            else "TF-IDF over all CAPECs (description-only prediction)"
+        )
+        predicted = predictions.get(cve_id, {}) if cve_id else {}
+        predicted_id = predicted.get("selected_capec_id")
+        if predicted_id in candidate_ids:
+            selected_id = predicted_id
+            score = float(predicted.get("score", 0.0))
+            method = "precomputed Word2Vec"
         capec = dataset.capecs.get(selected_id) if selected_id else None
-        if capec is None:
-            return {"error": "no CAPEC could be selected for this input"}
         candidate_details = []
-        for candidate_id in sorted(candidate_ids or dataset.capecs)[:12]:
+        for candidate_id in ranked_candidates[:12]:
             candidate = dataset.capecs.get(candidate_id)
             if candidate is not None:
-                candidate_details.append({"capec_id": candidate_id, "name": candidate.name})
-        reference_flow = _flow_view(capec, technique_map)
+                candidate_details.append(
+                    {
+                        "capec_id": candidate_id,
+                        "name": candidate.name,
+                        "score": ranked_scores[candidate_id],
+                        "cwe_ids": sorted(cwe_edges.get(candidate_id, set())),
+                        "evidence_sources": sorted(
+                            {
+                                source
+                                for sources in cwe_edge_sources.get(candidate_id, {}).values()
+                                for source in sources
+                            }
+                        ),
+                    }
+                )
+        reference_flow = _flow_view(capec, technique_map) if capec else []
         code_provenance = []
         seen_code: set[tuple[str, str]] = set()
         for phase in reference_flow:
@@ -304,7 +426,7 @@ def create_app(
                     score=max(0.0, min(1.0, float(score))),
                     backend="gui-capec-selection",
                 )
-            ]
+            ] if capec else []
             try:
                 from vuln2action.domain import CveRecord
 
@@ -325,7 +447,7 @@ def create_app(
                         checkpoint_sha256=provenance["sha256"],
                         provenance_status=provenance["status"],
                         input_protocol="CVE description only (Stage 1 training input)",
-                        context_sources=[capec.capec_id],
+                        context_sources=[capec.capec_id] if capec else [],
                     )
                 else:
                     generation = build_generation_view(
@@ -336,7 +458,7 @@ def create_app(
                         checkpoint_sha256=provenance["sha256"],
                         provenance_status=provenance["status"],
                         input_protocol="CVE description only (Stage 1 training input)",
-                        context_sources=[capec.capec_id],
+                        context_sources=[capec.capec_id] if capec else [],
                     )
             except Exception:  # noqa: BLE001 - the read-only GUI must stay available
                 generation = build_generation_view(
@@ -346,16 +468,100 @@ def create_app(
                     checkpoint_sha256=provenance["sha256"],
                     provenance_status=provenance["status"],
                     input_protocol="CVE description only (Stage 1 training input)",
-                    context_sources=[capec.capec_id],
+                    context_sources=[capec.capec_id] if capec else [],
                     reason="T5 generation failed; the checkpoint could not be loaded or generation did not complete.",
                 )
+        exploitdb_view = build_exploitdb_view(
+            cve_id=cve_id,
+            technique_texts=[
+                technique
+                for step in (capec.execution_flow if capec else [])
+                for technique in step.techniques
+            ],
+            direct=direct_mapper,
+            semantic_index=semantic_index,
+            semantic_config=semantic_config,
+            semantic_status=semantic_status,
+        )
         response = {
             "cve_id": cve_id or "(description input)",
             "description": description,
+            "resolution": resolution.model_dump() if resolution else {
+                "status": "DESCRIPTION_ONLY",
+                "provider": "user_input",
+                "source_uri": "",
+                "source_record_id": "",
+                "source_snapshot": "",
+                "cwe_source": "",
+                "resolved_at": "",
+                "message": "No CVE ID was supplied; the description is unverified user input.",
+            },
+            "cve_information": {
+                "published": cve.published if cve else "",
+                "modified": cve.modified if cve else "",
+                "vuln_status": cve.vuln_status if cve else "",
+                "cvss": cve.cvss if cve else None,
+                "cwe_ids": list(cve.cwe) if cve else [],
+                "cpe": list(cve.cpe) if cve else [],
+                "products": [parse_cpe(value).model_dump(mode="json") for value in cve.cpe]
+                if cve
+                else [],
+                "references": list(cve.references) if cve else [],
+            },
+            "weakness_mapping": {
+                "status": "AVAILABLE" if cve and cve.cwe else "MAPPING_UNAVAILABLE",
+                "method": "source-assigned CWE" if cve and cve.cwe else "unavailable",
+                "source": resolution.cwe_source if resolution else "",
+                "cwe_ids": list(cve.cwe) if cve else [],
+            },
+            "capec_mapping": {
+                "status": "MAPPING_UNAVAILABLE" if cve and not cwe_edges else (
+                    "PREDICTION_UNAVAILABLE" if not selected_id else "AVAILABLE"
+                ),
+                "kind": "indirect_cwe_to_capec_prediction" if cve else "description_similarity_prediction",
+                "method": method,
+                "source": (
+                    "CVE-keyed candidate rows and CAPEC related CWE catalogue"
+                    if cve and row_edges
+                    else "CAPEC related_cwe_ids in local catalog"
+                    if cve
+                    else "local CAPEC catalogue"
+                ),
+                "evidence": [
+                    {
+                        "capec_id": capec_id,
+                        "cwe_ids": sorted(cwe_ids),
+                        "sources": sorted(
+                            {
+                                source
+                                for sources in cwe_edge_sources[capec_id].values()
+                                for source in sources
+                            }
+                        ),
+                    }
+                    for capec_id, cwe_ids in sorted(cwe_edges.items(), key=lambda item: capec_sort_key(item[0]))
+                ],
+                "selected_capec_id": selected_id,
+                "score": score,
+                "candidate_ranking_method": (
+                    "TF-IDF similarity over the displayed candidate set"
+                    if candidate_ids
+                    else "unavailable"
+                ),
+                "message": (
+                    "No CWE→CAPEC relation is available in the local catalog."
+                    if cve and not cwe_edges
+                    else "No positive description similarity was found."
+                    if not selected_id
+                    else "CAPEC is a scored prediction from CWE-linked candidates, not CVE→CAPEC ground truth."
+                    if cve
+                    else "CAPEC is a description-only similarity prediction."
+                ),
+            },
             "method": method,
-            "selected_capec_id": capec.capec_id,
-            "selected_capec_name": capec.name,
-            "selected_capec_description": capec.description,
+            "selected_capec_id": capec.capec_id if capec else None,
+            "selected_capec_name": capec.name if capec else "",
+            "selected_capec_description": capec.description if capec else "",
             "score": score,
             "flow": reference_flow,
             "reference_flow": reference_flow,
@@ -363,6 +569,7 @@ def create_app(
             "generation_status": generation,
             "candidates": candidate_details,
             "has_technique_mapping": bool(technique_map),
+            "exploitdb": exploitdb_view,
         }
         if code_provenance:
             response["exploit_code_evidence"] = code_provenance
@@ -394,7 +601,13 @@ def create_app(
         cve_id = request.args.get("cve_id", "").strip().upper()
         description = request.args.get("description", "").strip()
         result = analyze(cve_id, description)
-        status = 400 if result.get("error") else 200
+        status = {
+            "INVALID_CVE_ID": 422,
+            "NOT_IN_LOCAL_DATASET": 404,
+            "CVE_NOT_FOUND": 404,
+            "SOURCE_UNAVAILABLE": 503,
+            "INSUFFICIENT_DESCRIPTION": 422,
+        }.get(result.get("error_code"), 400 if result.get("error") else 200)
         return jsonify(result), status
 
     @app.get("/health")

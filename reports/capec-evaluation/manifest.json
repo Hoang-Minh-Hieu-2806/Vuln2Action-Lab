@@ -1,0 +1,100 @@
+{
+  "phase": "C.2 CAPEC canonical source evaluation and semantic mapping architecture",
+  "verdict": "COMPLETE_FOR_AUDIT_AND_DESIGN; no runtime implementation",
+  "evaluation_timestamp_utc": "2026-12-16T09:42:37.830748+00:00",
+  "repository": {
+    "branch": "feat/llm-judge-eval",
+    "head": "5f9ce801d76a2c89623686b62252eaebef2112d0"
+  },
+  "scope": {
+    "source_code_changed": false,
+    "source_data_modified": false,
+    "model_or_checkpoint_modified": false,
+    "external_downloads": false,
+    "word2vec_training": false,
+    "docker_or_exploit_execution": false
+  },
+  "reports": {
+    "00-preflight-inventory.md": "f07aeac3c9825bbeb58ffd05dc18878b230547f2ecd0bea7dde2530191bc39a5",
+    "01-data-provenance.md": "b9ca05aa9f7ba2060dafe9712c29ea2eaa9e5bd2f979da83bdbd67647adac7f4",
+    "02-data-quality-comparison.md": "9298788129e04e4299214f78ad4400c0df16b7ce7c6e62c0425f0b5deb1cb4f0",
+    "03-selector-algorithm-audit.md": "e603cbfcbe0e52bb5284cf33a0c19d84c72f13161609111bfc36257359a7fa57",
+    "04-comparative-benchmark.md": "5f553f25a02ddaf2d92c4983995a503cc5ba02abb977b41bcba0d8f3e2031112",
+    "05-canonical-source-decision.md": "b0bfdde72bee4d4481df97786f5c7645c5c94e3e49e1b678530b5a64d4745cfc",
+    "06-shared-service-architecture.md": "52b146c02a719e2587dc6dbc7b82fc62366c3d91db5df5421b0a405f9bdc71fd",
+    "07-migration-plan.md": "16c08263e16f579a40bc2279d1e51836c9297c8cafc912234a10633caee498b0",
+    "08-test-strategy.md": "2a40791a7376799d50b915562928ecd8a66fafe31647840529609e54daa9128e",
+    "09-phase-c2-final-audit.md": "9864f3a85ae5b69d4455fd21efe31a5c0be148bbd78dd5f47c80c23d313d5ad2",
+    "relationship-diff.csv": "13b1c996fe3fea76137b3d858f98e20f509870b25d55b6bf4716b7ac1308e2ad",
+    "reproduce_benchmark.py": "ec1d38dfed549dff1ba748df907d181dcae643f40212fa5cbb51574e71d39862"
+  },
+  "report_hash_note": "Manifest excludes its own SHA-256 to avoid recursive hashing.",
+  "datasets": {
+    "data/raw/capec/capec_latest.xml": {
+      "sha256": "70279a2dff0cb0ad79e546adb07828335a704ad5210e047e09e986172fc9e34d",
+      "size_bytes": 3849998
+    },
+    "data/raw/cwe/cwec_latest.xml": {
+      "sha256": "47165a9593def89c69b9ef50c34d99ac68db55df8373613e85e9cc9ceecefb1d",
+      "size_bytes": 19105731
+    },
+    "data/processed/reproduction/capec.json": {
+      "sha256": "937b9e5e7d891a1e12a4874f5abb730be344edbe2ea7334d92f06ed539fa4960",
+      "size_bytes": 875430
+    },
+    "data/processed/reproduction/cve_capec_candidates.jsonl": {
+      "sha256": "43dcd97787267a6161719d9375a9346327d059b614ea8180f75dabf68f10dbd3",
+      "size_bytes": 374
+    },
+    "data/processed/reproduction/cves.jsonl": {
+      "sha256": "c785f296f09674b41f83c5c80945223da2bd8e9594f9203c6e1e083c79aab572",
+      "size_bytes": 1004
+    },
+    "evaluation/datasets/capec_independent.json": {
+      "sha256": "93128e50b5f694214f46b269979da151acc6f3a9860a06b151a718e937ad49c8",
+      "size_bytes": 32318
+    },
+    "evaluation/datasets/capec_benchmark.json": {
+      "sha256": "8d0ee327ab3c94911c9e0e427270eb7f5298ad77fa39e69b6c6ea1f6186c92e0",
+      "size_bytes": 213160
+    },
+    "evaluation/datasets/retrieval_benchmark.json": {
+      "sha256": "a906afee5b852e1188df21a515234054701aff32db6414a63bbece5cfb3983a8",
+      "size_bytes": 5621
+    }
+  },
+  "source_metadata": {
+    "capec": {
+      "version": "3.9",
+      "embedded_date": "2023-01-24",
+      "unique_capec_ids": 615,
+      "unique_cwe_capec_relations": 1212,
+      "sha256": "70279a2dff0cb0ad79e546adb07828335a704ad5210e047e09e986172fc9e34d"
+    },
+    "cwe": {
+      "version": "5.0",
+      "embedded_date": "2026-10-28",
+      "unique_cwe_ids": 984,
+      "sha256": "47165a9593def89c69b9ef50c34d99ac68db55df8373613e85e9cc9ceecefb1d"
+    }
+  },
+  "comparison": {
+    "capec_side_raw_relations": 1214,
+    "capec_side_duplicate_rows": 2,
+    "cwe_side_raw_relations": 1212,
+    "shared_unique_relations": 1212,
+    "capec_only": 0,
+    "cwe_only": 0,
+    "missing_references": 0,
+    "independent_benchmark_cases": 21,
+    "independent_benchmark_unreachable_labels": 9,
+    "candidate_sets_match_for_benchmark_cases": 21
+  },
+  "limitations": [
+    "Local raw MITRE files are ignored and no acquisition timestamp or upstream checksum is available.",
+    "Processed reproduction directory is a three-CVE demo fixture; full reproduction provenance artifacts are absent.",
+    "Independent benchmark is small and illustrative; it does not establish complete CVE-to-CAPEC truth.",
+    "Fixed independent evaluation results are descriptive and were not used to tune a selector.",
+    "Ranking policy and deprecated CAPEC filtering remain undecided."
+  ]
+}
