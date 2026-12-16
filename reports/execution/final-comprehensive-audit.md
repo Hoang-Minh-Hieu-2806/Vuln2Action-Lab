@@ -88,6 +88,10 @@ Docker lab, exploit execution, batch downloads, external scans, model inference,
 
 See `paper-alignment-matrix.md`, `paper-alignment-roadmap.md`, and `docs/defense/` for detailed evidence and the Wednesday sequence.
 
+## Evidence sprint addendum — 2026-12-15
+
+This is an addendum to the dated 2026-12-14 audit; the test totals and Git state above describe that earlier snapshot. The later evidence sprint added a default-off missing-CWE similarity path, a fixed-split SBERT retrieval harness, a blocked full-data audit report, a prepared but unrun FLAN-T5-base Kaggle protocol, a human-score importer (N=0 actual reviewers), and a local rule-based resource measurement. The new CPU measurement is not comparable to the paper's A100 result. The implementation-only score remains 52.5/110 = 47.7/100 because no matrix status change added weighted points. See `reports/execution/evidence-sprint-report.md` for the final audit and current verification results.
+
 ## Current Git scope
 
 No branch merge, commit, or push is part of this follow-up. The baseline repository HEAD is `1d11abb13d32f4574d1ff1b006b16397c1fbdfe4`; the code and documentation changes described here are uncommitted. Historical branch operations mentioned in older test reports are not evidence of the current checkout state.

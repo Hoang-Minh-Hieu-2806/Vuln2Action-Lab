@@ -8,17 +8,17 @@ Scope: prioritize truthful, reviewable work against the supplied Vuln2Action PDF
 2. **Explain the three distinct outputs.** CAPEC execution-flow reference, T5 generated flow, and Docker `cve-001` toy lab PASS are separate evidence. Do not imply the toy lab validates the generated flow or a real vulnerability.
 3. **Show paper metrics and local metrics side by side with protocol caveat.** Paper T5 BLEU .7589 (Table 5); local group-test corpus BLEU .2581 and ROUGE-L F1 .2808 (8,303 rows, 18 distinct generated texts; T8 report). Historical leaked validation .4802 is not generalization evidence.
 4. **CAPEC evaluation caveat.** Circular CVE2CAPEC-derived benchmark 87/100 (Word2Vec) and 86/100 (TF-IDF) vs independent set 21 cases: Word2Vec .1905, TF-IDF .3333, coverage 12/21. Do not conflate similarity with accuracy.
-5. **PoC provenance and safety.** One live EDB-46000 fetch is verified with hash/source; retrieval is optional and read-only. The API leakage of unrelated snippets was fixed in this branch's working diff; regression test added.
-6. **Verification completed in this checkout.** Full pytest: 370 passed, 6 skipped; Ruff check/format and `git diff --check` passed; compileall passed earlier in this task. CLI sample listing, Flask/API test-client smoke, and frozen demo verifier passed. Docker and actual model inference were not run.
+5. **PoC provenance and safety.** One live EDB-46000 fetch is verified with hash/source; retrieval is optional and read-only. The unrelated-snippet API leak was fixed and committed before this evidence sprint.
+6. **Pre-sprint verification snapshot.** The prior audit recorded 370 passed, 6 skipped; that is a historical count, not the final evidence-sprint suite. Current verification and final counts are in `reports/execution/evidence-sprint-report.md`. Docker and actual model inference were not run in that sprint.
 7. **Paper deviation and model protocol updated.** Stage 1 input is CVE description only, matching the audited training data. CAPEC reference context is displayed separately and is not asserted as model input. The paper is internally mixed: p.2/p.12 describe procedural, non-executable abstractions; §2.4 p.7 retrieves code. Retrieved PoC text is never executed.
 
 ## P1 — research quality after report
 
-- Implement a paper-aligned missing-CWE CAPEC inference path with a new, unfrozen evaluation protocol; don't edit frozen split manifests.
+- Missing-CWE CAPEC inference is implemented as default-off TF-IDF candidates with provenance and tests. Full-data counts and candidate quality remain NOT EVALUATED; do not edit frozen split manifests.
 - Expand the independent CAPEC review set and have independent reviewers judge labels; never tune on fixed test.
-- Evaluate full SBERT retrieval with relevant/non-relevant labels, threshold protocol, candidate recall, precision/recall/MRR, and retrieval coverage.
+- A fixed-split SBERT retrieval harness is prepared. Real evaluation remains BLOCKED until full local ExploitDB metadata and an offline SBERT model are available; then report candidate recall, precision/recall/MRR, threshold and coverage.
 - Run comparable FLAN-T5 BASE only when compute/checkpoint is available; preserve new run ID and full config.
-- Prepare anonymous human-review package for 20 CVEs and three actual cybersecurity reviewers; current forms are blank and scores are unavailable.
+- Human-review package and score-ingestion parser are ready for 20 CVEs; forms are blank and there are zero real reviewers/scores. Obtain three actual cybersecurity reviewers without filling any scores on their behalf.
 - Extend checkpoint provenance to tokenizer/config and full-directory manifests; current hash covers model weights only. Keep CVE-only Stage 1 conditioning and log other retrieved contexts separately unless a matching checkpoint is trained.
 - Run a development-only decoding comparison when a safe memory budget/checkpoint is available; current sweep is NOT RUN. Investigate per-CAPEC output concentration without tuning the consumed fixed test.
 

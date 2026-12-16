@@ -1,0 +1,665 @@
+{
+  "status": "MEASURED_RULE_BASED_ANALYSIS_ONLY",
+  "generated_at_utc": "2026-12-15T08:37:11.614679+00:00",
+  "input": {
+    "path": "C:\\Users\\HOANG MINH HIEU\\Desktop\\Lập trình an toàn và khai thác LHPM\\Đồ án\\Vuln2Action-Lab\\reports\\human-evaluation\\pilot-dataset.csv",
+    "sha256": "f08c82af7617dce5fa4b765a646be0445b563a49996d064830790b2aa279ffff",
+    "cases": 20,
+    "selection_note": "20-case human-review sample stratified using T5 sentence-BLEU within CAPEC; selection bias applies."
+  },
+  "protocol": {
+    "repeats": 3,
+    "calls": 60,
+    "provider": "rule_based",
+    "retrieval_backend": "keyword",
+    "capec_mapping": "disabled",
+    "path": "analyze_cve retrieval + rule-based generation only",
+    "lab_execution": false,
+    "model_checkpoint_loaded": false,
+    "warmup": "none; first pass includes cold-start effects"
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "python": "3.13.2",
+    "system_ram_before": {
+      "total_bytes": 16869240832,
+      "available_bytes": 1862422528
+    },
+    "system_ram_after": {
+      "total_bytes": 16869240832,
+      "available_bytes": 1865424896
+    },
+    "system_ram_available_before_gib": 1.7345161437988281,
+    "process_working_set_before_bytes": 50454528
+  },
+  "summary": {
+    "latency_ms": {
+      "min": 0.552100000277278,
+      "mean": 1.1553866666721053,
+      "max": 13.45720000063011,
+      "n": 60
+    },
+    "process_working_set_mib": {
+      "min": 48.21484375,
+      "mean": 48.477734375,
+      "max": 48.609375,
+      "max_delta_from_before": 0.4921875,
+      "n": 60
+    },
+    "per_repeat_latency_ms": {
+      "1": 1.6653899999255373,
+      "2": 0.9147250000296481,
+      "3": 0.8860450000611308
+    }
+  },
+  "samples": [
+    {
+      "repeat": 1,
+      "cve_id": "CVE-1999-0006",
+      "latency_ms": 13.45720000063011,
+      "process_working_set_bytes": 50556928,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-1999-0022",
+      "latency_ms": 0.7823999994798214,
+      "process_working_set_bytes": 50569216,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2000-1205",
+      "latency_ms": 1.678399999946123,
+      "process_working_set_bytes": 50577408,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2002-2305",
+      "latency_ms": 0.7290000003195019,
+      "process_working_set_bytes": 50577408,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2006-0707",
+      "latency_ms": 0.777600000219536,
+      "process_working_set_bytes": 50585600,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2006-7246",
+      "latency_ms": 0.9581999993315549,
+      "process_working_set_bytes": 50593792,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2008-1114",
+      "latency_ms": 1.1657000004561269,
+      "process_working_set_bytes": 50597888,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2012-5686",
+      "latency_ms": 0.5873000000065076,
+      "process_working_set_bytes": 50601984,
+      "context_count": 2,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2013-7469",
+      "latency_ms": 0.747899999623769,
+      "process_working_set_bytes": 50761728,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2016-15056",
+      "latency_ms": 1.1048000005757785,
+      "process_working_set_bytes": 50765824,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2018-10841",
+      "latency_ms": 0.9545000002617599,
+      "process_working_set_bytes": 50774016,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2019-3979",
+      "latency_ms": 1.189699999486038,
+      "process_working_set_bytes": 50782208,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2020-1810",
+      "latency_ms": 0.8423999997830833,
+      "process_working_set_bytes": 50782208,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2020-3200",
+      "latency_ms": 1.4194999994288082,
+      "process_working_set_bytes": 50782208,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2020-37158",
+      "latency_ms": 1.4904999998179846,
+      "process_working_set_bytes": 50786304,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2020-9081",
+      "latency_ms": 1.183399999717949,
+      "process_working_set_bytes": 50794496,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2021-33083",
+      "latency_ms": 1.1781000002883957,
+      "process_working_set_bytes": 50798592,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2021-39175",
+      "latency_ms": 1.0168999997404171,
+      "process_working_set_bytes": 50802688,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2023-40254",
+      "latency_ms": 1.142000000072585,
+      "process_working_set_bytes": 50802688,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 1,
+      "cve_id": "CVE-2023-6783",
+      "latency_ms": 0.9022999993248959,
+      "process_working_set_bytes": 50806784,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-1999-0006",
+      "latency_ms": 0.7138000000850298,
+      "process_working_set_bytes": 50814976,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-1999-0022",
+      "latency_ms": 0.5904999998165295,
+      "process_working_set_bytes": 50819072,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2000-1205",
+      "latency_ms": 1.4873000000079628,
+      "process_working_set_bytes": 50823168,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2002-2305",
+      "latency_ms": 0.6550000007337076,
+      "process_working_set_bytes": 50823168,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2006-0707",
+      "latency_ms": 0.7647000002179993,
+      "process_working_set_bytes": 50831360,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2006-7246",
+      "latency_ms": 0.825500000246393,
+      "process_working_set_bytes": 50835456,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2008-1114",
+      "latency_ms": 0.8294000008390867,
+      "process_working_set_bytes": 50839552,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2012-5686",
+      "latency_ms": 0.584599999456259,
+      "process_working_set_bytes": 50839552,
+      "context_count": 2,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2013-7469",
+      "latency_ms": 1.0932999994111015,
+      "process_working_set_bytes": 50847744,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2016-15056",
+      "latency_ms": 1.1886000002050423,
+      "process_working_set_bytes": 50851840,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2018-10841",
+      "latency_ms": 0.8767999997871812,
+      "process_working_set_bytes": 50851840,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2019-3979",
+      "latency_ms": 0.9885999998004991,
+      "process_working_set_bytes": 50864128,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2020-1810",
+      "latency_ms": 0.7679000000280212,
+      "process_working_set_bytes": 50868224,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2020-3200",
+      "latency_ms": 1.2918000002173358,
+      "process_working_set_bytes": 50876416,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2020-37158",
+      "latency_ms": 0.8679000002302928,
+      "process_working_set_bytes": 50880512,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2020-9081",
+      "latency_ms": 0.9675999999672058,
+      "process_working_set_bytes": 50884608,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2021-33083",
+      "latency_ms": 0.8170000000973232,
+      "process_working_set_bytes": 50884608,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2021-39175",
+      "latency_ms": 0.999299999421055,
+      "process_working_set_bytes": 50888704,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2023-40254",
+      "latency_ms": 1.1308000002827612,
+      "process_working_set_bytes": 50888704,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 2,
+      "cve_id": "CVE-2023-6783",
+      "latency_ms": 0.854099999742175,
+      "process_working_set_bytes": 50896896,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-1999-0006",
+      "latency_ms": 0.6678999998257495,
+      "process_working_set_bytes": 50896896,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-1999-0022",
+      "latency_ms": 0.5757999997513252,
+      "process_working_set_bytes": 50900992,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2000-1205",
+      "latency_ms": 1.475899999604735,
+      "process_working_set_bytes": 50909184,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2002-2305",
+      "latency_ms": 0.7175999999162741,
+      "process_working_set_bytes": 50913280,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2006-0707",
+      "latency_ms": 0.7881999999881373,
+      "process_working_set_bytes": 50913280,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2006-7246",
+      "latency_ms": 0.6445999997595209,
+      "process_working_set_bytes": 50913280,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2008-1114",
+      "latency_ms": 0.7441000007020193,
+      "process_working_set_bytes": 50921472,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2012-5686",
+      "latency_ms": 0.552100000277278,
+      "process_working_set_bytes": 50925568,
+      "context_count": 2,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2013-7469",
+      "latency_ms": 0.7136000003811205,
+      "process_working_set_bytes": 50925568,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2016-15056",
+      "latency_ms": 1.119499999731488,
+      "process_working_set_bytes": 50933760,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2018-10841",
+      "latency_ms": 0.8612999999968451,
+      "process_working_set_bytes": 50937856,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2019-3979",
+      "latency_ms": 0.957600000219827,
+      "process_working_set_bytes": 50946048,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2020-1810",
+      "latency_ms": 0.8071000002018991,
+      "process_working_set_bytes": 50946048,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2020-3200",
+      "latency_ms": 1.3307999997778097,
+      "process_working_set_bytes": 50954240,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2020-37158",
+      "latency_ms": 0.8315000004586182,
+      "process_working_set_bytes": 50958336,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2020-9081",
+      "latency_ms": 0.9158000002571498,
+      "process_working_set_bytes": 50966528,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2021-33083",
+      "latency_ms": 0.802300000032119,
+      "process_working_set_bytes": 50970624,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2021-39175",
+      "latency_ms": 0.9958000000551692,
+      "process_working_set_bytes": 50970624,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2023-40254",
+      "latency_ms": 1.147300000411633,
+      "process_working_set_bytes": 50970624,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    },
+    {
+      "repeat": 3,
+      "cve_id": "CVE-2023-6783",
+      "latency_ms": 1.072099999873899,
+      "process_working_set_bytes": 50970624,
+      "context_count": 3,
+      "workflow_steps": 5,
+      "provider": "rule_based",
+      "retrieval_backend": "keyword"
+    }
+  ],
+  "limitations": [
+    "This measures lexical retrieval plus rule-based text generation, not Docker/lab execution or T5 inference.",
+    "The 20 cases were selected using the existing T5 BLEU distribution and are not an unbiased workload sample.",
+    "RAM values are process working-set snapshots after each request; they are not GPU memory or an isolated per-request allocation profile.",
+    "NOT COMPARABLE with the paper's A100 measurements."
+  ]
+}

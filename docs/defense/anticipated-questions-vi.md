@@ -22,11 +22,11 @@ Không tuyên bố như vậy. T5 sinh workflow dạng text. Repo có thể fetc
 
 ### 6. Paper có SBERT retrieval, repo đã làm chưa?
 
-Có implementation SBERT mapping và fetch code opt-in; có một live fetch smoke EDB-46000. Chưa có benchmark retrieval đầy đủ trên corpus, nên stage này PARTIAL.
+Có implementation SBERT mapping và fetch code opt-in; có một live fetch smoke EDB-46000. Benchmark harness đã có nhưng đang BLOCKED vì thiếu ExploitDB metadata và local SBERT model; stage này PARTIAL.
 
 ### 7. Có đủ 20 CVE và 3 chuyên gia đánh giá chưa?
 
-Chưa có scores. Repo mới chuẩn bị forms/candidate package. Không dùng số 86.9%, 4.3/5 hay 4.4/5 của paper làm kết quả nhóm.
+Chưa có scores (N=0). Repo có form và parser để kiểm tra, tổng hợp score sheets thật khi reviewer hoàn thành. Không dùng số 86.9%, 4.3/5 hay 4.4/5 của paper làm kết quả nhóm.
 
 ### 8. Vì sao kết quả T5 thấp và lặp?
 
@@ -38,4 +38,4 @@ Không. PASS artifact của cve-001 là validator trên toy lab với marker c�
 
 ### 10. Cần làm gì tiếp để tiến gần paper?
 
-Tạo và version hóa full dataset snapshot; xử lý missing-CWE mapping; mở rộng independent CAPEC evaluation; khắc phục target collapse; chạy FLAN-T5 BASE và SBERT retrieval theo protocol mới; hoàn tất reviewer package với 3 chuyên gia; và bổ sung checkpoint/context provenance trong GUI.
+Tạo và version hóa full dataset snapshot; đánh giá missing-CWE similarity candidates trên dữ liệu thật; mở rộng independent CAPEC evaluation; khắc phục target collapse; chạy notebook FLAN-T5 BASE và benchmark SBERT khi đủ dữ liệu/model; thu thập review thật từ 3 chuyên gia; mở rộng checkpoint manifest sang tokenizer/config/toàn thư mục.

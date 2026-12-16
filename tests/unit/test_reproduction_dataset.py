@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
+
+import pytest
 
 from scripts import audit_reproduction_dataset, build_reproduction_dataset
 from vuln2action.connectors.cve2capec import load_cve2capec
@@ -11,6 +14,7 @@ from vuln2action.connectors.exploitdb import parse_exploitdb_csv
 from vuln2action.connectors.mitre import parse_capec_xml, parse_cwe_xml
 from vuln2action.connectors.reproduction import (
     allocate_quotas,
+    build_candidate_rows,
     build_cve_cwe_pairs,
     build_cwe_capec_pairs,
     make_splits,
@@ -199,6 +203,61 @@ def test_cve_cwe_pairs_flag_legacy_cwes():
     ]
 
 
+def test_similarity_inference_is_opt_in_and_preserves_cwe_rows():
+    records = [
+        CveRecord(cve_id="CVE-2023-0001", description="known weakness", cwe=["CWE-79"]),
+        CveRecord(cve_id="CVE-2023-0002", description="cross site injection", cwe=[]),
+    ]
+    pairs = [{"cwe_id": "CWE-79", "capec_id": "CAPEC-66"}]
+    scores = {
+        "CVE-2023-0002": {
+            "CAPEC-100": 0.4,
+            "CAPEC-66": 0.9,
+            "CAPEC-7": 0.6,
+            "CAPEC-8": 0.6,
+            "CAPEC-9": 0.6,
+            "CAPEC-10": 0.6,
+            "CAPEC-999": 0.0,
+        }
+    }
+    default_rows = build_candidate_rows(records, pairs)
+    explicit_off_rows = build_candidate_rows(
+        records, pairs, infer_missing_cwe=False, inferred_similarity_scores=scores
+    )
+    assert explicit_off_rows == default_rows
+    assert default_rows == [
+        {
+            "cve_id": "CVE-2023-0001",
+            "cwe_id": "CWE-79",
+            "candidate_capec_ids": ["CAPEC-66"],
+            "candidate_source": "cwe_capec",
+        }
+    ]
+
+    inferred_rows = build_candidate_rows(
+        records,
+        pairs,
+        infer_missing_cwe=True,
+        inferred_similarity_scores=scores,
+        inferred_top_k=3,
+    )
+    assert inferred_rows[0] == default_rows[0]
+    assert [row["candidate_capec_ids"][0] for row in inferred_rows[1:]] == [
+        "CAPEC-66",
+        "CAPEC-7",
+        "CAPEC-8",
+    ]
+    assert all(row["inferred_from_similarity"] is True for row in inferred_rows[1:])
+    assert [row["similarity_score"] for row in inferred_rows[1:]] == [0.9, 0.6, 0.6]
+    assert all(row["cwe_id"] is None for row in inferred_rows[1:])
+
+
+def test_similarity_inference_requires_scores_for_cwe_less_cve():
+    record = CveRecord(cve_id="CVE-2023-0002", description="no CWE", cwe=[])
+    with pytest.raises(ValueError, match="missing similarity scores"):
+        build_candidate_rows([record], [], infer_missing_cwe=True, inferred_similarity_scores={})
+
+
 def test_make_splits_keeps_evaluation_sets_disjoint():
     cve_ids = [f"CVE-2023-{i:04d}" for i in range(200)]
     reference_ids = cve_ids[:80]
@@ -260,6 +319,16 @@ def test_build_reproduction_dataset_script_end_to_end(tmp_path):
     assert exit_code == 0
     assert (out / "cves.jsonl").exists()
     assert (out / "cve_capec_candidates.jsonl").exists()
+    candidate_bytes = (out / "cve_capec_candidates.jsonl").read_bytes().replace(b"\r\n", b"\n")
+    expected_candidate_bytes = (
+        b'{"cve_id": "CVE-2023-0001", "cwe_id": "CWE-79", '
+        b'"candidate_capec_ids": ["CAPEC-66"], "candidate_source": "cwe_capec", '
+        b'"cwe_in_catalog": true}\n'
+    )
+    assert candidate_bytes == expected_candidate_bytes
+    assert hashlib.sha256(candidate_bytes).hexdigest() == (
+        "affe59cbb9397a4bb8c953a269a4a47e51f060e8f7ccd5acf15574fc180efabd"
+    )
     stats = json.loads((out / "stats.json").read_text(encoding="utf-8"))
     assert stats["selected_cves"] == 1
     assert stats["cve_cwe_pairs"] == 1

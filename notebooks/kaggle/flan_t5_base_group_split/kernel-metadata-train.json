@@ -1,0 +1,19 @@
+{
+  "id": "YOUR_KAGGLE_USERNAME/v2a-flan-t5-base-group-split-train",
+  "title": "V2A FLAN-T5-base group split - train only",
+  "code_file": "kaggle_flan_t5_base_group_split_train.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "machine_shape": "",
+  "dataset_sources": [
+    "dangthiet/vuln2action-p0-stage1",
+    "alexdannguyen/v2a-t8-group-split"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

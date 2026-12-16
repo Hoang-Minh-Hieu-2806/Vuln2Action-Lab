@@ -210,7 +210,7 @@ mapping and GUI generated-flow wiring are implemented; GUI output is labelled
 A local CPU resource measurement on 5 CVEs with the epoch-5 checkpoint is saved at
 `data/external/t5_resource_measurement.json` (mean 6,578 s/flow, beam 2, 96 new
 tokens). It is not comparable with the paper's A100 figure of 2,67 s/20 CVEs;
-FLAN-T5 and process-RSS measurement are not implemented.
+No FLAN-T5 run has been completed. A separate 20-CVE rule-based analysis measurement now records process working set; it excludes T5/lab execution and is not A100-comparable. See `reports/execution/resource-measurement-20261215.md`.
 
 The operational two-stage pipeline uses the Word2Vec/TF-IDF CAPEC selector and
 the CAPEC-conditioned T5 checkpoint, so inference never receives a gold CAPEC.
@@ -674,3 +674,8 @@ settings = load_settings()
   the retrieval corpus there is public MITRE CWE metadata.
 - Never commit secrets: `.env` is git-ignored; use `.env.example` as a template.
 - Do not point the framework at real-world systems. Ever.
+
+
+## Evidence sprint (2026-12-15)
+
+Latest phase results and follow-up commands are recorded in `reports/execution/evidence-sprint-report.md`. Full data audit and SBERT benchmark are BLOCKED by absent local sources/model; FLAN-T5-base is prepared but not run; human evaluation is NOT EVALUATED (N=0); local rule-based resource measurements are NOT COMPARABLE to A100. The current implementation-only rubric remains 47.7/100; it is not scientific reproduction percentage.

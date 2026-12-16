@@ -1,0 +1,36 @@
+{
+  "status": "NOT_EVALUATED",
+  "reviewer_count": 0,
+  "reviewers": {},
+  "overall_pooled_ratings": {
+    "correctness": {
+      "n_scored": 0,
+      "n_cannot_assess": 0,
+      "mean_1_to_5": null,
+      "normalized_rating_percent": null
+    },
+    "completeness": {
+      "n_scored": 0,
+      "n_cannot_assess": 0,
+      "mean_1_to_5": null
+    },
+    "clarity": {
+      "n_scored": 0,
+      "n_cannot_assess": 0,
+      "mean_1_to_5": null
+    },
+    "technical_consistency": {
+      "n_scored": 0,
+      "n_cannot_assess": 0,
+      "mean_1_to_5": null
+    }
+  },
+  "agreement": {
+    "method": "unweighted Cohen's kappa on correctness_1_to_5, pairwise complete cases",
+    "pairwise": [],
+    "mean_pairwise_kappa": null
+  },
+  "correctness_percent_definition": "normalized rating: mean correctness_1_to_5 / 5 * 100; this is not percent of correct cases or accuracy",
+  "source_files": [],
+  "status_note": "No reviewer sheets found; no scores were evaluated."
+}

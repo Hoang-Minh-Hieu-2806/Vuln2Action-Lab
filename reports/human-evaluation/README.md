@@ -7,6 +7,7 @@ This package contains 20 distinct CVEs selected from the T8 group-disjoint fixed
 ## Files
 
 - `pilot-dataset.csv`: CVE descriptions, CAPEC-related context, and actual T5 generated flows. It withholds reference flows for first-pass blind review.
+- `reviewer-package-hashes.json` records portable SHA-256 values after normalizing text line endings to LF; this avoids false integrity failures across Windows and Unix checkouts. Reviewer score sheets remain blank until real reviewers complete them.
 - `pilot-reference-key.csv`: CAPEC-derived reference flows. Reviewers should open this only after first-pass scores are saved.
 - `reviewer-score-sheet-template.csv`: blank 20-case sheet; make one copy per reviewer.
 - `selection-manifest.json`: selection protocol, split checks, source hashes and status.
@@ -26,3 +27,18 @@ This package contains 20 distinct CVEs selected from the T8 group-disjoint fixed
 Keep each reviewer's completed sheet separately. If only one reviewer participates, report it as **pilot evaluation — 1 reviewer**; do not call it consensus.
 
 Coordinator note: do not distribute `selection-manifest.json` before first-pass scoring; it includes the sentence-BLEU values used for stratified sampling. Share only the dataset and blank form initially. An incomplete header-only file from an aborted package-generation attempt is preserved under `reports/execution/human-eval-partial-attempt-20261214.csv`; it is not reviewer data.
+
+## Score ingestion
+
+Place one completed `reviewer-score-sheet-template.csv` copy per reviewer in `reports/human-evaluation/completed/`. Keep reviewer sheets separate, fill a score from 1 to 5 or the matching cannot-assess flag for each criterion on all 20 cases, and set the same non-empty reviewer ID on every row in that reviewer's file. Do not copy synthetic test fixtures into this directory.
+
+Validate and summarize actual submissions with:
+
+```powershell
+python scripts/ingest_human_scores.py `
+  --input-dir reports/human-evaluation/completed `
+  --out-json reports/execution/human-evaluation-results-<run-id>.json `
+  --out-report reports/execution/human-evaluation-results-<run-id>.md
+```
+
+The script refuses to overwrite results. `correctness_percent` is a normalized rating (`mean rating on a 1-to-5 scale divided by 5, then multiplied by 100`), not accuracy or the percent of CVEs judged correct. Agreement is unweighted pairwise Cohen's kappa on numeric correctness ratings. A pilot with fewer than three reviewers is not the paper's Table 6. The current score status is recorded separately as `NOT EVALUATED, N=0 reviewer`.
