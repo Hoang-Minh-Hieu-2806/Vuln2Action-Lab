@@ -18,9 +18,11 @@ def test_live_lab_declares_counterfactual_and_commands():
     assert manifest.teardown_command
 
 
-def test_remaining_labs_stay_placeholders():
+def test_all_checked_in_labs_are_ready_counterfactuals():
     for lab_id in ("cve-002", "cve-003"):
         manifest = load_lab_manifest(lab_id)
-        assert manifest.status == "placeholder"
-        assert manifest.has_patched_counterfactual is False
-        assert manifest.validation_command == []
+        assert manifest.status == "ready"
+        assert manifest.has_patched_counterfactual is True
+        assert manifest.setup_command
+        assert manifest.validation_command
+        assert manifest.teardown_command

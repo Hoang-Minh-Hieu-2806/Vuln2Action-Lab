@@ -9,12 +9,12 @@ from vuln2action.cli import main as cli_main
 from vuln2action.evidence import save_report
 
 
-def test_cli_help_labels_llm_as_stub(capsys):
+def test_cli_help_labels_llm_as_configured_api(capsys):
     with pytest.raises(SystemExit) as exc:
         cli_main(["--help"])
     assert exc.value.code == 0
     out = capsys.readouterr().out
-    assert "llm (stub)" in out
+    assert "llm (configured API)" in out
     assert "reproduction" not in out.lower()
 
 

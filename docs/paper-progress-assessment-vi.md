@@ -56,7 +56,7 @@ reproduction means here", cộng chỉ số paper.
 
 | # | Hạng mục paper | Paper | Repo | Trạng thái |
 |---|---|---|---|---|
-| 1 | Dataset tích hợp CVE/CWE/CAPEC/ExploitDB | 114.560 CVE; 28.831 CVE-CWE; 46.575 CWE-CAPEC; 915 CWE; 1.024 CAPEC | 114.560 CVE; 96.368 CVE-CWE; 1.212 cặp catalog; 969 CWE; 615 CAPEC (`docs/paper-dataset-report-vi.md`) | done, số lệch |
+| 1 | Dataset tích hợp CVE/CWE/CAPEC/ExploitDB | 114.560 CVE; 28.831 CVE-CWE; 46.575 CWE-CAPEC; 915 CWE; 1.024 CAPEC | 114.560 CVE; 96.400 CVE-CWE; 1.212 cặp catalog; 984 CWE; 615 CAPEC (full local audit) | done, số lệch |
 | 2 | Chọn CAPEC tốt nhất bằng TF-IDF và Word2Vec + cosine | 89/100 | Word2Vec 87/100, TF-IDF 86/100 (`docs/capec-selection-report-vi.md`) | done |
 | 3 | T5 hai tầng sinh flow Explore/Experiment/Exploit | 50 epoch, 80/20, BLEU 0,7589 | T5-base, 5–10 epoch, fixed test BLEU 0,1640 (`data/external/t8_full_eval_output/.../metrics.json`) | done, sai lệch lớn |
 | 4 | Map technique → ExploitDB rồi SBERT truy xuất code + threshold | Word2Vec cho mô tả; SBERT + threshold cho code | Word2Vec mô tả 665 technique → 45.538 mô tả; SBERT mô tả (`mapping/exploit.py:119`); **chưa truy xuất code** | partial |
@@ -131,7 +131,7 @@ protocol (điều kiện CAPEC dự đoán, tập flow-eligible) và repo đã c
 | C2 | Tài liệu và trung thực học thuật | 1,00 | `docs/paper-deviation-report-vi.md`, `docs/paper-reproduction.md`, mục "Cấm khi hoàn thiện báo cáo"; không nhận tái tạo đầy đủ |
 | C3 | Tái lập và demo | 0,70 | `scripts/verify_demo_freeze.py`, artifact demo cve-001, GUI có checkpoint local; nhưng checkout chỉ có demo fixture 3 CVE, dataset lớn ngoài Git, test Docker opt-in chưa chạy |
 | C4 | Hồ sơ bảo vệ | 0,90 | `docs/defense/` 4 tài liệu, `reports/defense/` 2 buổi rehearsal, `artifacts/demo/`; còn thiếu human eval và lab đầy đủ |
-| C5 | Độ phủ lab cô lập | 0,33 | `labs/cve-001` có vulnerable + patched + validator thật; `cve-002`, `cve-003` chỉ là placeholder README |
+| C5 | Độ phủ lab cô lập | 0,67 | `labs/cve-001`, `cve-002`, `cve-003` đều có vulnerable/patched counterfactual và validator thật; các lab là teaching fixtures, không phải sản phẩm bên thứ ba |
 
 ```text
 L3 = (1,00 + 1,00 + 0,70 + 0,90 + 0,33) / 5 = 0,786  → 78,6 %
@@ -172,8 +172,8 @@ FLAN-T5-base; chưa có human eval; SBERT chưa truy xuất exploit code; lab m�
   tính nhưng không phải chuẩn của paper.
 - Không chạy lại CAPEC selection, train T5 hay Docker integration; chỉ đọc
   artifact có sẵn và chạy unit test/lint trong phiên.
-- `data/processed/reproduction/` trong checkout là demo fixture; các con số 114.560
-  CVE lấy từ báo cáo + artifact ngoài Git, không kiểm tra lại toàn bộ tại đây.
+- `data/processed/reproduction/` hiện đã được build trong checkout từ các raw
+  snapshot local; raw snapshots và generated dataset vẫn là artifact lớn ngoài Git.
 - Artifact SBERT description (`flow_dataset_stage2_sbert`) không có trong
   checkout này; điểm A4 dựa trên code + báo cáo, không dựa trên file kết quả.
 - Không chấm ROUGE riêng; không tính hybrid/CAPEC-conditioned.

@@ -11,7 +11,8 @@ indexing three pieces of MITRE metadata alongside each CWE definition:
 Word and character n-gram TF-IDF scores are then combined. The character
 representation helps with morphology (``buffer``/``buffers``,
 ``ShellShock``/``shell``) while the word representation keeps the ranking
-interpretable. Neural embeddings remain an explicit stub.
+interpretable. Neural embeddings are a separate, unsupported option rather
+than a hidden fallback.
 """
 
 from __future__ import annotations

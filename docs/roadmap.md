@@ -25,13 +25,15 @@
   inference CLI, behind the existing `GenerationProvider` interface. A bounded
   run completed (120 steps, train loss 2.44, val 2.48) but output quality is not
   usable yet; see `docs/t5-training.md`. Rule-based remains the default; the
-  LLM-API provider is still a stub; evaluation is implemented in Phase 7.
+  LLM-API provider is opt-in and requires explicit endpoint configuration;
+  evaluation is implemented in Phase 7.
   Decoding controls and structural normalisation (P1.3) cut repetition from 0.60
   to 0.007 and make every output three-phase; content quality remains low and the
   training-target truncation is still unfixed (docs/generation-quality.md).
-- **Phase 5 — Docker reproduction (in progress):** `labs/cve-001` is live with
-  vulnerable/patched services and a checked-in PASS/FAIL validator; `cve-002`
-  and `cve-003` remain placeholders.
+- **Phase 5 — Docker reproduction (in progress):** `labs/cve-001`, `cve-002`,
+  and `cve-003` are live localhost-only counterfactual demos with checked-in
+  PASS/FAIL validators. They are teaching fixtures, not reproductions of real
+  third-party products.
 - **Phase 6 — Validation/evidence:** strict PASS/FAIL criteria, evidence
   schema v1, Markdown/JSON reports under `results/`.
 - **Phase 7 — Evaluation (retrieval + generation complete):** the tracked

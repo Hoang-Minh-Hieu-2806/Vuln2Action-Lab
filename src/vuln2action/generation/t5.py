@@ -51,7 +51,7 @@ def require_t5_stack() -> None:
     except ImportError as exc:  # pragma: no cover - optional dependency path
         raise T5UnavailableError(
             "The T5 generator needs the optional deep-learning extras. "
-            'Install them with: python -m pip install -e ".[t5]"'
+            'Install them with: python -m pip install -e ".[train]"'
         ) from exc
 
 
@@ -320,7 +320,7 @@ class T5Generator(GenerationProvider):
         except (OSError, ValueError) as exc:
             hint = (
                 "Set `allow_download: true` in config/models.yaml to fetch it, "
-                'or run `python -m pip install -e ".[t5]"` first.'
+                'or run `python -m pip install -e ".[train]"` first.'
             )
             raise T5UnavailableError(
                 f"Could not load T5 checkpoint {self.checkpoint!r}: {exc}. {hint}"

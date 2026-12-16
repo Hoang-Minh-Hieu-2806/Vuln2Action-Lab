@@ -46,8 +46,9 @@
    the optional `gensim` extra is absent.
 6. **Reproduction:** implement 1-3 Docker labs (`labs/cve-00x/`) with explicit
    validation scripts; wire the executor to run lab-scoped commands only.
-   `cve-001` is live (vulnerable + patched, real PASS/FAIL); `cve-002`/`003`
-   remain placeholders.
+   `cve-001`, `cve-002`, and `cve-003` are live localhost-only vulnerable +
+   patched teaching fixtures with real PASS/FAIL validators; they are not
+   reproductions of third-party products.
 7. **Validation/evidence:** reserve PASS/FAIL for lab evidence; simulations are
    labelled SIMULATED and stored with a typed report schema.
 8. **Evaluation:** the retrieval and CAPEC harnesses run on tracked benchmarks

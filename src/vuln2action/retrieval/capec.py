@@ -44,7 +44,7 @@ _CWE_ID = re.compile(r"^CWE-\d+$")
 DEFAULT_METHODS = ("tfidf", "word2vec")
 
 
-WORD2VEC_EXTRA = 'pip install -e ".[ranking]"'
+WORD2VEC_EXTRA = 'pip install -e ".[nlp]"'
 
 
 class MissingDependencyError(RuntimeError):
