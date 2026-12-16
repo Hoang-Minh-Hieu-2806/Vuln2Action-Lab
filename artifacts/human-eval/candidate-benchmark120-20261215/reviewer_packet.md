@@ -502,4 +502,3 @@ teardown: Collect evidence and stop lab — Persist logs and stop only the selec
 | Correctness |   |   |   |   |   |                          |                |               |
 | Completeness |   |   |   |   |   |                          |                |               |
 | Clarity |   |   |   |   |   |                          |                |               |
-
