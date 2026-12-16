@@ -132,6 +132,18 @@ báo `CANCEL_ACKNOWLEDGED`. `checkpoint-16000` có optimizer/scheduler/RNG
   `save_steps=500` vẫn giữ checkpoint dự phòng nếu kernel bị cancel.
 - Seed-45 test vẫn chưa chấm; giữ làm holdout cuối.
 
+## Session 6 — resume từ step 20000 → epoch 30
+
+Session 5 hoàn tất epoch 25 (`global_step=20425`, manifest COMPLETE, weights SHA-256
+`53773604…c0aa206`). Điểm resume chính xác là `checkpoint-20000`: `epoch=24,480`,
+có optimizer/scheduler/RNG.
+
+- Dataset: `ttalgies/v2a-stage1-resume-cp20000` + `ttalgies/v2a-stage1-seed45-split`.
+- Notebook: `notebooks/kaggle/t5_stage1_resume6/` — `stop_after_epoch=30`, `save_steps=500`,
+  output `/kaggle/working/t5_stage1_resume6_outputs`.
+- Ước tính: ~5,5 epoch × 817 step × ~8,6 s/step ≈ **11 h**, nằm trong **11,5 h**.
+- Seed-45 test vẫn chưa chấm; giữ làm holdout cuối.
+
 ## Nghiêm cấm
 
 - Không gọi đây là "resume từ epoch 6" hay "50 epoch hoàn thành".
