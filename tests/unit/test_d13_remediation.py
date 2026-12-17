@@ -97,7 +97,9 @@ def test_candidate_pool_preserves_canonical_contract_and_applies_status_policy(
     catalog: RelationshipCatalog,
 ) -> None:
     service = SharedCapecService(catalog)
-    cve = CveRecord(cve_id="CVE-2024-0285", description="authorization access control", cwe=["CWE-285"])
+    cve = CveRecord(
+        cve_id="CVE-2024-0285", description="authorization access control", cwe=["CWE-285"]
+    )
 
     default_mapping, _, default_payload = _resolve_capec_full(
         cve, method="direct_relationship", service=service
@@ -111,9 +113,7 @@ def test_candidate_pool_preserves_canonical_contract_and_applies_status_policy(
     }
     assert "CAPEC-5" in default_mapping.candidates
 
-    filtered_service = SharedCapecService(
-        catalog, status_policy="exclude_deprecated_obsolete"
-    )
+    filtered_service = SharedCapecService(catalog, status_policy="exclude_deprecated_obsolete")
     filtered_mapping, _, filtered_payload = _resolve_capec_full(
         cve, method="direct_relationship", service=filtered_service
     )
@@ -124,9 +124,7 @@ def test_candidate_pool_preserves_canonical_contract_and_applies_status_policy(
         "CAPEC-10",
     }
     assert "CAPEC-5" not in filtered_mapping.candidates
-    assert filtered_payload["source_provenance"]["status_policy"] == (
-        "exclude_deprecated_obsolete"
-    )
+    assert filtered_payload["source_provenance"]["status_policy"] == ("exclude_deprecated_obsolete")
 
 
 def test_candidate_pool_handles_missing_multiple_duplicate_and_ordered_cwes(
@@ -147,9 +145,7 @@ def test_candidate_pool_handles_missing_multiple_duplicate_and_ordered_cwes(
     assert {row["capec_id"] for row in selection.results} == set(expected)
     assert catalog.duplicate_count == 1
     assert "CAPEC-2" in service.candidates_for_cwes(["CWE-89"])
-    selection = service.select_for_cwes(
-        ["CWE-0", "abc"], method="direct_relationship"
-    )
+    selection = service.select_for_cwes(["CWE-0", "abc"], method="direct_relationship")
     assert selection.status == "MAPPING_UNAVAILABLE"
     assert selection.results == ()
     assert any("Ignored invalid CWE identifiers" in warning for warning in selection.warnings)
@@ -192,7 +188,9 @@ def _write_gui_dataset(root: Path, source_url: object) -> tuple[Path, Path]:
         root / "cve_capec_candidates.jsonl",
         [{"cve_id": cve.cve_id, "cwe_id": "CWE-285", "candidate_capec_ids": ["CAPEC-2"]}],
     )
-    write_jsonl(root / "cve2capec_reference.jsonl", [{"cve_id": cve.cve_id, "capec_ids": ["CAPEC-2"]}])
+    write_jsonl(
+        root / "cve2capec_reference.jsonl", [{"cve_id": cve.cve_id, "capec_ids": ["CAPEC-2"]}]
+    )
     write_json(
         root / "splits.json",
         {"train": [cve.cve_id], "validation": [], "capec_eval_100": [], "human_eval_20": []},
@@ -221,7 +219,9 @@ class _AnchorParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag == "a":
-            self.hrefs.extend(value for name, value in attrs if name == "href" and value is not None)
+            self.hrefs.extend(
+                value for name, value in attrs if name == "href" and value is not None
+            )
 
 
 @pytest.mark.parametrize(
@@ -306,16 +306,19 @@ def test_rendered_gui_only_links_validated_source_urls(
         enable_generation=False,
         enable_nvd_lookup=False,
     )
-    html = app.test_client().post("/analyze", data={"cve_id": "CVE-2024-0001"}).get_data(
-        as_text=True
+    html = (
+        app.test_client().post("/analyze", data={"cve_id": "CVE-2024-0001"}).get_data(as_text=True)
     )
     parser = _AnchorParser()
     parser.feed(html)
     if expected_href:
         assert parser.hrefs.count(source_url) == 1
-        assert "rel=\"noopener noreferrer\"" in html
+        assert 'rel="noopener noreferrer"' in html
     else:
-        assert not any(value.startswith(("javascript:", "data:", "vbscript:", "file:")) for value in parser.hrefs)
+        assert not any(
+            value.startswith(("javascript:", "data:", "vbscript:", "file:"))
+            for value in parser.hrefs
+        )
         assert "Source link unavailable" in html
         if isinstance(source_url, str):
             assert source_url not in html
@@ -345,9 +348,7 @@ def test_flask_and_fastapi_share_cwe_normalization_and_candidate_policy(
     pipeline_module = import_module("vuln2action.pipeline.analyze")
     monkeypatch.setattr(pipeline_module, "get_generator", lambda _: RuleBasedGenerator())
     monkeypatch.setattr(pipeline_module, "build_contexts_for_cve", lambda *args, **kwargs: [])
-    monkeypatch.setattr(
-        RelationshipCatalog, "load", lambda *args, **kwargs: catalog
-    )
+    monkeypatch.setattr(RelationshipCatalog, "load", lambda *args, **kwargs: catalog)
     monkeypatch.setenv("V2A_CAPEC_STATUS_POLICY", "exclude_deprecated_obsolete")
     monkeypatch.setenv("V2A_CAPEC_RANKING_METHOD", "direct_relationship")
 
@@ -392,7 +393,9 @@ def test_flask_and_fastapi_share_cwe_normalization_and_candidate_policy(
     assert api_response.status_code == 200
     fastapi_payload = api_response.json()
     assert flask_payload["capec_selection"]["ranking_method"] == "direct_relationship"
-    assert flask_payload["capec_selection"]["results"] == fastapi_payload["capec_selection"]["results"]
+    assert (
+        flask_payload["capec_selection"]["results"] == fastapi_payload["capec_selection"]["results"]
+    )
     assert fastapi_payload["capec"]["candidates"] == expected_pool
     assert "CAPEC-5" not in fastapi_payload["capec"]["candidates"]
     assert flask_payload["capec_selection"]["source_provenance"]["status_policy"] == (

@@ -61,11 +61,15 @@ class CveResolver:
         reproduction_records: dict[str, CveRecord],
         benchmark_path: str | Path,
         reproduction_source_uri: str = "data/processed/reproduction/cves.jsonl",
+        sample_records: dict[str, CveRecord] | None = None,
+        sample_source_uri: str = "data/samples/sample_cves.json",
         nvd_client: NvdClient | None = None,
         enable_nvd: bool = False,
     ) -> None:
         self.reproduction_records = reproduction_records
         self.reproduction_source_uri = reproduction_source_uri
+        self.sample_records = sample_records or {}
+        self.sample_source_uri = sample_source_uri
         self.benchmark_path = Path(benchmark_path)
         self.nvd_client = nvd_client
         self.enable_nvd = enable_nvd
@@ -121,6 +125,19 @@ class CveResolver:
                 source_record_id=requested,
                 cwe_source="CVE record",
                 resolved_at=self._now(),
+            )
+
+        sample = self.sample_records.get(requested)
+        if sample is not None:
+            return CveResolution(
+                status="RESOLVED_LOCAL",
+                cve=sample,
+                provider="local_sample_fixture",
+                source_uri=self.sample_source_uri,
+                source_record_id=requested,
+                cwe_source="SAMPLE (fake)",
+                resolved_at=self._now(),
+                message="Fake sample CVE for offline demo only.",
             )
 
         local_error = ""

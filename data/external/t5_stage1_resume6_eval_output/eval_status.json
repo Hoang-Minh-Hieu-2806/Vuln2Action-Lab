@@ -1,0 +1,10 @@
+{
+  "status": "COMPLETE",
+  "checkpoint": "/kaggle/input/datasets/ttalgies/v2a-stage1-resume6-output/final",
+  "split": "validation",
+  "target_field": "target",
+  "rows_total": 1549,
+  "rows_written": 1549,
+  "metrics": "metrics.json",
+  "predictions": "predictions.jsonl"
+}

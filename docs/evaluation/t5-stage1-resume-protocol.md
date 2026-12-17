@@ -1,5 +1,7 @@
 # Stage 1 — resume đúng từ step 3000
 
+Registry holdout duy nhất: `docs/evaluation/split-registry.md` (seed 42–45 CLOSED; không chạy lại test đã chấm).
+
 ## Điểm xuất phát
 
 Không resume từ `final/` (step 3235) vì thiếu optimizer/scheduler/RNG. Dùng
@@ -131,6 +133,57 @@ báo `CANCEL_ACKNOWLEDGED`. `checkpoint-16000` có optimizer/scheduler/RNG
 - Ước tính: ~5,4 epoch × 817 step × ~8,6 s/step ≈ **9,6 h** — nằm trong **11,5 h**.
   `save_steps=500` vẫn giữ checkpoint dự phòng nếu kernel bị cancel.
 - Seed-45 test vẫn chưa chấm; giữ làm holdout cuối.
+
+## Session 6 — resume từ step 20000 → epoch 30
+
+Session 5 hoàn tất epoch 25 (`global_step=20425`, manifest COMPLETE, weights SHA-256
+`53773604…c0aa206`). Điểm resume chính xác là `checkpoint-20000`: `epoch=24,480`,
+có optimizer/scheduler/RNG.
+
+- Dataset: `ttalgies/v2a-stage1-resume-cp20000` + `ttalgies/v2a-stage1-seed45-split`.
+- Notebook: `notebooks/kaggle/t5_stage1_resume6/` — `stop_after_epoch=30`, `save_steps=500`,
+  output `/kaggle/working/t5_stage1_resume6_outputs`.
+- Ước tính: ~5,5 epoch × 817 step × ~8,6 s/step ≈ **11 h**, nằm trong **11,5 h**.
+- Seed-45 test vẫn chưa chấm; giữ làm holdout cuối.
+
+## Kết quả session 6 (đã lấy artifact)
+
+Kernel `ttalgies/v2a-t5-stage1-resume6-only` version 1 `COMPLETE`. Artifact small files:
+`data/external/t5_stage1_resume6_output/`.
+
+- Từ step 20000 / epoch 24,4798 → **global_step 24510 / epoch 30,0**.
+- `train_runtime = 36184,35 s` (~10,1 h), `train_loss = 0,0006865` (training-fit, không phải test).
+- `final/model.safetensors` SHA-256 `cc0619fe…dab9`; manifest `status=COMPLETE`.
+- Seed-45 test (1.549 rows) đã được chấm đúng **1 lần** ở mục dưới.
+- Vẫn là 30/50 epoch — không paper-comparable.
+
+## Kết quả test seed 45 (chấm đúng 1 lần)
+
+Kernel `ttalgies/v2a-t5-stage1-resume6-eval-only` version 1 `COMPLETE`; artifact:
+`data/external/t5_stage1_resume6_eval_output/`. Cấu hình đóng băng: checkpoint epoch 30,
+`target-field=target`, 512/512, batch 4, beam 4, FP32, không `--limit`.
+
+| Metric | Giá trị |
+|---|---:|
+| BLEU | **0,1080** |
+| BLEU corpus | 0,2107 |
+| ROUGE-1 F1 | 0,3797 |
+| ROUGE-2 F1 | 0,1665 |
+| ROUGE-L F1 | **0,2601** |
+
+1.549 prediction rows / 1.549 CVE id, tất cả thuộc test seed 45 (0 train/0 val);
+56 prediction duy nhất; 1.486/1.549 có đủ 3 phase. Hash: metrics `d7a5461d…3e11acbcf`,
+predictions `8dbfb9c3…5bd53f629d2faf718a569ebc24d0da84f94ce`.
+
+Không so trực tiếp với seed 42 (0,1640) hay seed 44 (0,1390) — khác holdout. Không tune
+lại sau khi có số; đây là kết quả cuối cùng của Stage 1.
+
+## Quyết định dừng
+
+**Chốt dừng huấn luyện tại epoch 30/50.** Không resume thêm, không tune decoding/epoch/checkpoint
+để đuổi BLEU 0,7589 của paper. Lý do: quota Kaggle và ranh giới benchmark — test seed 42/43/44
+đã tiêu, seed 45 đã chấm xong một lần. Epoch 30 là trạng thái cuối cùng được bàn giao; mọi số liệu
+sau này (nếu có) chỉ được đo trên holdout chưa dùng, không được dùng để chọn cấu hình.
 
 ## Nghiêm cấm
 

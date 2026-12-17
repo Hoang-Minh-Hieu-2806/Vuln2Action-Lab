@@ -47,4 +47,12 @@ pythonpath = ["src", "."]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["notebooks"]
+extend-exclude = [
+  "notebooks",
+  "reports/exploitdb-integration/03-word2vec-mapping.md",
+  "reports/real-cve-demo/06-security-audit.md",
+  "reports/real-cve-demo/07-test-results.md",
+  "reports/real-cve-demo/08-implementation-changes.md",
+  "reports/real-cve-demo/09-demo-script-vi.md",
+  "reports/real-cve-demo/10-known-limitations.md",
+]
