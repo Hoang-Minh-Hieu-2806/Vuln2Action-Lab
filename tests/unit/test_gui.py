@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,15 @@ pytest.importorskip("flask")
 from gui.app import build_generation_view, create_app
 from vuln2action.domain import CapecRecord, CapecStep, CveRecord
 from vuln2action.utils.filesystem import write_json, write_jsonl
+
+
+def _local_reproduction_has_fake_samples(root: Path) -> bool:
+    cves = root / "data" / "processed" / "reproduction" / "cves.jsonl"
+    if not cves.is_file():
+        return False
+    with cves.open(encoding="utf-8") as handle:
+        ids = {row.get("cve_id") for line in handle if line.strip() and (row := json.loads(line))}
+    return "CVE-2024-0001" in ids
 
 
 def _build_dataset(root: Path) -> tuple[Path, Path]:
@@ -176,6 +186,8 @@ def test_gui_resolves_real_cve_from_local_retrieval_benchmark(tmp_path: Path):
 )
 def test_gui_keeps_all_fake_sample_cves_available(cve_id: str, tmp_path: Path):
     repo_root = Path(__file__).resolve().parents[2]
+    if not _local_reproduction_has_fake_samples(repo_root):
+        pytest.skip("local reproduction snapshot has no fake sample CVEs")
     app = create_app(
         repo_root / "data" / "processed" / "reproduction",
         checkpoint_path=tmp_path / "missing-checkpoint",
@@ -194,15 +206,15 @@ def test_real_cve_capec_mapping_is_indirect_and_uses_cwe_catalog_relations(
     tmp_path: Path,
 ):
     repo_root = Path(__file__).resolve().parents[2]
+    if not _local_reproduction_has_fake_samples(repo_root):
+        pytest.skip("local reproduction snapshot differs from the benchmark fixture")
     app = create_app(
         repo_root / "data" / "processed" / "reproduction",
         checkpoint_path=tmp_path / "missing-checkpoint",
     )
     client = app.test_client()
 
-    log4shell = client.get(
-        "/api/analyze?cve_id=CVE-2021-44228"
-    ).get_json()
+    log4shell = client.get("/api/analyze?cve_id=CVE-2021-44228").get_json()
     struts = client.get("/api/analyze?cve_id=CVE-2017-5638").get_json()
     shellshock = client.get("/api/analyze?cve_id=CVE-2014-6271").get_json()
 

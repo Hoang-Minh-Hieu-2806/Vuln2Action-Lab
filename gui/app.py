@@ -70,7 +70,9 @@ def _load_technique_map(path: Path) -> dict[str, dict[str, Any]]:
     return mapping
 
 
-def _load_exploitdb_semantic(path: Path) -> tuple[dict[str, list[dict[str, Any]]] | None, dict[str, Any], str]:
+def _load_exploitdb_semantic(
+    path: Path,
+) -> tuple[dict[str, list[dict[str, Any]]] | None, dict[str, Any], str]:
     """Load precomputed Word2Vec candidates with manifest-checked provenance."""
     return load_semantic_index(path)
 
@@ -265,16 +267,15 @@ def create_app(
     use_nvd = (
         enable_nvd_lookup
         if enable_nvd_lookup is not None
-        else os.environ.get("V2A_ENABLE_NVD_LOOKUP", "").strip().lower()
-        in {"1", "true", "yes"}
+        else os.environ.get("V2A_ENABLE_NVD_LOOKUP", "").strip().lower() in {"1", "true", "yes"}
     )
     resolver = CveResolver(
         reproduction_records=dataset.cves,
         reproduction_source_uri=(root / "cves.jsonl").as_posix(),
         benchmark_path=benchmark_file,
-        nvd_client=nvd_client if nvd_client is not None else (
-            NvdClient(timeout=10.0, max_retries=1) if use_nvd else None
-        ),
+        nvd_client=nvd_client
+        if nvd_client is not None
+        else (NvdClient(timeout=10.0, max_retries=1) if use_nvd else None),
         enable_nvd=use_nvd,
     )
 
@@ -419,14 +420,18 @@ def create_app(
             from vuln2action.generation.t5 import checkpoint_provenance
 
             provenance = checkpoint_provenance(checkpoint_id)
-            model_contexts = [
-                RetrievedContext(
-                    source=capec.capec_id,
-                    text=f"{capec.name}: {capec.description}",
-                    score=max(0.0, min(1.0, float(score))),
-                    backend="gui-capec-selection",
-                )
-            ] if capec else []
+            model_contexts = (
+                [
+                    RetrievedContext(
+                        source=capec.capec_id,
+                        text=f"{capec.name}: {capec.description}",
+                        score=max(0.0, min(1.0, float(score))),
+                        backend="gui-capec-selection",
+                    )
+                ]
+                if capec
+                else []
+            )
             try:
                 from vuln2action.domain import CveRecord
 
@@ -486,7 +491,9 @@ def create_app(
         response = {
             "cve_id": cve_id or "(description input)",
             "description": description,
-            "resolution": resolution.model_dump() if resolution else {
+            "resolution": resolution.model_dump()
+            if resolution
+            else {
                 "status": "DESCRIPTION_ONLY",
                 "provider": "user_input",
                 "source_uri": "",
@@ -515,10 +522,12 @@ def create_app(
                 "cwe_ids": list(cve.cwe) if cve else [],
             },
             "capec_mapping": {
-                "status": "MAPPING_UNAVAILABLE" if cve and not cwe_edges else (
-                    "PREDICTION_UNAVAILABLE" if not selected_id else "AVAILABLE"
-                ),
-                "kind": "indirect_cwe_to_capec_prediction" if cve else "description_similarity_prediction",
+                "status": "MAPPING_UNAVAILABLE"
+                if cve and not cwe_edges
+                else ("PREDICTION_UNAVAILABLE" if not selected_id else "AVAILABLE"),
+                "kind": "indirect_cwe_to_capec_prediction"
+                if cve
+                else "description_similarity_prediction",
                 "method": method,
                 "source": (
                     "CVE-keyed candidate rows and CAPEC related CWE catalogue"
@@ -539,7 +548,9 @@ def create_app(
                             }
                         ),
                     }
-                    for capec_id, cwe_ids in sorted(cwe_edges.items(), key=lambda item: capec_sort_key(item[0]))
+                    for capec_id, cwe_ids in sorted(
+                        cwe_edges.items(), key=lambda item: capec_sort_key(item[0])
+                    )
                 ],
                 "selected_capec_id": selected_id,
                 "score": score,

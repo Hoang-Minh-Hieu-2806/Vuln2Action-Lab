@@ -14,7 +14,7 @@ def benchmark(tmp_path: Path) -> Path:
         '"labels_source":"NVD 2.0 API, downloaded 2026-10-27",'
         '"cases":[{"case_id":"RET-007","cve_id":"CVE-2021-44228",'
         '"query":"Apache Log4j2 JNDI description.",'
-        '"relevant":["CWE-502","CWE-917"]}]}' ,
+        '"relevant":["CWE-502","CWE-917"]}]}',
         encoding="utf-8",
     )
     return path
@@ -35,9 +35,7 @@ class StubNvd:
 
 def test_reproduction_record_has_priority_over_benchmark(benchmark: Path):
     sample = CveRecord(cve_id="CVE-2021-44228", description="local reproduction record")
-    resolver = CveResolver(
-        reproduction_records={sample.cve_id: sample}, benchmark_path=benchmark
-    )
+    resolver = CveResolver(reproduction_records={sample.cve_id: sample}, benchmark_path=benchmark)
 
     result = resolver.resolve("cve-2021-44228")
 
@@ -77,9 +75,7 @@ def test_invalid_and_not_local_ids_do_not_call_nvd(benchmark: Path):
 
 def test_disabled_nvd_returns_not_local_without_network(benchmark: Path):
     nvd = StubNvd()
-    resolver = CveResolver(
-        reproduction_records={}, benchmark_path=benchmark, nvd_client=nvd
-    )
+    resolver = CveResolver(reproduction_records={}, benchmark_path=benchmark, nvd_client=nvd)
 
     result = resolver.resolve("CVE-2099-12345")
 

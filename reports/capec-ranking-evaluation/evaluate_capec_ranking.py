@@ -100,11 +100,17 @@ def verify_example_labels(path: Path, cases: list[dict[str, Any]]) -> dict[str, 
             # in the same complete source example; the citation may be beyond
             # the stored excerpt.
             cve_id = case.get("cve_id", "").casefold()
-            valid = valid and bool(phrase) and any(
-                phrase in full_example and cve_id in full_example
-                for full_example in examples.get(capec_id, [])
+            valid = (
+                valid
+                and bool(phrase)
+                and any(
+                    phrase in full_example and cve_id in full_example
+                    for full_example in examples.get(capec_id, [])
+                )
             )
-        verified[case["case_id"]] = "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT" if valid else "UNVERIFIED_LABEL"
+        verified[case["case_id"]] = (
+            "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT" if valid else "UNVERIFIED_LABEL"
+        )
     return verified
 
 
@@ -150,7 +156,9 @@ def rank_scores(scores: dict[str, float]) -> list[str]:
 
 
 def metric_summary(rows: list[dict[str, Any]], method: str, k_values=(3, 5)) -> dict[str, Any]:
-    eligible = [row for row in rows if row["label_verification"] == "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT"]
+    eligible = [
+        row for row in rows if row["label_verification"] == "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT"
+    ]
     reachable = [row for row in eligible if row["label_reachable"]]
     ranks: list[int] = []
     for row in eligible:
@@ -162,12 +170,31 @@ def metric_summary(rows: list[dict[str, Any]], method: str, k_values=(3, 5)) -> 
     result: dict[str, Any] = {
         "cases": len(eligible),
         "candidate_coverage_cases": sum(row["label_reachable"] for row in eligible),
-        "candidate_coverage_rate": round(sum(row["label_reachable"] for row in eligible) / len(eligible), 4) if eligible else None,
+        "candidate_coverage_rate": round(
+            sum(row["label_reachable"] for row in eligible) / len(eligible), 4
+        )
+        if eligible
+        else None,
         "unreachable_label_count": sum(row["unreachable_label_count"] for row in eligible),
         "label_count": sum(len(row["labels"]) for row in eligible),
-        "top1_correct": sum(bool(row["rankings"][method] and row["rankings"][method][0] in row["labels"]) for row in eligible),
-        "top1_rate_all_labeled": round(sum(bool(row["rankings"][method] and row["rankings"][method][0] in row["labels"]) for row in eligible) / len(eligible), 4) if eligible else None,
-        "top1_correct_reachable": sum(bool(row["rankings"][method] and row["rankings"][method][0] in row["labels"]) for row in reachable),
+        "top1_correct": sum(
+            bool(row["rankings"][method] and row["rankings"][method][0] in row["labels"])
+            for row in eligible
+        ),
+        "top1_rate_all_labeled": round(
+            sum(
+                bool(row["rankings"][method] and row["rankings"][method][0] in row["labels"])
+                for row in eligible
+            )
+            / len(eligible),
+            4,
+        )
+        if eligible
+        else None,
+        "top1_correct_reachable": sum(
+            bool(row["rankings"][method] and row["rankings"][method][0] in row["labels"])
+            for row in reachable
+        ),
         "reachable_cases": len(reachable),
         "recall": {},
         "mrr_reachable": round(mean(1 / rank for rank in ranks), 4) if ranks else None,
@@ -187,7 +214,11 @@ def metric_summary(rows: list[dict[str, Any]], method: str, k_values=(3, 5)) -> 
 def score_tie_rate(row: dict[str, Any], scores: dict[str, float], method: str) -> bool:
     ids = row["rankings"][method]
     values = [scores.get(capec_id) for capec_id in ids]
-    return any(a is not None and b is not None and abs(a - b) <= 1e-12 for i, a in enumerate(values) for b in values[i + 1 :])
+    return any(
+        a is not None and b is not None and abs(a - b) <= 1e-12
+        for i, a in enumerate(values)
+        for b in values[i + 1 :]
+    )
 
 
 def evaluate(args: argparse.Namespace) -> dict[str, Any]:
@@ -199,7 +230,9 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError(f"cannot read benchmark JSON: {exc}") from exc
     if benchmark.get("kind") != "independent":
-        raise ValueError("primary evaluator requires kind='independent'; circular benchmarks are not accepted")
+        raise ValueError(
+            "primary evaluator requires kind='independent'; circular benchmarks are not accepted"
+        )
     cases = benchmark.get("cases")
     if not isinstance(cases, list) or not cases:
         raise ValueError("benchmark must contain a nonempty cases list")
@@ -235,7 +268,9 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
             raise ValueError(f"unknown CAPEC id in case {case['case_id']}")
         current_candidates = index.candidates_for_cwes(case["cwe_ids"])
         if set(candidate_ids) != set(current_candidates):
-            raise ValueError(f"stored candidate pool differs from current CAPEC source: {case['case_id']}")
+            raise ValueError(
+                f"stored candidate pool differs from current CAPEC source: {case['case_id']}"
+            )
 
         flask_scores = flask.scores(case["query"], candidate_ids)
         fastapi_pairs = rank_candidates(case["query"], case["cwe_ids"], method="tfidf", index=index)
@@ -254,34 +289,54 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
             "unified_tfidf": rank_scores(unified_scores),
         }
         labels = list(case["capec_label"])
-        rows.append({
-            "case_id": case["case_id"],
-            "cve_id": case["cve_id"],
-            "cwe_ids": case["cwe_ids"],
-            "query": case["query"],
-            "candidates": sorted(set(candidate_ids), key=numeric_capec_key),
-            "labels": labels,
-            "label_verification": label_status[case["case_id"]],
-            "label_statuses": sorted({status.get(label, "UNKNOWN") for label in labels}),
-            "label_reachable": bool(set(labels) & set(candidate_ids)),
-            "unreachable_label_count": len(set(labels) - set(candidate_ids)),
-            "rankings": rankings,
-        })
+        rows.append(
+            {
+                "case_id": case["case_id"],
+                "cve_id": case["cve_id"],
+                "cwe_ids": case["cwe_ids"],
+                "query": case["query"],
+                "candidates": sorted(set(candidate_ids), key=numeric_capec_key),
+                "labels": labels,
+                "label_verification": label_status[case["case_id"]],
+                "label_statuses": sorted({status.get(label, "UNKNOWN") for label in labels}),
+                "label_reachable": bool(set(labels) & set(candidate_ids)),
+                "unreachable_label_count": len(set(labels) - set(candidate_ids)),
+                "rankings": rankings,
+            }
+        )
 
     metrics = {name: metric_summary(rows, name) for name in METHOD_NAMES}
     tie_rates = {}
     for method in METHOD_NAMES:
-        cases_with_ties = sum(score_tie_rate(row, score_cache[row["case_id"]][method], method) for row in rows)
-        tie_rates[method] = {"cases_with_score_ties": cases_with_ties, "cases": len(rows), "rate": round(cases_with_ties / len(rows), 4)}
+        cases_with_ties = sum(
+            score_tie_rate(row, score_cache[row["case_id"]][method], method) for row in rows
+        )
+        tie_rates[method] = {
+            "cases_with_score_ties": cases_with_ties,
+            "cases": len(rows),
+            "rate": round(cases_with_ties / len(rows), 4),
+        }
 
     status_policies = status_policy_evaluation(rows, score_cache, status)
     stability = stability_evaluation(cases, rows, score_cache, flask, index, unified)
     stratified = stratified_metrics(rows, status)
-    input_hashes = {str(path.relative_to(ROOT)): sha256(path) for path in (args.capec, args.processed_capec, args.benchmark)}
-    label_verified = sum(row["label_verification"] == "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT" for row in rows)
+    input_hashes = {
+        str(path.relative_to(ROOT)): sha256(path)
+        for path in (args.capec, args.processed_capec, args.benchmark)
+    }
+    label_verified = sum(
+        row["label_verification"] == "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT" for row in rows
+    )
     return {
         "protocol": "CAPEC-RANKING-C3-v1",
-        "dataset": {"path": str(args.benchmark.relative_to(ROOT)), "sha256": input_hashes[str(args.benchmark.relative_to(ROOT))], "cases": len(cases), "labels_verified_against_local_CAPEC_examples": label_verified, "label_source": benchmark.get("labels_source"), "candidate_source": benchmark.get("candidate_source")},
+        "dataset": {
+            "path": str(args.benchmark.relative_to(ROOT)),
+            "sha256": input_hashes[str(args.benchmark.relative_to(ROOT))],
+            "cases": len(cases),
+            "labels_verified_against_local_CAPEC_examples": label_verified,
+            "label_source": benchmark.get("labels_source"),
+            "candidate_source": benchmark.get("candidate_source"),
+        },
         "inputs_sha256": input_hashes,
         "methodology": {
             "candidate_pool": "stored pool validated equal to current CAPEC XML CWE relation expansion for every case",
@@ -300,23 +355,57 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
         "stratified_analysis": stratified,
         "stability": stability,
         "leakage_audit": leakage_audit(benchmark, cases, by_id),
-        "circular_benchmark_diagnostic": circular_benchmark_diagnostic(ROOT / "evaluation/datasets/capec_benchmark.json", index),
+        "circular_benchmark_diagnostic": circular_benchmark_diagnostic(
+            ROOT / "evaluation/datasets/capec_benchmark.json", index
+        ),
         "case_rows": rows,
     }
 
 
 def method_configurations() -> dict[str, Any]:
     return {
-        "flask_tfidf": {"implementation": "TfidfCapecSelector", "fit_scope": "all catalog CAPEC documents", "document_text": "capec_selection_text: name + description; no CAPEC ID", "query": "raw text", "vectorizer": "word TF-IDF; (1,2)-grams; sublinear_tf; project STOPWORDS; token_pattern (?u)\\b\\w+\\b", "sort": "descending cosine, numeric CAPEC ID; only positive scores returned for ranking metrics"},
-        "fastapi_tfidf": {"implementation": "rank_candidates/tfidf_cosine_scores", "fit_scope": "candidate CAPEC documents for this query", "document_text": "CAPEC ID + description with name repeated three total times", "query": "split_camel_case then project tokenize validation", "vectorizer": "word TF-IDF; (1,2)-grams; sublinear_tf; project STOPWORDS; token_pattern (?u)\\b\\w+\\b", "sort": "descending cosine, lexical CAPEC ID; zero scores omitted"},
-        "direct_relation": {"implementation": "evaluation baseline", "fit_scope": "not applicable", "document_text": "not used", "query": "not used", "score": "all direct candidates tie at 0 (no similarity score)", "sort": "numeric CAPEC ID for stable display; no relevance claim"},
-        "unified_tfidf": {"implementation": "evaluation-only independent implementation", "fit_scope": "one fixed global catalog vocabulary", "document_text": "NFKC + camel-case split + CAPEC ID + name + description", "query": "same NFKC/camel-case normalization", "vectorizer": "word TF-IDF; (1,2)-grams; sublinear_tf; project STOPWORDS; token_pattern (?u)\\b\\w+\\b", "sort": "descending cosine, numeric CAPEC ID; only positive scores returned"},
+        "flask_tfidf": {
+            "implementation": "TfidfCapecSelector",
+            "fit_scope": "all catalog CAPEC documents",
+            "document_text": "capec_selection_text: name + description; no CAPEC ID",
+            "query": "raw text",
+            "vectorizer": "word TF-IDF; (1,2)-grams; sublinear_tf; project STOPWORDS; token_pattern (?u)\\b\\w+\\b",
+            "sort": "descending cosine, numeric CAPEC ID; only positive scores returned for ranking metrics",
+        },
+        "fastapi_tfidf": {
+            "implementation": "rank_candidates/tfidf_cosine_scores",
+            "fit_scope": "candidate CAPEC documents for this query",
+            "document_text": "CAPEC ID + description with name repeated three total times",
+            "query": "split_camel_case then project tokenize validation",
+            "vectorizer": "word TF-IDF; (1,2)-grams; sublinear_tf; project STOPWORDS; token_pattern (?u)\\b\\w+\\b",
+            "sort": "descending cosine, lexical CAPEC ID; zero scores omitted",
+        },
+        "direct_relation": {
+            "implementation": "evaluation baseline",
+            "fit_scope": "not applicable",
+            "document_text": "not used",
+            "query": "not used",
+            "score": "all direct candidates tie at 0 (no similarity score)",
+            "sort": "numeric CAPEC ID for stable display; no relevance claim",
+        },
+        "unified_tfidf": {
+            "implementation": "evaluation-only independent implementation",
+            "fit_scope": "one fixed global catalog vocabulary",
+            "document_text": "NFKC + camel-case split + CAPEC ID + name + description",
+            "query": "same NFKC/camel-case normalization",
+            "vectorizer": "word TF-IDF; (1,2)-grams; sublinear_tf; project STOPWORDS; token_pattern (?u)\\b\\w+\\b",
+            "sort": "descending cosine, numeric CAPEC ID; only positive scores returned",
+        },
     }
 
 
 def status_policy_evaluation(rows, scores, statuses):
     outputs = []
-    for policy in ("exclude_deprecated_obsolete", "demote_deprecated_obsolete", "include_unweighted"):
+    for policy in (
+        "exclude_deprecated_obsolete",
+        "demote_deprecated_obsolete",
+        "include_unweighted",
+    ):
         policy_rows = []
         removed_label_cases = 0
         removed_label_count = 0
@@ -325,7 +414,9 @@ def status_policy_evaluation(rows, scores, statuses):
             labels = set(row["labels"])
             case_scores = scores[row["case_id"]]["unified_tfidf"]
             if policy == "exclude_deprecated_obsolete":
-                eligible = [cid for cid in candidates if statuses.get(cid, "UNKNOWN") not in STATUS_EXCLUDED]
+                eligible = [
+                    cid for cid in candidates if statuses.get(cid, "UNKNOWN") not in STATUS_EXCLUDED
+                ]
                 # Count only labels that were candidates before applying the
                 # status filter. Labels already unreachable due to CWE->CAPEC
                 # candidate generation are a separate coverage issue.
@@ -339,24 +430,49 @@ def status_policy_evaluation(rows, scores, statuses):
                 )
             elif policy == "demote_deprecated_obsolete":
                 eligible = candidates
-                tiers = {"Stable": 0, "Usable": 0, "Draft": 1, "UNKNOWN": 1, "Deprecated": 2, "Obsolete": 2}
+                tiers = {
+                    "Stable": 0,
+                    "Usable": 0,
+                    "Draft": 1,
+                    "UNKNOWN": 1,
+                    "Deprecated": 2,
+                    "Obsolete": 2,
+                }
                 ranked = sorted(
                     (cid for cid in eligible if case_scores.get(cid, 0.0) > 0),
-                    key=lambda cid: (tiers.get(statuses.get(cid, "UNKNOWN"), 1), -case_scores[cid], numeric_capec_key(cid)),
+                    key=lambda cid: (
+                        tiers.get(statuses.get(cid, "UNKNOWN"), 1),
+                        -case_scores[cid],
+                        numeric_capec_key(cid),
+                    ),
                 )
             else:
                 eligible = candidates
                 ranked = rank_scores(case_scores)
-            policy_rows.append({**row, "rankings": {"policy": ranked}, "labels": row["labels"], "label_reachable": bool(labels & set(eligible)), "candidate_count": len(eligible)})
+            policy_rows.append(
+                {
+                    **row,
+                    "rankings": {"policy": ranked},
+                    "labels": row["labels"],
+                    "label_reachable": bool(labels & set(eligible)),
+                    "candidate_count": len(eligible),
+                }
+            )
         metrics = metric_summary(policy_rows, "policy")
-        outputs.append({
-            "policy": policy,
-            "eligible_candidate_count_total": sum(row["candidate_count"] for row in policy_rows),
-            "mean_candidates_per_case": round(mean(row["candidate_count"] for row in policy_rows), 4),
-            "labels_removed_from_candidate_pool_cases": removed_label_cases,
-            "verified_labels_removed_from_candidate_pool": removed_label_count,
-            **metrics,
-        })
+        outputs.append(
+            {
+                "policy": policy,
+                "eligible_candidate_count_total": sum(
+                    row["candidate_count"] for row in policy_rows
+                ),
+                "mean_candidates_per_case": round(
+                    mean(row["candidate_count"] for row in policy_rows), 4
+                ),
+                "labels_removed_from_candidate_pool_cases": removed_label_cases,
+                "verified_labels_removed_from_candidate_pool": removed_label_count,
+                **metrics,
+            }
+        )
     return outputs
 
 
@@ -370,16 +486,27 @@ def stability_evaluation(cases, rows, score_cache, flask, index, unified):
             baseline = row["rankings"][method]
             for _ in range(2):
                 repeat_same &= baseline == compute_one(method, case, flask, index, unified)
-            reversed_case = {**case, "cwe_ids": list(reversed(case["cwe_ids"])), "candidates": list(reversed(case["candidates"]))}
+            reversed_case = {
+                **case,
+                "cwe_ids": list(reversed(case["cwe_ids"])),
+                "candidates": list(reversed(case["candidates"])),
+            }
             reverse_same &= baseline == compute_one(method, reversed_case, flask, index, unified)
-            duplicate_case = {**case, "candidates": case["candidates"] + case["candidates"][:1], "cwe_ids": case["cwe_ids"] + case["cwe_ids"][:1]}
+            duplicate_case = {
+                **case,
+                "candidates": case["candidates"] + case["candidates"][:1],
+                "cwe_ids": case["cwe_ids"] + case["cwe_ids"][:1],
+            }
             duplicate_same &= baseline == compute_one(method, duplicate_case, flask, index, unified)
         results[method] = {
             "three_runs_identical": repeat_same,
             "candidate_and_cwe_order_invariant": reverse_same,
             "duplicate_candidate_and_cwe_invariant": duplicate_same,
             "empty_candidate_result": compute_empty(method, flask, index, unified),
-            "invalid_and_unknown_cwe_result": index.candidates_for_cwes(["", "not-a-cwe", "CWE-99999999"]) == [],
+            "invalid_and_unknown_cwe_result": index.candidates_for_cwes(
+                ["", "not-a-cwe", "CWE-99999999"]
+            )
+            == [],
         }
     return results
 
@@ -389,7 +516,12 @@ def compute_one(method, case, flask, index, unified):
     if method == "flask_tfidf":
         return rank_scores(flask.scores(case["query"], candidates))
     if method == "fastapi_tfidf":
-        return [cid for cid, _ in rank_candidates(case["query"], case["cwe_ids"], method="tfidf", index=index)]
+        return [
+            cid
+            for cid, _ in rank_candidates(
+                case["query"], case["cwe_ids"], method="tfidf", index=index
+            )
+        ]
     if method == "direct_relation":
         return sorted(set(candidates), key=numeric_capec_key)
     return rank_scores(unified.score(case["query"], candidates))
@@ -408,15 +540,22 @@ def compute_empty(method, flask, index, unified):
 def stratified_metrics(rows, statuses):
     def summarize(subset, method="unified_tfidf"):
         return metric_summary(subset, method) if subset else {"cases": 0}
+
     buckets: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
         count = len(row["candidates"])
-        size_group = "1" if count == 1 else "2-5" if count <= 5 else "6-20" if count <= 20 else ">20"
+        size_group = (
+            "1" if count == 1 else "2-5" if count <= 5 else "6-20" if count <= 20 else ">20"
+        )
         buckets[f"candidate_count:{size_group}"].append(row)
         cwe_group = "one_cwe" if len(row["cwe_ids"]) == 1 else "multiple_cwes"
         buckets[cwe_group].append(row)
         label_statuses = row["label_statuses"]
-        status_group = "label_deprecated_or_obsolete" if any(s in STATUS_EXCLUDED for s in label_statuses) else "label_other_status"
+        status_group = (
+            "label_deprecated_or_obsolete"
+            if any(s in STATUS_EXCLUDED for s in label_statuses)
+            else "label_other_status"
+        )
         buckets[status_group].append(row)
     return {name: summarize(group) for name, group in sorted(buckets.items())}
 
@@ -427,7 +566,10 @@ def leakage_audit(benchmark, cases, documents):
     for case in cases:
         query = case["query"].casefold()
         ids += bool(re.search(r"CAPEC-\d+", query, re.IGNORECASE))
-        if any(len(record.name) >= 10 and record.name.casefold() in query for record in documents.values()):
+        if any(
+            len(record.name) >= 10 and record.name.casefold() in query
+            for record in documents.values()
+        ):
             name_matches.append(case["case_id"])
     return {
         "label_source": benchmark.get("labels_source"),
@@ -463,54 +605,146 @@ def write_outputs(output_dir: Path, report: dict[str, Any]) -> None:
     if output_dir.exists():
         raise ValueError(f"refusing to overwrite existing output directory: {output_dir}")
     output_dir.mkdir(parents=True)
-    (output_dir / "results.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (output_dir / "results.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     with (output_dir / "ranking-results.csv").open("w", newline="", encoding="utf-8") as handle:
-        fields = ["method", "cases", "candidate_coverage_cases", "top1_correct", "top1_rate_all_labeled", "recall_at_3", "recall_at_5", "mrr_reachable", "mean_rank_reachable", "median_rank_reachable"]
+        fields = [
+            "method",
+            "cases",
+            "candidate_coverage_cases",
+            "top1_correct",
+            "top1_rate_all_labeled",
+            "recall_at_3",
+            "recall_at_5",
+            "mrr_reachable",
+            "mean_rank_reachable",
+            "median_rank_reachable",
+        ]
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         for method, metrics in report["metrics"].items():
-            writer.writerow({"method": method, **{key: metrics.get(key) for key in fields[1:]}, "recall_at_3": metrics["recall"]["recall_at_3"]["rate"], "recall_at_5": metrics["recall"]["recall_at_5"]["rate"]})
+            writer.writerow(
+                {
+                    "method": method,
+                    **{key: metrics.get(key) for key in fields[1:]},
+                    "recall_at_3": metrics["recall"]["recall_at_3"]["rate"],
+                    "recall_at_5": metrics["recall"]["recall_at_5"]["rate"],
+                }
+            )
     with (output_dir / "case-level-results.csv").open("w", newline="", encoding="utf-8") as handle:
-        fields = ["case_id", "cve_id", "label_verification", "cwe_ids", "candidate_count", "labels", "label_statuses", "candidate_covered", *[f"{method}_top1" for method in METHOD_NAMES], *[f"{method}_rank" for method in METHOD_NAMES]]
+        fields = [
+            "case_id",
+            "cve_id",
+            "label_verification",
+            "cwe_ids",
+            "candidate_count",
+            "labels",
+            "label_statuses",
+            "candidate_covered",
+            *[f"{method}_top1" for method in METHOD_NAMES],
+            *[f"{method}_rank" for method in METHOD_NAMES],
+        ]
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         for row in report["case_rows"]:
             labels = set(row["labels"])
-            values = {"case_id": row["case_id"], "cve_id": row["cve_id"], "label_verification": row["label_verification"], "cwe_ids": ";".join(row["cwe_ids"]), "candidate_count": len(row["candidates"]), "labels": ";".join(row["labels"]), "label_statuses": ";".join(row["label_statuses"]), "candidate_covered": row["label_reachable"]}
+            values = {
+                "case_id": row["case_id"],
+                "cve_id": row["cve_id"],
+                "label_verification": row["label_verification"],
+                "cwe_ids": ";".join(row["cwe_ids"]),
+                "candidate_count": len(row["candidates"]),
+                "labels": ";".join(row["labels"]),
+                "label_statuses": ";".join(row["label_statuses"]),
+                "candidate_covered": row["label_reachable"],
+            }
             for method in METHOD_NAMES:
                 ranked = row["rankings"][method]
                 values[f"{method}_top1"] = ranked[0] if ranked else ""
-                values[f"{method}_rank"] = next((i for i, item in enumerate(ranked, 1) if item in labels), "")
+                values[f"{method}_rank"] = next(
+                    (i for i, item in enumerate(ranked, 1) if item in labels), ""
+                )
             writer.writerow(values)
     with (output_dir / "coverage-analysis.csv").open("w", newline="", encoding="utf-8") as handle:
-        fields = ["case_id", "cve_id", "cwe_ids", "candidate_count", "candidate_covered", "unreachable_label_count", "label_statuses", "candidate_source"]
+        fields = [
+            "case_id",
+            "cve_id",
+            "cwe_ids",
+            "candidate_count",
+            "candidate_covered",
+            "unreachable_label_count",
+            "label_statuses",
+            "candidate_source",
+        ]
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         for row in report["case_rows"]:
-            writer.writerow({"case_id": row["case_id"], "cve_id": row["cve_id"], "cwe_ids": ";".join(row["cwe_ids"]), "candidate_count": len(row["candidates"]), "candidate_covered": row["label_reachable"], "unreachable_label_count": row["unreachable_label_count"], "label_statuses": ";".join(row["label_statuses"]), "candidate_source": "direct CWE-CAPEC relation"})
-    with (output_dir / "status-policy-comparison.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer.writerow(
+                {
+                    "case_id": row["case_id"],
+                    "cve_id": row["cve_id"],
+                    "cwe_ids": ";".join(row["cwe_ids"]),
+                    "candidate_count": len(row["candidates"]),
+                    "candidate_covered": row["label_reachable"],
+                    "unreachable_label_count": row["unreachable_label_count"],
+                    "label_statuses": ";".join(row["label_statuses"]),
+                    "candidate_source": "direct CWE-CAPEC relation",
+                }
+            )
+    with (output_dir / "status-policy-comparison.csv").open(
+        "w", newline="", encoding="utf-8"
+    ) as handle:
         policies = report["status_policy_comparison"]
         fields = list(policies[0]) if policies else []
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         for row in policies:
-            writer.writerow({key: json.dumps(value) if isinstance(value, (dict, list)) else value for key, value in row.items()})
+            writer.writerow(
+                {
+                    key: json.dumps(value) if isinstance(value, (dict, list)) else value
+                    for key, value in row.items()
+                }
+            )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--benchmark", type=Path, default=ROOT / "evaluation/datasets/capec_independent.json")
+    parser.add_argument(
+        "--benchmark", type=Path, default=ROOT / "evaluation/datasets/capec_independent.json"
+    )
     parser.add_argument("--capec", type=Path, default=ROOT / "data/raw/capec/capec_latest.xml")
-    parser.add_argument("--processed-capec", type=Path, default=ROOT / "data/processed/reproduction/capec.json")
-    parser.add_argument("--output-dir", type=Path, help="New directory for JSON/CSV outputs; existing directory is rejected")
+    parser.add_argument(
+        "--processed-capec", type=Path, default=ROOT / "data/processed/reproduction/capec.json"
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        help="New directory for JSON/CSV outputs; existing directory is rejected",
+    )
     args = parser.parse_args()
     try:
         report = evaluate(args)
         if args.output_dir:
             write_outputs(args.output_dir, report)
-            print(json.dumps({"output_dir": str(args.output_dir), "metrics": report["metrics"], "stability": report["stability"]}, indent=2))
+            print(
+                json.dumps(
+                    {
+                        "output_dir": str(args.output_dir),
+                        "metrics": report["metrics"],
+                        "stability": report["stability"],
+                    },
+                    indent=2,
+                )
+            )
         else:
-            print(json.dumps({key: value for key, value in report.items() if key != "case_rows"}, indent=2, ensure_ascii=False))
+            print(
+                json.dumps(
+                    {key: value for key, value in report.items() if key != "case_rows"},
+                    indent=2,
+                    ensure_ascii=False,
+                )
+            )
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.error(str(exc))
     return 0

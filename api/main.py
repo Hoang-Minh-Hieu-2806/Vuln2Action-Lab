@@ -43,7 +43,9 @@ def create_app():
         "yes",
     }
     exploitdb_metadata_path = repo_root / "data" / "external" / "exploitdb" / "metadata.jsonl"
-    exploitdb_semantic_path = repo_root / "data" / "processed" / "exploitdb_mapping" / "technique_edb_word2vec.jsonl"
+    exploitdb_semantic_path = (
+        repo_root / "data" / "processed" / "exploitdb_mapping" / "technique_edb_word2vec.jsonl"
+    )
     application.state.exploitdb_direct_mapper = DirectCveMapper.from_jsonl(exploitdb_metadata_path)
     (
         application.state.exploitdb_semantic_index,
@@ -56,12 +58,14 @@ def create_app():
         try:
             capec_rows = json.loads(capec_path.read_text(encoding="utf-8"))
             application.state.exploitdb_capec_techniques = {
-                str(row.get("capec_id") or ""): sorted({
-                    str(technique).strip()
-                    for step in row.get("execution_flow", [])
-                    for technique in step.get("techniques", [])
-                    if str(technique).strip()
-                })
+                str(row.get("capec_id") or ""): sorted(
+                    {
+                        str(technique).strip()
+                        for step in row.get("execution_flow", [])
+                        for technique in step.get("techniques", [])
+                        if str(technique).strip()
+                    }
+                )
                 for row in capec_rows
                 if row.get("capec_id")
             }

@@ -86,8 +86,7 @@ class CveResolver:
             cwe_ids = [
                 value.strip().upper()
                 for value in (relevant if isinstance(relevant, list) else [])
-                if isinstance(value, str)
-                and re.fullmatch(r"CWE-\d+", value.strip(), re.IGNORECASE)
+                if isinstance(value, str) and re.fullmatch(r"CWE-\d+", value.strip(), re.IGNORECASE)
             ]
             record = CveRecord(cve_id=cve_id, description=summary, cwe=cwe_ids)
             records[cve_id] = (record, case, label_source or description)
@@ -123,9 +122,7 @@ class CveResolver:
             benchmark = None
         if benchmark is not None:
             record, case, label_source = benchmark
-            match = re.search(
-                r"downloaded\s+(\d{4}-\d{2}-\d{2})", label_source, re.IGNORECASE
-            )
+            match = re.search(r"downloaded\s+(\d{4}-\d{2}-\d{2})", label_source, re.IGNORECASE)
             return CveResolution(
                 status="RESOLVED_LOCAL",
                 cve=record,
@@ -186,7 +183,8 @@ class CveResolver:
             provider="local_retrieval_benchmark" if local_error else "",
             source_uri=self.benchmark_path.as_posix() if local_error else "",
             resolved_at=self._now(),
-            message=local_error or (
+            message=local_error
+            or (
                 f"{requested} is not in the local reproduction dataset or local retrieval benchmark. "
                 "Optional NVD lookup is disabled."
             ),
