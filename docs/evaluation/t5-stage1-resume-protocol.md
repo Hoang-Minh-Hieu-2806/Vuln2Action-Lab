@@ -152,14 +152,35 @@ Kernel `ttalgies/v2a-t5-stage1-resume6-only` version 1 `COMPLETE`. Artifact smal
 - Từ step 20000 / epoch 24,4798 → **global_step 24510 / epoch 30,0**.
 - `train_runtime = 36184,35 s` (~10,1 h), `train_loss = 0,0006865` (training-fit, không phải test).
 - `final/model.safetensors` SHA-256 `cc0619fe…dab9`; manifest `status=COMPLETE`.
-- Seed-45 test (1.549 rows) **chưa được chấm**; chưa có BLEU/ROUGE cho epoch 30.
+- Seed-45 test (1.549 rows) đã được chấm đúng **1 lần** ở mục dưới.
 - Vẫn là 30/50 epoch — không paper-comparable.
+
+## Kết quả test seed 45 (chấm đúng 1 lần)
+
+Kernel `ttalgies/v2a-t5-stage1-resume6-eval-only` version 1 `COMPLETE`; artifact:
+`data/external/t5_stage1_resume6_eval_output/`. Cấu hình đóng băng: checkpoint epoch 30,
+`target-field=target`, 512/512, batch 4, beam 4, FP32, không `--limit`.
+
+| Metric | Giá trị |
+|---|---:|
+| BLEU | **0,1080** |
+| BLEU corpus | 0,2107 |
+| ROUGE-1 F1 | 0,3797 |
+| ROUGE-2 F1 | 0,1665 |
+| ROUGE-L F1 | **0,2601** |
+
+1.549 prediction rows / 1.549 CVE id, tất cả thuộc test seed 45 (0 train/0 val);
+56 prediction duy nhất; 1.486/1.549 có đủ 3 phase. Hash: metrics `d7a5461d…3e11acbcf`,
+predictions `8dbfb9c3…5bd53f629d2faf718a569ebc24d0da84f94ce`.
+
+Không so trực tiếp với seed 42 (0,1640) hay seed 44 (0,1390) — khác holdout. Không tune
+lại sau khi có số; đây là kết quả cuối cùng của Stage 1.
 
 ## Quyết định dừng
 
 **Chốt dừng huấn luyện tại epoch 30/50.** Không resume thêm, không tune decoding/epoch/checkpoint
 để đuổi BLEU 0,7589 của paper. Lý do: quota Kaggle và ranh giới benchmark — test seed 42/43/44
-đã tiêu, seed 45 giữ làm holdout cuối.epoch 30 là trạng thái cuối cùng được bàn giao; mọi số liệu
+đã tiêu, seed 45 đã chấm xong một lần. Epoch 30 là trạng thái cuối cùng được bàn giao; mọi số liệu
 sau này (nếu có) chỉ được đo trên holdout chưa dùng, không được dùng để chọn cấu hình.
 
 ## Nghiêm cấm

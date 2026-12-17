@@ -119,7 +119,7 @@ Freeze independent set tại `docs/evaluation/capec-independent-freeze.md`
 | GUI generated-flow | Đã nối checkpoint T8 local `data/external/t8_checkpoint/final`, smoke test `status=generated`, đủ 3 phase | Nhãn "observed generated – chưa validated"; demo freeze vẫn SIMULATED/reference-only |
 | T8 fixed test | Sentence BLEU 0,1640, corpus BLEU 0,2581, ROUGE-1 F1 0,4036, ROUGE-2 F1 0,1923, ROUGE-L F1 0,2808 | 8.303 CVE, không trùng nhóm với train hoặc validation theo manifest, 5 epoch trên 2×T4 |
 | Stage 1 resume fixed test (mới) | BLEU 0,1390; ROUGE-1 F1 0,3976; ROUGE-2 F1 0,1557; ROUGE-L F1 0,2563; 5.352 rows | Resume đúng từ step 3000 → epoch 10, test seed 44 khác T8 seed 42 → **không so trực tiếp**; không paper-comparable |
-| **Checkpoint cuối — epoch 30/50** | `global_step=24510`, weights SHA-256 `cc0619fe…dab9`, `train_loss=0,0006865` | **Chốt dừng tại epoch 30**, không resume/tune thêm; chưa có test metric seed 45; không paper-comparable |
+| **Checkpoint cuối — epoch 30/50** | `global_step=24510`, weights SHA-256 `cc0619fe…dab9`, `train_loss=0,0006865`; **test seed 45: BLEU 0,1080 / ROUGE-L F1 0,2601 (1.549 rows)** | **Chốt dừng tại epoch 30**, test chấm đúng 1 lần; không resume/tune thêm; không paper-comparable |
 | Group-split validation (lần chạy nhầm) | BLEU 0,2033; ROUGE-L F1 0,2895; 5.736 rows | Do notebook cũ ghi cả 3 split; **không phải test**, chỉ để đối chiếu |
 
 ## 12. Human evaluation
@@ -158,8 +158,8 @@ Không gọi là 3 chuyên gia, không tái tạo Table 6 của paper.
 ## 15. Future work
 
 **Stage 1 đã chốt dừng ở epoch 30/50** — không resume, không tune để đuổi 0,7589.
-Việc còn lại: eval test seed 45 cho checkpoint cuối (nếu cần số), human eval 3 reviewer,
-FLAN-T5 + đo tài nguyên. SBERT mapping, GUI generated-flow và Stage 2 đã có kết quả
+Việc còn lại: human eval 3 reviewer, FLAN-T5 + đo tài nguyên. Test seed 45 đã chấm xong
+(BLEU 0,1080), không tune lại. SBERT mapping, GUI generated-flow và Stage 2 đã có kết quả
 observed; phần còn thiếu của §2.4 là retrieve code từ ExploitDB. Lab `cve-002/003`
 chỉ làm nếu còn thời gian.
 
