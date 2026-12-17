@@ -186,8 +186,6 @@ def test_gui_resolves_real_cve_from_local_retrieval_benchmark(tmp_path: Path):
 )
 def test_gui_keeps_all_fake_sample_cves_available(cve_id: str, tmp_path: Path):
     repo_root = Path(__file__).resolve().parents[2]
-    if not _local_reproduction_has_fake_samples(repo_root):
-        pytest.skip("local reproduction snapshot has no fake sample CVEs")
     app = create_app(
         repo_root / "data" / "processed" / "reproduction",
         checkpoint_path=tmp_path / "missing-checkpoint",
@@ -197,7 +195,7 @@ def test_gui_keeps_all_fake_sample_cves_available(cve_id: str, tmp_path: Path):
     payload = response.get_json()
 
     assert response.status_code == 200
-    assert payload["resolution"]["provider"] == "local_reproduction_dataset"
+    assert payload["resolution"]["provider"] == "local_sample_fixture"
     assert payload["resolution"]["source_record_id"] == cve_id
     assert payload["description"].startswith("SAMPLE (fake):")
 

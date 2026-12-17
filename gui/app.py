@@ -33,6 +33,7 @@ from flask import Flask, jsonify, render_template, request
 from vuln2action.connectors.catalog import parse_cpe
 from vuln2action.connectors.cve_resolution import CveResolver
 from vuln2action.connectors.nvd import NvdClient
+from vuln2action.connectors.samples import load_sample_cves
 from vuln2action.domain import EvidenceBundle
 from vuln2action.exploitdb import DirectCveMapper, build_exploitdb_view, load_semantic_index
 from vuln2action.generation.flow_dataset import PHASES, phase_steps
@@ -226,6 +227,7 @@ def create_app(
     enable_nvd_lookup: bool | None = None,
     exploitdb_metadata_path: str | Path | None = None,
     exploitdb_semantic_path: str | Path | None = None,
+    sample_cves_path: str | Path | None = None,
 ) -> Flask:
     root = Path(dataset_dir)
     try:
@@ -264,6 +266,16 @@ def create_app(
         if benchmark_path is not None
         else _ROOT / "evaluation" / "datasets" / "retrieval_benchmark.json"
     )
+    sample_file = (
+        Path(sample_cves_path)
+        if sample_cves_path is not None
+        else _ROOT / "data" / "samples" / "sample_cves.json"
+    )
+    sample_records = (
+        {record.cve_id: record for record in load_sample_cves(sample_file)}
+        if sample_file.is_file()
+        else {}
+    )
     use_nvd = (
         enable_nvd_lookup
         if enable_nvd_lookup is not None
@@ -272,6 +284,8 @@ def create_app(
     resolver = CveResolver(
         reproduction_records=dataset.cves,
         reproduction_source_uri=(root / "cves.jsonl").as_posix(),
+        sample_records=sample_records,
+        sample_source_uri=sample_file.as_posix(),
         benchmark_path=benchmark_file,
         nvd_client=nvd_client
         if nvd_client is not None
@@ -412,7 +426,8 @@ def create_app(
                 "T5 checkpoint and generated-flow wiring are not available in this "
                 "read-only GUI. Only the CAPEC reference flow is shown."
             ),
-            reference_is_sample=not bool(cve_id),
+            reference_is_sample=not bool(cve_id)
+            or (resolution is not None and resolution.provider == "local_sample_fixture"),
         )
         if generator is not None:
             checkpoint_id = getattr(generator, "checkpoint", None)
