@@ -1,0 +1,13 @@
+{
+  "canonical_records": 615,
+  "legacy_fastapi_records": 615,
+  "processed_flask_records": 615,
+  "fastapi_metadata_differences": [
+    "CAPEC-430",
+    "CAPEC-431",
+    "CAPEC-432"
+  ],
+  "flask_metadata_differences": [],
+  "processed_only": [],
+  "canonical_only": []
+}

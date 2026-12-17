@@ -13,6 +13,7 @@ from requests import RequestException
 
 from vuln2action.connectors.nvd import NvdClient, parse_nvd_cve
 from vuln2action.domain import CveRecord
+from vuln2action.utils.filesystem import repo_path
 
 _CVE_ID = re.compile(r"^CVE-\d{4}-\d{4,}$", re.IGNORECASE)
 
@@ -30,11 +31,17 @@ class CveResolution:
     message: str = ""
 
     def model_dump(self) -> dict[str, Any]:
+        source_uri = self.source_uri
+        if source_uri and Path(source_uri).is_absolute():
+            try:
+                source_uri = Path(source_uri).resolve().relative_to(repo_path().resolve()).as_posix()
+            except ValueError:
+                source_uri = "configured local CVE snapshot"
         return {
             "status": self.status,
             "cve": self.cve.model_dump(mode="json") if self.cve else None,
             "provider": self.provider,
-            "source_uri": self.source_uri,
+            "source_uri": source_uri,
             "source_record_id": self.source_record_id,
             "source_snapshot": self.source_snapshot,
             "cwe_source": self.cwe_source,

@@ -1,0 +1,53 @@
+$ python -m ruff check src/vuln2action/mapping/shared_capec.py src/vuln2action/pipeline/analyze.py src/vuln2action/connectors/cve_resolution.py api/main.py api/routes/analysis.py gui/app.py tests/unit/test_capec_closure.py tests/unit/test_capec_data_integrity.py tests/unit/test_capec_legacy_frozen.py tests/unit/test_capec_shared_api_contract.py tests/unit/test_shared_capec_service.py tests/unit/test_gui.py reports/capec-shared-service/c41-freeze-legacy.py reports/capec-shared-service/c41-run-regression.py reports/capec-shared-service/c41-verify-manifest.py
+All checks passed!
+
+exit_code=0
+
+$ git diff --check
+
+exit_code=0
+
+$ git branch --show-current
+main
+
+exit_code=0
+
+$ git rev-parse HEAD
+407dc05f692b990e7067f94cdfd6cfe00050ae36
+
+exit_code=0
+
+$ git status --short
+ M api/main.py
+ M api/routes/analysis.py
+ M gui/app.py
+ M src/vuln2action/connectors/cve_resolution.py
+ M src/vuln2action/pipeline/analyze.py
+ M tests/unit/test_gui.py
+?? .tmp/
+?? reports/capec-ranking-evaluation/results-final/
+?? reports/capec-ranking-evaluation/results-run1.json
+?? reports/capec-ranking-evaluation/results-run2.json
+?? reports/capec-ranking-evaluation/results/
+?? reports/capec-shared-service/
+?? reports/gui-ux-audit/
+?? src/vuln2action/mapping/shared_capec.py
+?? tests/fixtures/capec_c41_legacy.json
+?? tests/unit/test_capec_closure.py
+?? tests/unit/test_capec_data_integrity.py
+?? tests/unit/test_capec_legacy_frozen.py
+?? tests/unit/test_capec_shared_api_contract.py
+?? tests/unit/test_shared_capec_service.py
+
+exit_code=0
+
+$ git diff --stat
+ api/main.py                                  |  25 +++
+ api/routes/analysis.py                       |  53 ++++++-
+ gui/app.py                                   | 220 +++++++++++++--------------
+ src/vuln2action/connectors/cve_resolution.py |   9 +-
+ src/vuln2action/pipeline/analyze.py          |  90 ++++++++---
+ tests/unit/test_gui.py                       |  14 +-
+ 6 files changed, 263 insertions(+), 148 deletions(-)
+
+exit_code=0

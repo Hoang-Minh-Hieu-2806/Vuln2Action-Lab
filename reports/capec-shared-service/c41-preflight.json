@@ -1,0 +1,28 @@
+{
+  "head": "407dc05f692b990e7067f94cdfd6cfe00050ae36",
+  "status": " M api/main.py\n M api/routes/analysis.py\n M gui/app.py\n M src/vuln2action/pipeline/analyze.py\n M tests/unit/test_gui.py\n?? reports/capec-ranking-evaluation/results-final/\n?? reports/capec-ranking-evaluation/results-run1.json\n?? reports/capec-ranking-evaluation/results-run2.json\n?? reports/capec-ranking-evaluation/results/\n?? reports/capec-shared-service/\n?? reports/gui-ux-audit/\n?? src/vuln2action/mapping/shared_capec.py\n?? tests/unit/test_capec_shared_api_contract.py\n?? tests/unit/test_shared_capec_service.py\n",
+  "hashes": {
+    "reports\\capec-shared-service\\00-preflight.md": "b189955bcd511d86c86bdccf44b21a33cd02e30343ff325042a20dcee1f870bd",
+    "reports\\capec-shared-service\\01-current-architecture.md": "2c851295e5f0dd72180ccd29ece6995ac92927eaabc6f95182c88dbeeadc8dba",
+    "reports\\capec-shared-service\\02-shared-service-design.md": "e33c4c551704cfbd1dd938737742fe0111122155178c24493135781b32e56567",
+    "reports\\capec-shared-service\\03-relationship-provider.md": "d13ed64f68cb79db6bea3b72e4f0707caa0db6ba3637a2426658fe531474604f",
+    "reports\\capec-shared-service\\04-candidate-generator.md": "ed7c2a02638b0a82b0345a13233ebe8cc5aaadb434e9ea0372f5177cc276653b",
+    "reports\\capec-shared-service\\05-ranking-strategies.md": "f1b1938cd8f457c9859885b98f348ea06f8a359dec264c3b66c2a8f21f9db5cb",
+    "reports\\capec-shared-service\\06-response-contract.md": "40d6d9bfb46012d60ebce94003425a1c201d4da0c241ea2c0f62a952a93cc562",
+    "reports\\capec-shared-service\\07-flask-migration.md": "39c37a666ae19b3e3fde6940a4f8e6181fa67133611446031c43e78bba9ff53f",
+    "reports\\capec-shared-service\\08-fastapi-migration.md": "4f7be5d0be3f20b5f0b0d29d64d5ce267e13e322e0a0137810b7be167ff11074",
+    "reports\\capec-shared-service\\09-test-results.md": "9304647288e9a54b247388915c6e5fb4c53c27dd6cabbcf0a9722e47ffd5def4",
+    "reports\\capec-shared-service\\10-backward-compatibility.md": "b3baaf7dbf08d55c5ab7f33da236eac64ed876413fd32d9c49466e23ec0aebdb",
+    "reports\\capec-shared-service\\11-rollback-plan.md": "35e622856566bdb5857b207f9e79c2d6fcc21be225f0eff5a658801588871152",
+    "reports\\capec-shared-service\\12-security-and-data-integrity.md": "857b80c27ff99e780eb8fc4effd5ed2f233b1addd29d69289fdb1e7c2fe14087",
+    "reports\\capec-shared-service\\13-final-audit.md": "f6fea4f84443ea3cec5a030a5614125aee79939e9bc8ed8d3862c9d2e77859a8",
+    "reports\\capec-shared-service\\manifest.json": "d1a85dfec4896ab08f535afb8d2f43f73bc45e70b2f054d99bd95ee971e18222",
+    "src\\vuln2action\\mapping\\shared_capec.py": "756fb1c1130863c1492822ca548ec05e4c074049beac3cf7e89b420f5a6dbf56",
+    "tests\\unit\\test_capec_shared_api_contract.py": "1978b9a1782b100398507dd77312749bee3e8371cf8c56840b4e0e2e03b18500",
+    "api\\main.py": "29282d0f97972b7c62fb597e089789b4ec671129897dc040c90a722cd0118b44",
+    "api\\routes\\analysis.py": "b0816fb3d1314bde8dba14c69439310a677626b101eec4a51b25f6c77840e0a7",
+    "gui\\app.py": "26d01209662d46e53c98f64ad0a0e6a23536e2f71ed49fecc20dbb823efc6396",
+    "src\\vuln2action\\pipeline\\analyze.py": "2bc071d1154a7d768913f74587388e146888b5bdf181514e91be9e29a26d84fd",
+    "tests\\unit\\test_gui.py": "ee8f1f19d2752f5d6177abfb3f1aa0cd389e97dc2f3d4826bb15ab05ed2ba3b8"
+  }
+}

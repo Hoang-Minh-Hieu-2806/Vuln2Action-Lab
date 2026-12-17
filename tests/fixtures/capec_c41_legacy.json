@@ -1,0 +1,458 @@
+{
+  "revision": "407dc05f692b990e7067f94cdfd6cfe00050ae36",
+  "source_hashes": {
+    "src/vuln2action/mapping/corpus.py": "09e90b05387e6d89e92d6d6d6d04da753e3cf42ccd25c51099b79571e0e2ab3e",
+    "src/vuln2action/mapping/ranking.py": "d9766f2ce4e705b634a4c36820fb69f6061b91b0a973039fa186ab577ad88ae5",
+    "src/vuln2action/retrieval/text.py": "568a320a741615f91f6a76eeb103421ceb053b5533c760fde134b779da3ea263",
+    "src/vuln2action/mapping/tfidf.py": "252b25dbdc702a92045f71fbb72487593acc90bb2fe7691d1075170476c1ced0",
+    "src/vuln2action/retrieval/capec.py": "624b98af3f560a84f0fb545c313e5d6dd542466aee63838e19cc30bf6574ee7e",
+    "reports/capec-ranking-evaluation/evaluate_capec_ranking.py": "d299b21b29fdee68216a29fe2f4d814dd5ddb757c692965a7f4b038ee4b1ea00"
+  },
+  "records": {
+    "CAPEC-2": {
+      "capec_id": "CAPEC-2",
+      "name": "SQL Injection",
+      "description": "queryManipulation SQL commands",
+      "abstraction": "",
+      "parent_ids": [],
+      "related_cwe_ids": [
+        "CWE-89"
+      ],
+      "execution_flow": []
+    },
+    "CAPEC-10": {
+      "capec_id": "CAPEC-10",
+      "name": "SQL Injection",
+      "description": "queryManipulation SQL commands",
+      "abstraction": "",
+      "parent_ids": [],
+      "related_cwe_ids": [
+        "CWE-89"
+      ],
+      "execution_flow": []
+    },
+    "CAPEC-11": {
+      "capec_id": "CAPEC-11",
+      "name": "Missing description",
+      "description": "",
+      "abstraction": "",
+      "parent_ids": [],
+      "related_cwe_ids": [
+        "CWE-89"
+      ],
+      "execution_flow": []
+    },
+    "CAPEC-99": {
+      "capec_id": "CAPEC-99",
+      "name": "Background query",
+      "description": "SQL injection unrelated corpus document",
+      "abstraction": "",
+      "parent_ids": [],
+      "related_cwe_ids": [
+        "CWE-20"
+      ],
+      "execution_flow": []
+    }
+  },
+  "cases": [
+    {
+      "query": "SQL injection",
+      "cwes": [
+        "CWE-89",
+        "CWE-89"
+      ],
+      "candidates": [
+        "CAPEC-10",
+        "CAPEC-11",
+        "CAPEC-2"
+      ],
+      "scores": {
+        "flask_tfidf_legacy": {
+          "CAPEC-10": 0.6032011087609915,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.6032011087609915
+        },
+        "fastapi_tfidf_legacy": {
+          "CAPEC-2": 0.7275708335669908,
+          "CAPEC-10": 0.7275708335669907
+        },
+        "unified_tfidf": {
+          "CAPEC-2": 0.4440908888169356,
+          "CAPEC-10": 0.4440908888169356,
+          "CAPEC-11": 0.0
+        },
+        "direct_relationship": {
+          "CAPEC-10": 0.0,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.0
+        }
+      },
+      "legacy_fastapi_positive_order": [
+        "CAPEC-2",
+        "CAPEC-10"
+      ]
+    },
+    {
+      "query": "SQL injection",
+      "cwes": [],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "SQL injection",
+      "cwes": [
+        "CWE-99999"
+      ],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "queryManipulation",
+      "cwes": [
+        "CWE-89",
+        "CWE-89"
+      ],
+      "candidates": [
+        "CAPEC-10",
+        "CAPEC-11",
+        "CAPEC-2"
+      ],
+      "scores": {
+        "flask_tfidf_legacy": {
+          "CAPEC-10": 0.3494323064453119,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.3494323064453119
+        },
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {
+          "CAPEC-2": 0.41921826688659297,
+          "CAPEC-10": 0.41921826688659297,
+          "CAPEC-11": 0.0
+        },
+        "direct_relationship": {
+          "CAPEC-10": 0.0,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.0
+        }
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "queryManipulation",
+      "cwes": [],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "queryManipulation",
+      "cwes": [
+        "CWE-99999"
+      ],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "ＳＱＬ injection",
+      "cwes": [
+        "CWE-89",
+        "CWE-89"
+      ],
+      "candidates": [
+        "CAPEC-10",
+        "CAPEC-11",
+        "CAPEC-2"
+      ],
+      "scores": {
+        "flask_tfidf_legacy": {
+          "CAPEC-10": 0.2828955675136433,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.2828955675136433
+        },
+        "fastapi_tfidf_legacy": {
+          "CAPEC-2": 0.4017075837308423,
+          "CAPEC-10": 0.40170758373084225
+        },
+        "unified_tfidf": {
+          "CAPEC-2": 0.4440908888169356,
+          "CAPEC-10": 0.4440908888169356,
+          "CAPEC-11": 0.0
+        },
+        "direct_relationship": {
+          "CAPEC-10": 0.0,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.0
+        }
+      },
+      "legacy_fastapi_positive_order": [
+        "CAPEC-2",
+        "CAPEC-10"
+      ]
+    },
+    {
+      "query": "ＳＱＬ injection",
+      "cwes": [],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "ＳＱＬ injection",
+      "cwes": [
+        "CWE-99999"
+      ],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "",
+      "cwes": [
+        "CWE-89",
+        "CWE-89"
+      ],
+      "candidates": [
+        "CAPEC-10",
+        "CAPEC-11",
+        "CAPEC-2"
+      ],
+      "scores": {
+        "flask_tfidf_legacy": {
+          "CAPEC-10": 0.0,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.0
+        },
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {
+          "CAPEC-10": 0.0,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.0
+        }
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "",
+      "cwes": [],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "",
+      "cwes": [
+        "CWE-99999"
+      ],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "the and",
+      "cwes": [
+        "CWE-89",
+        "CWE-89"
+      ],
+      "candidates": [
+        "CAPEC-10",
+        "CAPEC-11",
+        "CAPEC-2"
+      ],
+      "scores": {
+        "flask_tfidf_legacy": {
+          "CAPEC-10": 0.0,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.0
+        },
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {
+          "CAPEC-10": 0.0,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.0
+        }
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "the and",
+      "cwes": [],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "the and",
+      "cwes": [
+        "CWE-99999"
+      ],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "???",
+      "cwes": [
+        "CWE-89",
+        "CWE-89"
+      ],
+      "candidates": [
+        "CAPEC-10",
+        "CAPEC-11",
+        "CAPEC-2"
+      ],
+      "scores": {
+        "flask_tfidf_legacy": {
+          "CAPEC-10": 0.0,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.0
+        },
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {
+          "CAPEC-10": 0.0,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.0
+        }
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "???",
+      "cwes": [],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "???",
+      "cwes": [
+        "CWE-99999"
+      ],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "unknownzz",
+      "cwes": [
+        "CWE-89",
+        "CWE-89"
+      ],
+      "candidates": [
+        "CAPEC-10",
+        "CAPEC-11",
+        "CAPEC-2"
+      ],
+      "scores": {
+        "flask_tfidf_legacy": {
+          "CAPEC-10": 0.0,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.0
+        },
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {
+          "CAPEC-2": 0.0,
+          "CAPEC-10": 0.0,
+          "CAPEC-11": 0.0
+        },
+        "direct_relationship": {
+          "CAPEC-10": 0.0,
+          "CAPEC-11": 0.0,
+          "CAPEC-2": 0.0
+        }
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "unknownzz",
+      "cwes": [],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    },
+    {
+      "query": "unknownzz",
+      "cwes": [
+        "CWE-99999"
+      ],
+      "candidates": [],
+      "scores": {
+        "flask_tfidf_legacy": {},
+        "fastapi_tfidf_legacy": {},
+        "unified_tfidf": {},
+        "direct_relationship": {}
+      },
+      "legacy_fastapi_positive_order": []
+    }
+  ]
+}

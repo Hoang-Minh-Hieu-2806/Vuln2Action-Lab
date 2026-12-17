@@ -1,8 +1,11 @@
 """Local Flask GUI for CVE -> CAPEC -> execution flow inspection.
 
 The GUI is read-only: it loads local dataset tables, runs lexical/semantic
-selection, and displays CAPEC/ExploitDB descriptions. It never executes exploit
-code. Bind it to 127.0.0.1 only.
+selection, and displays CAPEC/ExploitDB metadata and descriptions. Raw PoC
+snippets are never rendered in HTML and no exploit code is executed. The
+default mode is reference-only; T5 generation runs only when explicitly
+configured (an injected generator, ``--checkpoint`` or ``$V2A_GUI_CHECKPOINT``).
+Bind it to 127.0.0.1 only.
 """
 
 from __future__ import annotations
@@ -19,6 +22,8 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
+# Kept as a name for compatibility with existing configuration/tests only.
+# It is never used to auto-enable T5 generation; see create_app().
 DEFAULT_T5_CHECKPOINT = (
     _ROOT
     / "data"
@@ -27,6 +32,35 @@ DEFAULT_T5_CHECKPOINT = (
     / "t5_stage1_paper_target_fp32"
     / "checkpoint-3465"
 )
+
+BENCHMARK_CVE_EXAMPLES = (
+    "CVE-2021-44228",
+    "CVE-2017-5638",
+    "CVE-2014-6271",
+    "CVE-2022-22965",
+)
+
+
+def _load_benchmark_examples(path: Path, limit: int = 4) -> list[str]:
+    """Return real CVE ids from the local retrieval benchmark; never fake samples."""
+    if not path.is_file():
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return []
+    cases = payload.get("cases") if isinstance(payload, dict) else None
+    if not isinstance(cases, list):
+        return []
+    ids = {
+        str(case.get("cve_id", "")).strip().upper()
+        for case in cases
+        if isinstance(case, dict)
+    }
+    ordered = [cve_id for cve_id in BENCHMARK_CVE_EXAMPLES if cve_id in ids]
+    if not ordered:
+        ordered = sorted(cve_id for cve_id in ids if cve_id.startswith("CVE-"))
+    return ordered[:limit]
 
 from flask import Flask, jsonify, render_template, request
 
@@ -37,9 +71,13 @@ from vuln2action.domain import EvidenceBundle
 from vuln2action.exploitdb import DirectCveMapper, build_exploitdb_view, load_semantic_index
 from vuln2action.generation.flow_dataset import PHASES, phase_steps
 from vuln2action.mapping import (
-    TfidfCapecSelector,
     capec_sort_key,
     load_selection_dataset,
+)
+from vuln2action.mapping.shared_capec import (
+    RANKING_METHODS,
+    RelationshipCatalog,
+    SharedCapecService,
 )
 
 
@@ -73,24 +111,6 @@ def _load_technique_map(path: Path) -> dict[str, dict[str, Any]]:
 def _load_exploitdb_semantic(path: Path) -> tuple[dict[str, list[dict[str, Any]]] | None, dict[str, Any], str]:
     """Load precomputed Word2Vec candidates with manifest-checked provenance."""
     return load_semantic_index(path)
-
-
-def _load_candidate_cwes(path: Path) -> dict[str, dict[str, set[str]]]:
-    evidence: dict[str, dict[str, set[str]]] = {}
-    if not path.is_file():
-        return evidence
-    with path.open(encoding="utf-8") as handle:
-        for line in handle:
-            if not line.strip():
-                continue
-            row = json.loads(line)
-            cve_id = str(row.get("cve_id", ""))
-            cwe_id = str(row.get("cwe_id", ""))
-            if not cwe_id:
-                continue
-            for capec_id in row.get("candidate_capec_ids") or []:
-                evidence.setdefault(cve_id, {}).setdefault(capec_id, set()).add(cwe_id)
-    return evidence
 
 
 def build_generation_view(
@@ -224,6 +244,10 @@ def create_app(
     enable_nvd_lookup: bool | None = None,
     exploitdb_metadata_path: str | Path | None = None,
     exploitdb_semantic_path: str | Path | None = None,
+    capec_xml_path: str | Path | None = None,
+    capec_ranking_method: str | None = None,
+    capec_status_policy: str | None = None,
+    enable_generation: bool = True,
 ) -> Flask:
     root = Path(dataset_dir)
     try:
@@ -256,7 +280,23 @@ def create_app(
         if exploitdb_semantic_path is not None
         else _ROOT / "data" / "processed" / "exploitdb_mapping" / "technique_edb_word2vec.jsonl"
     )
-    candidate_cwes = _load_candidate_cwes(root / "cve_capec_candidates.jsonl")
+    ranking_method = capec_ranking_method or os.environ.get(
+        "V2A_CAPEC_RANKING_METHOD", "flask_tfidf_legacy"
+    ).strip()
+    if ranking_method not in RANKING_METHODS:
+        raise ValueError("capec_ranking_method must be one of: " + ", ".join(RANKING_METHODS))
+    status_policy = capec_status_policy or os.environ.get(
+        "V2A_CAPEC_STATUS_POLICY", "include_all"
+    ).strip()
+    try:
+        relationship_catalog = RelationshipCatalog.load(capec_xml_path)
+        capec_service = SharedCapecService(
+            relationship_catalog, dataset.capecs, status_policy=status_policy
+        )
+        capec_service_error = ""
+    except (OSError, ValueError) as exc:
+        capec_service = None
+        capec_service_error = str(exc)
     benchmark_file = (
         Path(benchmark_path)
         if benchmark_path is not None
@@ -278,20 +318,45 @@ def create_app(
         enable_nvd=use_nvd,
     )
 
-    if generator is None:
-        requested = checkpoint_path or os.environ.get("V2A_GUI_CHECKPOINT")
-        candidate = Path(requested) if requested else DEFAULT_T5_CHECKPOINT
-        if candidate.is_file():
-            candidate = candidate.parent
-        if candidate.is_dir() and (candidate / "model.safetensors").is_file():
-            try:
-                from vuln2action.generation.t5 import T5Generator
-            except ImportError:
-                pass
+    generator_error = ""
+    if not enable_generation:
+        generator = None
+        generator_mode = "disabled"
+    elif generator is not None:
+        generator_mode = "enabled_injected"
+    else:
+        requested = checkpoint_path or os.environ.get("V2A_GUI_CHECKPOINT", "").strip()
+        if not requested:
+            generator = None
+            generator_mode = "reference_only"
+        else:
+            candidate = Path(requested)
+            if candidate.is_file():
+                candidate = candidate.parent
+            if candidate.is_dir() and (candidate / "model.safetensors").is_file():
+                try:
+                    from vuln2action.generation.t5 import T5Generator
+                except ImportError:
+                    generator_error = (
+                        "Optional T5 dependencies are not installed; T5 generation is "
+                        "not available. The CAPEC reference flow is shown instead."
+                    )
+                    generator_mode = "unavailable_dependency"
+                except Exception as exc:  # noqa: BLE001 - keep the read-only GUI available
+                    generator_error = (
+                        f"T5 generator initialization failed ({type(exc).__name__}); T5 "
+                        "generation is not available. The CAPEC reference flow is shown instead."
+                    )
+                    generator_mode = "unavailable_error"
+                else:
+                    generator = T5Generator(checkpoint=candidate)
+                    generator_mode = "enabled_explicit"
             else:
-                generator = T5Generator(checkpoint=candidate)
-
-    fallback_selector = TfidfCapecSelector(dataset.capecs)
+                generator_error = (
+                    "Configured T5 checkpoint is missing or incomplete; T5 generation "
+                    "is not available. The CAPEC reference flow is shown instead."
+                )
+                generator_mode = "unavailable_checkpoint"
 
     app = Flask(__name__, template_folder=str(Path(__file__).parent / "templates"))
     app.config["DATASET_DIR"] = str(root)
@@ -301,6 +366,12 @@ def create_app(
     app.config["EXPLOITDB_SEMANTIC_INDEX"] = semantic_index
     app.config["EXPLOITDB_SEMANTIC_STATUS"] = semantic_status
     app.config["CVE_RESOLVER"] = resolver
+    app.config["CAPEC_SERVICE"] = capec_service
+    app.config["CAPEC_RANKING_METHOD"] = ranking_method
+    app.config["CAPEC_STATUS_POLICY"] = status_policy
+    app.config["CAPEC_SERVICE_ERROR"] = capec_service_error
+    app.config["GENERATOR_MODE"] = generator_mode
+    app.config["GENERATOR_ERROR"] = generator_error
 
     def analyze(cve_id: str, description: str) -> dict[str, Any]:
         resolution = resolver.resolve(cve_id) if cve_id else None
@@ -318,73 +389,57 @@ def create_app(
                 "error": "Provide a CVE ID or a vulnerability description.",
                 "error_code": "INSUFFICIENT_DESCRIPTION",
             }
-        cwe_edges: dict[str, set[str]] = {}
-        cwe_edge_sources: dict[str, dict[str, set[str]]] = {}
-        for capec_id, capec_record in dataset.capecs.items():
-            for cwe_id in cve.cwe if cve else ():
-                if cwe_id in capec_record.related_cwe_ids:
-                    cwe_edges.setdefault(capec_id, set()).add(cwe_id)
-                    cwe_edge_sources.setdefault(capec_id, {}).setdefault(cwe_id, set()).add(
-                        "CAPEC related_cwe_ids"
-                    )
-        row_edges = candidate_cwes.get(cve_id, {}) if cve_id else {}
-        for capec_id, cwe_ids in row_edges.items():
-            cwe_edges.setdefault(capec_id, set()).update(cwe_ids)
-            for cwe_id in cwe_ids:
-                cwe_edge_sources.setdefault(capec_id, {}).setdefault(cwe_id, set()).add(
-                    "cve_capec_candidates.jsonl"
-                )
-
-        if cve:
-            candidate_ids = tuple(sorted(cwe_edges, key=capec_sort_key))
-        else:
-            candidate_ids = tuple(dataset.capecs)
-        ranked_scores = fallback_selector.scores(description, candidate_ids)
-        ranked_candidates = sorted(
-            ranked_scores,
-            key=lambda candidate_id: (
-                -ranked_scores[candidate_id],
-                capec_sort_key(candidate_id),
-            ),
-        )
-        positive_candidates = [
-            candidate_id for candidate_id in ranked_candidates if ranked_scores[candidate_id] > 0
-        ]
-        selected_id = positive_candidates[0] if positive_candidates else None
-        score = ranked_scores.get(selected_id, 0.0) if selected_id else 0.0
-        method = (
-            "TF-IDF over CWE→CAPEC candidates"
-            if cve and candidate_ids
-            else "unavailable"
-            if cve
-            else "TF-IDF over all CAPECs (description-only prediction)"
-        )
-        predicted = predictions.get(cve_id, {}) if cve_id else {}
-        predicted_id = predicted.get("selected_capec_id")
-        if predicted_id in candidate_ids:
-            selected_id = predicted_id
-            score = float(predicted.get("score", 0.0))
-            method = "precomputed Word2Vec"
-        capec = dataset.capecs.get(selected_id) if selected_id else None
+        selection = None
+        if capec_service:
+            selection = capec_service.select_for_cwes(
+                cve.cwe if cve else [],
+                description,
+                method=ranking_method,
+                include_unrelated=not bool(cve),
+            )
+        selection_payload = selection.model_dump() if selection else {
+            "status": "SOURCE_UNAVAILABLE",
+            "message": "Canonical CAPEC XML relationship source is unavailable.",
+            "ranking_method": ranking_method,
+            "candidate_count": 0,
+            "results": [],
+            "source_provenance": {},
+            "warnings": ["Relationship fallback to capec.json is disabled."],
+            "limitations": [],
+        }
+        ranked_candidates = [row["capec_id"] for row in selection.results] if selection else []
+        ranked_scores = {row["capec_id"]: row["score"] for row in selection.results} if selection else {}
         candidate_details = []
-        for candidate_id in ranked_candidates[:12]:
-            candidate = dataset.capecs.get(candidate_id)
-            if candidate is not None:
-                candidate_details.append(
-                    {
-                        "capec_id": candidate_id,
-                        "name": candidate.name,
-                        "score": ranked_scores[candidate_id],
-                        "cwe_ids": sorted(cwe_edges.get(candidate_id, set())),
-                        "evidence_sources": sorted(
-                            {
-                                source
-                                for sources in cwe_edge_sources.get(candidate_id, {}).values()
-                                for source in sources
-                            }
-                        ),
-                    }
-                )
+        for row in (selection.results[:12] if selection else []):
+            item = dict(row)
+            # Keep the legacy GUI aliases while exposing the full service contract.
+            item.setdefault("cwe_ids", list(row.get("related_cwe_ids", [])))
+            item.setdefault("evidence_sources", [row.get("relationship_source", "")])
+            candidate_details.append(item)
+        selected_id = ranked_candidates[0] if ranked_candidates else None
+        if (
+            selected_id
+            and ranking_method != "direct_relationship"
+            and float(ranked_scores.get(selected_id, 0.0)) <= 0.0
+        ):
+            selected_id = None
+        score = float(ranked_scores.get(selected_id, 0.0)) if selected_id else 0.0
+        method = ranking_method
+        capec = dataset.capecs.get(selected_id) if selected_id else None
+        if capec is None and selected_id and capec_service:
+            capec = capec_service.records.get(selected_id)
+        cwe_edges = {
+            row["capec_id"]: set(row["related_cwe_ids"])
+            for row in (selection.results if selection else [])
+            if row["related_cwe_ids"]
+        }
+        cwe_edge_sources = {
+            row["capec_id"]: {
+                cwe_id: {row["relationship_source"]} for cwe_id in row["related_cwe_ids"]
+            }
+            for row in (selection.results if selection else [])
+            if row["related_cwe_ids"]
+        }
         reference_flow = _flow_view(capec, technique_map) if capec else []
         code_provenance = []
         seen_code: set[tuple[str, str]] = set()
@@ -408,8 +463,11 @@ def create_app(
             provider="unavailable",
             status="unavailable",
             reason=(
-                "T5 checkpoint and generated-flow wiring are not available in this "
-                "read-only GUI. Only the CAPEC reference flow is shown."
+                generator_error
+                or (
+                    "Reference-only mode: no T5 checkpoint was explicitly configured. "
+                    "T5 generation is not available; only the CAPEC reference flow is shown."
+                )
             ),
             reference_is_sample=not bool(cve_id),
         )
@@ -460,6 +518,20 @@ def create_app(
                         input_protocol="CVE description only (Stage 1 training input)",
                         context_sources=[capec.capec_id] if capec else [],
                     )
+            except TimeoutError:
+                generation = build_generation_view(
+                    provider="t5",
+                    status="failed",
+                    checkpoint_id=provenance["checkpoint_id"],
+                    checkpoint_sha256=provenance["sha256"],
+                    provenance_status=provenance["status"],
+                    input_protocol="CVE description only (Stage 1 training input)",
+                    context_sources=[capec.capec_id] if capec else [],
+                    reason=(
+                        "T5 generation timed out. Wait for the local model to finish, then "
+                        "retry; or restart the GUI without --checkpoint for reference-only mode."
+                    ),
+                )
             except Exception:  # noqa: BLE001 - the read-only GUI must stay available
                 generation = build_generation_view(
                     provider="t5",
@@ -469,7 +541,10 @@ def create_app(
                     provenance_status=provenance["status"],
                     input_protocol="CVE description only (Stage 1 training input)",
                     context_sources=[capec.capec_id] if capec else [],
-                    reason="T5 generation failed; the checkpoint could not be loaded or generation did not complete.",
+                    reason=(
+                        "T5 generation failed; the checkpoint could not be loaded or generation "
+                        "did not complete. Retry, or restart without --checkpoint for reference-only mode."
+                    ),
                 )
         exploitdb_view = build_exploitdb_view(
             cve_id=cve_id,
@@ -483,19 +558,44 @@ def create_app(
             semantic_config=semantic_config,
             semantic_status=semantic_status,
         )
+        description_only = resolution is None
+        if description_only:
+            # GUI presentation only: the backend direct mapper reports INVALID_CVE
+            # for an empty cve_id; a description-only input is simply not applicable.
+            direct_view = dict(exploitdb_view["direct_cve_mapping"])
+            direct_view["status"] = "NOT_APPLICABLE"
+            direct_view["message"] = (
+                "No CVE ID was supplied; a direct ExploitDB CVE match is not applicable "
+                "to a description-only input."
+            )
+            exploitdb_view = {**exploitdb_view, "direct_cve_mapping": direct_view}
+        resolution_payload = resolution.model_dump() if resolution else {
+            "status": "DESCRIPTION_ONLY",
+            "provider": "user_input",
+            "source_uri": "",
+            "source_record_id": "",
+            "source_snapshot": "",
+            "cwe_source": "",
+            "resolved_at": "",
+            "message": "No CVE ID was supplied; the description is unverified user input.",
+        }
+        provider = str(resolution_payload.get("provider") or "")
+        if description_only:
+            record_kind = "description_only"
+        elif provider == "local_reproduction_dataset":
+            record_kind = "sample_fake"
+        elif provider == "local_retrieval_benchmark":
+            record_kind = "local_benchmark"
+        elif provider == "NVD API 2.0":
+            record_kind = "nvd_live"
+        else:
+            record_kind = "unknown"
         response = {
             "cve_id": cve_id or "(description input)",
             "description": description,
-            "resolution": resolution.model_dump() if resolution else {
-                "status": "DESCRIPTION_ONLY",
-                "provider": "user_input",
-                "source_uri": "",
-                "source_record_id": "",
-                "source_snapshot": "",
-                "cwe_source": "",
-                "resolved_at": "",
-                "message": "No CVE ID was supplied; the description is unverified user input.",
-            },
+            "input_mode": "description_only" if description_only else "cve",
+            "record_kind": record_kind,
+            "resolution": resolution_payload,
             "cve_information": {
                 "published": cve.published if cve else "",
                 "modified": cve.modified if cve else "",
@@ -515,49 +615,39 @@ def create_app(
                 "cwe_ids": list(cve.cwe) if cve else [],
             },
             "capec_mapping": {
-                "status": "MAPPING_UNAVAILABLE" if cve and not cwe_edges else (
-                    "PREDICTION_UNAVAILABLE" if not selected_id else "AVAILABLE"
+                "status": selection_payload["status"] if selected_id else (
+                    "SOURCE_UNAVAILABLE" if capec_service is None
+                    else "MAPPING_UNAVAILABLE" if cve and not cwe_edges
+                    else "PREDICTION_UNAVAILABLE"
                 ),
                 "kind": "indirect_cwe_to_capec_prediction" if cve else "description_similarity_prediction",
                 "method": method,
-                "source": (
-                    "CVE-keyed candidate rows and CAPEC related CWE catalogue"
-                    if cve and row_edges
-                    else "CAPEC related_cwe_ids in local catalog"
-                    if cve
-                    else "local CAPEC catalogue"
-                ),
+                "source": selection_payload["source_provenance"].get("relationship_source", "unavailable"),
                 "evidence": [
                     {
                         "capec_id": capec_id,
                         "cwe_ids": sorted(cwe_ids),
                         "sources": sorted(
-                            {
-                                source
-                                for sources in cwe_edge_sources[capec_id].values()
-                                for source in sources
-                            }
+                            source
+                            for source_set in cwe_edge_sources[capec_id].values()
+                            for source in source_set
                         ),
                     }
-                    for capec_id, cwe_ids in sorted(cwe_edges.items(), key=lambda item: capec_sort_key(item[0]))
+                    for capec_id, cwe_ids in sorted(
+                        cwe_edges.items(), key=lambda item: capec_sort_key(item[0])
+                    )
                 ],
                 "selected_capec_id": selected_id,
                 "score": score,
-                "candidate_ranking_method": (
-                    "TF-IDF similarity over the displayed candidate set"
-                    if candidate_ids
-                    else "unavailable"
-                ),
+                "candidate_ranking_method": ranking_method,
                 "message": (
-                    "No CWE→CAPEC relation is available in the local catalog."
-                    if cve and not cwe_edges
-                    else "No positive description similarity was found."
-                    if not selected_id
-                    else "CAPEC is a scored prediction from CWE-linked candidates, not CVE→CAPEC ground truth."
-                    if cve
-                    else "CAPEC is a description-only similarity prediction."
+                    "CAPEC is a scored prediction from CWE-linked candidates, not CVE→CAPEC ground truth."
+                    if cve and selected_id
+                    else selection_payload["message"]
                 ),
+                "shared_selection": selection_payload,
             },
+            "capec_selection": selection_payload,
             "method": method,
             "selected_capec_id": capec.capec_id if capec else None,
             "selected_capec_name": capec.name if capec else "",
@@ -578,22 +668,32 @@ def create_app(
             )
         return response
 
+    examples = _load_benchmark_examples(benchmark_file)
+
     @app.get("/")
     def index() -> str:
-        examples = sorted(dataset.splits.get("train", []))[:8]
-        return render_template("index.html", result=None, error="", examples=examples)
+        return render_template(
+            "index.html",
+            result=None,
+            error="",
+            examples=examples,
+            input_cve_id="",
+            input_description="",
+        )
 
     @app.post("/analyze")
     def analyze_form() -> str:
-        cve_id = request.form.get("cve_id", "").strip().upper()
-        description = request.form.get("description", "").strip()
-        result = analyze(cve_id, description)
-        examples = sorted(dataset.splits.get("train", []))[:8]
+        raw_cve_id = request.form.get("cve_id", "").strip()
+        raw_description = request.form.get("description", "").strip()
+        cve_id = raw_cve_id.upper()
+        result = analyze(cve_id, raw_description)
         return render_template(
             "index.html",
             result=result,
             error=result.get("error", ""),
             examples=examples,
+            input_cve_id=raw_cve_id,
+            input_description=raw_description,
         )
 
     @app.get("/api/analyze")
@@ -612,6 +712,12 @@ def create_app(
 
     @app.get("/health")
     def health() -> tuple[Any, int]:
+        if not direct_mapper.metadata_available:
+            direct_status = "METADATA_UNAVAILABLE"
+        elif direct_mapper.data_error:
+            direct_status = "DATA_ERROR"
+        else:
+            direct_status = "AVAILABLE"
         return jsonify(
             {
                 "status": "ok",
@@ -620,6 +726,10 @@ def create_app(
                 "capecs": len(dataset.capecs),
                 "predictions": len(predictions),
                 "technique_mappings": len(technique_map),
+                "exploitdb_direct": direct_status,
+                "exploitdb_semantic": semantic_status,
+                "generator": generator_mode,
+                "generator_available": generator is not None,
             }
         ), 200
 
@@ -632,8 +742,9 @@ def main(argv: list[str] | None = None) -> int:
         "--checkpoint",
         default=None,
         help=(
-            "Local T5 checkpoint directory. Defaults to $V2A_GUI_CHECKPOINT. "
-            "Without either, the GUI stays read-only/reference-only."
+            "Explicitly enable local T5 generation with a checkpoint directory "
+            "(also $V2A_GUI_CHECKPOINT). Without --checkpoint or that variable the "
+            "GUI runs in reference-only demo mode and never loads a checkpoint."
         ),
     )
     parser.add_argument("--port", type=int, default=5000)

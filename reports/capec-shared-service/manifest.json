@@ -1,0 +1,415 @@
+{
+  "phase": "C.4 Shared CAPEC Service Implementation & Safe Migration",
+  "generated_at": "2026-12-17T06:06:03+00:00",
+  "repository": {
+    "branch": "main",
+    "head": "407dc05f692b990e7067f94cdfd6cfe00050ae36"
+  },
+  "implementation_scope": [
+    "MITRE CAPEC XML Related_Weakness provider",
+    "shared candidate generator",
+    "four named rankers",
+    "Flask and FastAPI adapters",
+    "additive response contract"
+  ],
+  "dataset_identifiers": [
+    {
+      "path": "data/raw/capec/capec_latest.xml",
+      "sha256": "70279a2dff0cb0ad79e546adb07828335a704ad5210e047e09e986172fc9e34d"
+    },
+    {
+      "path": "data/raw/cwe/cwec_latest.xml",
+      "sha256": "47165a9593def89c69b9ef50c34d99ac68db55df8373613e85e9cc9ceecefb1d"
+    }
+  ],
+  "test_scope": {
+    "shared_unit": "9 passed",
+    "cross_api": "10 passed in 6.87 seconds; Flask checkpoint disabled",
+    "capec_pipeline_gui": "20 passed, 2 deselected",
+    "fastapi_exploitdb_regression": "41 passed",
+    "flask_gui": "22 passed",
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "full_suite": "not run"
+  },
+  "known_limitations": [
+    "Ranking policy remains UNDECIDED.",
+    "Compatibility defaults differ by API; configure the same ranking method for identical ordering.",
+    "No independent ground-truth evaluation or lab validation was performed.",
+    "No full test suite, training, Docker, exploit, external API or full dataset build was run.",
+    "Earlier cross-API runs allowed implicit T5 checkpoint discovery; inference-free claims for those runs are withdrawn. See resumed audit correction.",
+    "Legacy scorer equivalence and negative-data test coverage remain incomplete; verdict PARTIAL."
+  ],
+  "files": [
+    {
+      "path": "reports/capec-shared-service/00-preflight.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "b189955bcd511d86c86bdccf44b21a33cd02e30343ff325042a20dcee1f870bd"
+    },
+    {
+      "path": "reports/capec-shared-service/01-current-architecture.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "2c851295e5f0dd72180ccd29ece6995ac92927eaabc6f95182c88dbeeadc8dba"
+    },
+    {
+      "path": "reports/capec-shared-service/02-shared-service-design.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "e33c4c551704cfbd1dd938737742fe0111122155178c24493135781b32e56567"
+    },
+    {
+      "path": "reports/capec-shared-service/03-relationship-provider.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "d13ed64f68cb79db6bea3b72e4f0707caa0db6ba3637a2426658fe531474604f"
+    },
+    {
+      "path": "reports/capec-shared-service/04-candidate-generator.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "ed7c2a02638b0a82b0345a13233ebe8cc5aaadb434e9ea0372f5177cc276653b"
+    },
+    {
+      "path": "reports/capec-shared-service/05-ranking-strategies.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "f1b1938cd8f457c9859885b98f348ea06f8a359dec264c3b66c2a8f21f9db5cb"
+    },
+    {
+      "path": "reports/capec-shared-service/06-response-contract.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "40d6d9bfb46012d60ebce94003425a1c201d4da0c241ea2c0f62a952a93cc562"
+    },
+    {
+      "path": "reports/capec-shared-service/07-flask-migration.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "39c37a666ae19b3e3fde6940a4f8e6181fa67133611446031c43e78bba9ff53f"
+    },
+    {
+      "path": "reports/capec-shared-service/08-fastapi-migration.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "4f7be5d0be3f20b5f0b0d29d64d5ce267e13e322e0a0137810b7be167ff11074"
+    },
+    {
+      "path": "reports/capec-shared-service/09-test-results.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "9304647288e9a54b247388915c6e5fb4c53c27dd6cabbcf0a9722e47ffd5def4"
+    },
+    {
+      "path": "reports/capec-shared-service/10-backward-compatibility.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "b3baaf7dbf08d55c5ab7f33da236eac64ed876413fd32d9c49466e23ec0aebdb"
+    },
+    {
+      "path": "reports/capec-shared-service/11-rollback-plan.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "35e622856566bdb5857b207f9e79c2d6fcc21be225f0eff5a658801588871152"
+    },
+    {
+      "path": "reports/capec-shared-service/12-security-and-data-integrity.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "857b80c27ff99e780eb8fc4effd5ed2f233b1addd29d69289fdb1e7c2fe14087"
+    },
+    {
+      "path": "reports/capec-shared-service/13-final-audit.md",
+      "purpose": "Phase C.4 report",
+      "sha256": "f6fea4f84443ea3cec5a030a5614125aee79939e9bc8ed8d3862c9d2e77859a8"
+    },
+    {
+      "path": "src/vuln2action/mapping/shared_capec.py",
+      "purpose": "Implementation/test scope",
+      "sha256": "756fb1c1130863c1492822ca548ec05e4c074049beac3cf7e89b420f5a6dbf56"
+    },
+    {
+      "path": "src/vuln2action/pipeline/analyze.py",
+      "purpose": "Implementation/test scope",
+      "sha256": "2bc071d1154a7d768913f74587388e146888b5bdf181514e91be9e29a26d84fd"
+    },
+    {
+      "path": "api/main.py",
+      "purpose": "Implementation/test scope",
+      "sha256": "29282d0f97972b7c62fb597e089789b4ec671129897dc040c90a722cd0118b44"
+    },
+    {
+      "path": "api/routes/analysis.py",
+      "purpose": "Implementation/test scope",
+      "sha256": "b0816fb3d1314bde8dba14c69439310a677626b101eec4a51b25f6c77840e0a7"
+    },
+    {
+      "path": "gui/app.py",
+      "purpose": "Implementation/test scope",
+      "sha256": "26d01209662d46e53c98f64ad0a0e6a23536e2f71ed49fecc20dbb823efc6396"
+    },
+    {
+      "path": "tests/unit/test_shared_capec_service.py",
+      "purpose": "Implementation/test scope",
+      "sha256": "aaec74aa900a92725789b96c3a0b4491aab139f72e49631ea70d31b4dca03e83"
+    },
+    {
+      "path": "tests/unit/test_capec_shared_api_contract.py",
+      "purpose": "Implementation/test scope",
+      "sha256": "1978b9a1782b100398507dd77312749bee3e8371cf8c56840b4e0e2e03b18500"
+    },
+    {
+      "path": "tests/unit/test_gui.py",
+      "purpose": "Implementation/test scope",
+      "sha256": "ee8f1f19d2752f5d6177abfb3f1aa0cd389e97dc2f3d4826bb15ab05ed2ba3b8"
+    }
+  ],
+  "phase_c41": {
+    "phase": "C.4.1 Shared CAPEC Service Validation Closure",
+    "generated_at": "2026-12-17T07:13:01.967028+00:00",
+    "verdict": "COMPLETE",
+    "compatibility_contract": "reports/capec-shared-service/14-legacy-ranker-equivalence.md",
+    "ranking_policy": "UNDECIDED",
+    "repository": {
+      "branch": "main",
+      "head": "407dc05f692b990e7067f94cdfd6cfe00050ae36"
+    },
+    "baseline": "reports/capec-shared-service/c41-validation-baseline.json",
+    "modified_preexisting_files": [
+      "api/main.py",
+      "api/routes/analysis.py",
+      "gui/app.py",
+      "src/vuln2action/connectors/cve_resolution.py",
+      "src/vuln2action/mapping/shared_capec.py",
+      "src/vuln2action/pipeline/analyze.py",
+      "tests/unit/test_capec_closure.py",
+      "tests/unit/test_capec_shared_api_contract.py",
+      "tests/unit/test_gui.py",
+      "tests/unit/test_shared_capec_service.py"
+    ],
+    "excluded_concurrent_changes": [
+      {
+        "path": "docs/gui-report-vi.md",
+        "sha256_at_commit_preparation": "9019a290b4a3e75c76a383fafe644069da70ddeee9c555ee2b9cfc8c8812792a",
+        "included_in_commit": false
+      },
+      {
+        "path": "gui/static/style.css",
+        "sha256_at_commit_preparation": "39de44669378c98df2d397e90de4f0014935029bdcdb6cbf74ea8fb962519c2f",
+        "included_in_commit": false
+      },
+      {
+        "path": "gui/templates/index.html",
+        "sha256_at_commit_preparation": "e63f40b9985313e8c84b6428a93d1f7f610d307da02b2fdab0240bd2835bfda6",
+        "included_in_commit": false
+      }
+    ],
+    "historical_manifest_drift_at_preflight": [
+      {
+        "path": "src/vuln2action/mapping/shared_capec.py",
+        "historical_sha256": "756fb1c1130863c1492822ca548ec05e4c074049beac3cf7e89b420f5a6dbf56",
+        "preflight_sha256": "f64a0402aca32775713f4be87203013bf537c4d1f0b2b674bade7dcb6f5050af"
+      },
+      {
+        "path": "tests/unit/test_capec_shared_api_contract.py",
+        "historical_sha256": "1978b9a1782b100398507dd77312749bee3e8371cf8c56840b4e0e2e03b18500",
+        "preflight_sha256": "3b895e2d9fd77a1aac7881fa9d4982e9f9343d144300a8daeeafd1e860889b45"
+      }
+    ],
+    "tests": {
+      "targeted": {
+        "passed": 234,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0
+      },
+      "related_regression": {
+        "passed": 69,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 4
+      }
+    },
+    "runtime_scope": "in-process Flask/FastAPI requests; offline local snapshots; explicit T5 isolation",
+    "not_verified": [
+      "full suite",
+      "deployed server",
+      "interactive browser",
+      "real model loading/inference",
+      "ranking quality",
+      "legacy Word2Vec override equivalence"
+    ],
+    "files": [
+      {
+        "path": "api/main.py",
+        "sha256": "29282d0f97972b7c62fb597e089789b4ec671129897dc040c90a722cd0118b44"
+      },
+      {
+        "path": "api/routes/analysis.py",
+        "sha256": "a0f5cc6be9d0feda3057368e441f9a408703e2aaaafb62d9f737d17b3fc275ab"
+      },
+      {
+        "path": "gui/app.py",
+        "sha256": "14b272bb29ab6891cecc175c7283847fcd744a4f194a5284b47e667f325d2cd7"
+      },
+      {
+        "path": "reports/capec-shared-service/00-preflight.md",
+        "sha256": "b189955bcd511d86c86bdccf44b21a33cd02e30343ff325042a20dcee1f870bd"
+      },
+      {
+        "path": "reports/capec-shared-service/01-current-architecture.md",
+        "sha256": "2c851295e5f0dd72180ccd29ece6995ac92927eaabc6f95182c88dbeeadc8dba"
+      },
+      {
+        "path": "reports/capec-shared-service/02-shared-service-design.md",
+        "sha256": "e33c4c551704cfbd1dd938737742fe0111122155178c24493135781b32e56567"
+      },
+      {
+        "path": "reports/capec-shared-service/03-relationship-provider.md",
+        "sha256": "d13ed64f68cb79db6bea3b72e4f0707caa0db6ba3637a2426658fe531474604f"
+      },
+      {
+        "path": "reports/capec-shared-service/04-candidate-generator.md",
+        "sha256": "ed7c2a02638b0a82b0345a13233ebe8cc5aaadb434e9ea0372f5177cc276653b"
+      },
+      {
+        "path": "reports/capec-shared-service/05-ranking-strategies.md",
+        "sha256": "f1b1938cd8f457c9859885b98f348ea06f8a359dec264c3b66c2a8f21f9db5cb"
+      },
+      {
+        "path": "reports/capec-shared-service/06-response-contract.md",
+        "sha256": "40d6d9bfb46012d60ebce94003425a1c201d4da0c241ea2c0f62a952a93cc562"
+      },
+      {
+        "path": "reports/capec-shared-service/07-flask-migration.md",
+        "sha256": "39c37a666ae19b3e3fde6940a4f8e6181fa67133611446031c43e78bba9ff53f"
+      },
+      {
+        "path": "reports/capec-shared-service/08-fastapi-migration.md",
+        "sha256": "4f7be5d0be3f20b5f0b0d29d64d5ce267e13e322e0a0137810b7be167ff11074"
+      },
+      {
+        "path": "reports/capec-shared-service/09-test-results.md",
+        "sha256": "9304647288e9a54b247388915c6e5fb4c53c27dd6cabbcf0a9722e47ffd5def4"
+      },
+      {
+        "path": "reports/capec-shared-service/10-backward-compatibility.md",
+        "sha256": "b3baaf7dbf08d55c5ab7f33da236eac64ed876413fd32d9c49466e23ec0aebdb"
+      },
+      {
+        "path": "reports/capec-shared-service/11-rollback-plan.md",
+        "sha256": "35e622856566bdb5857b207f9e79c2d6fcc21be225f0eff5a658801588871152"
+      },
+      {
+        "path": "reports/capec-shared-service/12-security-and-data-integrity.md",
+        "sha256": "857b80c27ff99e780eb8fc4effd5ed2f233b1addd29d69289fdb1e7c2fe14087"
+      },
+      {
+        "path": "reports/capec-shared-service/13-final-audit.md",
+        "sha256": "f6fea4f84443ea3cec5a030a5614125aee79939e9bc8ed8d3862c9d2e77859a8"
+      },
+      {
+        "path": "reports/capec-shared-service/14-legacy-ranker-equivalence.md",
+        "sha256": "367daeefabc906c592de390b3400965bdc4de60a305e3dea61bc13e9ff387c3a"
+      },
+      {
+        "path": "reports/capec-shared-service/15-data-error-validation.md",
+        "sha256": "08df20950fb49a541f09fd406dc88d8ffc86ea49db778f9e7e9e6e805f8094b1"
+      },
+      {
+        "path": "reports/capec-shared-service/16-t5-isolation-validation.md",
+        "sha256": "bcfcb5bc7c1f8a0d71fe23ed7924eb23cfe7cc5b2724b8b12c9e9e38c3d169e8"
+      },
+      {
+        "path": "reports/capec-shared-service/17-cross-api-regression.md",
+        "sha256": "ed13b8a0b9ccfbcbe1b7719a8eac7978430c940ec29b56603febc4d297a14869"
+      },
+      {
+        "path": "reports/capec-shared-service/18-phase-c4-closure.md",
+        "sha256": "887d53b18a1049f62b4ff42ce5cea4f6dd3e18a9a471d3f17d5cdf95e36b5c7b"
+      },
+      {
+        "path": "reports/capec-shared-service/c41-acceptance.txt",
+        "sha256": "2f6606f71d5bb36fef4b42e535a3b2a4874c710611301ea6c2b7240d5c20e1f7"
+      },
+      {
+        "path": "reports/capec-shared-service/c41-acceptance.xml",
+        "sha256": "d9ab5fa28a5dc3dfaf597946b217b54bcf87e0af50e750fe7bebd15d1b47da50"
+      },
+      {
+        "path": "reports/capec-shared-service/c41-corpus-comparison.json",
+        "sha256": "26c2f1e0c6733e769031a65a0ea174a1fd4d9616a2ed8432725f680e162c44ab"
+      },
+      {
+        "path": "reports/capec-shared-service/c41-final-checks.txt",
+        "sha256": "71eb7540423850916dff71bc39070bbbc4ec99d14b1bd5ac8196cdee44f77d0e"
+      },
+      {
+        "path": "reports/capec-shared-service/c41-freeze-legacy.py",
+        "sha256": "5e1d5eb1987e0d38df1037fba68b76286a5f02baf85aa5428c728d9038612215"
+      },
+      {
+        "path": "reports/capec-shared-service/c41-manifest-verification.txt",
+        "sha256": "eb909be3a59ea02e5305f05ad28478eed3a90e33ecb7ec7727b44e0cfc84e729"
+      },
+      {
+        "path": "reports/capec-shared-service/c41-negative-before.txt",
+        "sha256": "6b204d0c78e7902d5fd0862ae22e7c1ed33f824153fffa7283a178b005a9103f"
+      },
+      {
+        "path": "reports/capec-shared-service/c41-preflight.json",
+        "sha256": "35e03f86c4f2b07ebfabbf844edd743b357ecf298fcc6dedd17e8c6c2a4ea0e6"
+      },
+      {
+        "path": "reports/capec-shared-service/c41-regression-final.txt",
+        "sha256": "20da071c4554be2fb4c09414a8173e5527337dc5b7117287c7e9b123a4d9e0f5"
+      },
+      {
+        "path": "reports/capec-shared-service/c41-regression-final.xml",
+        "sha256": "98b26760911912ebf0982b491940698b08da4ebb02f3944803b8f0122d11e56a"
+      },
+      {
+        "path": "reports/capec-shared-service/c41-run-regression.py",
+        "sha256": "c17fe55bcb93fad060b773ee726ba684b10bcb0a4cd8e96b07618ccf1264cfd4"
+      },
+      {
+        "path": "reports/capec-shared-service/c41-validation-baseline.json",
+        "sha256": "2bbb6330c19596c542bd4686582c2edfac2ff1b522daf57b852afdadab7b6e51"
+      },
+      {
+        "path": "reports/capec-shared-service/c41-verify-manifest.py",
+        "sha256": "7a3013515cc6932764e329e434d79490241a8ae854d832fa3a3c9224510ef0fd"
+      },
+      {
+        "path": "src/vuln2action/connectors/cve_resolution.py",
+        "sha256": "90c7883b17385a49d1f762e23ae8748bd3635c25d79982c3034898eb8b45fc9e"
+      },
+      {
+        "path": "src/vuln2action/mapping/shared_capec.py",
+        "sha256": "6d5a15d3c95b5555d6a115744d580c0bd61382c9ed2f3996b2e1fb2fb0f8434a"
+      },
+      {
+        "path": "src/vuln2action/pipeline/analyze.py",
+        "sha256": "894c3d2ef504f23c4619c1b7cdaa896f8e83698b3b15c7e6f10b586a4a1e60f6"
+      },
+      {
+        "path": "tests/fixtures/capec_c41_legacy.json",
+        "sha256": "b99031bf0f9e932ca10abca8235c307668de74904f5bb2b16c3d4401d54d55f2"
+      },
+      {
+        "path": "tests/unit/test_capec_closure.py",
+        "sha256": "1aeaf0c7baeeb19b22c37c36a29a199ebacb7615e43a19fedd4394f3567ab80e"
+      },
+      {
+        "path": "tests/unit/test_capec_data_integrity.py",
+        "sha256": "e5f753f1f6199c851d080f87df4c3ead70b7f3979cb8075b1aaf191526f07378"
+      },
+      {
+        "path": "tests/unit/test_capec_legacy_frozen.py",
+        "sha256": "66b94632d80553d980161707b40de01e21da4bfb31b34989e26ddb9bb971c4e6"
+      },
+      {
+        "path": "tests/unit/test_capec_shared_api_contract.py",
+        "sha256": "f71e77a6d7d90811f8fb4ca980a1f454cd07c9818df7d376dd66af7a87e03f82"
+      },
+      {
+        "path": "tests/unit/test_gui.py",
+        "sha256": "c6074f4ffb6e55691ef0391da4b3d262c821016435cfca4ea74341ecfba3f785"
+      },
+      {
+        "path": "tests/unit/test_shared_capec_service.py",
+        "sha256": "aaec74aa900a92725789b96c3a0b4491aab139f72e49631ea70d31b4dca03e83"
+      }
+    ]
+  }
+}

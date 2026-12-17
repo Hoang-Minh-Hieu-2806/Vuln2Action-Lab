@@ -31,6 +31,11 @@ def analyze_resolved_cve(cve_id: str, http_request: Request) -> dict[str, object
         provider=settings.pipeline.default_provider,
         top_k=settings.pipeline.retrieval_top_k,
         backend=settings.retrieval.default_backend,
+        capec_method=(
+            http_request.app.state.capec_ranking_method
+            if http_request.app.state.capec_service is not None else ""
+        ),
+        capec_service=http_request.app.state.capec_service,
     )
     workflow_kind = {
         "rule_based": "RULE_BASED",
@@ -68,6 +73,20 @@ def analyze_resolved_cve(cve_id: str, http_request: Request) -> dict[str, object
             else "CAPEC execution_flow step techniques"
         ),
     )
+    capec_mapping = {
+        "status": "AVAILABLE" if outcome.capec else "MAPPING_UNAVAILABLE",
+        "kind": "indirect_cwe_to_capec_prediction" if outcome.capec else "unavailable",
+        "method": outcome.capec.method if outcome.capec else "unavailable",
+        "source": outcome.capec.source if outcome.capec else outcome.capec_note,
+        "selected_capec_id": outcome.capec.capec_id if outcome.capec else None,
+        "score": outcome.capec.score if outcome.capec else None,
+        "candidates": outcome.capec.candidates if outcome.capec else [],
+    }
+    if outcome.capec_selection is not None:
+        capec_mapping["shared_selection"] = outcome.capec_selection
+    elif http_request.app.state.capec_service_error:
+        capec_mapping["status"] = "SOURCE_UNAVAILABLE"
+        capec_mapping["source_error"] = "CAPEC relationship source unavailable"
     return {
         "resolution": resolution.model_dump(),
         "cwe_mapping": {
@@ -76,14 +95,16 @@ def analyze_resolved_cve(cve_id: str, http_request: Request) -> dict[str, object
             "source": resolution.cwe_source,
             "cwe_ids": resolution.cve.cwe,
         },
-        "capec_mapping": {
-            "status": "AVAILABLE" if outcome.capec else "MAPPING_UNAVAILABLE",
-            "kind": "indirect_cwe_to_capec_prediction" if outcome.capec else "unavailable",
-            "method": outcome.capec.method if outcome.capec else "unavailable",
-            "source": outcome.capec.source if outcome.capec else outcome.capec_note,
-            "selected_capec_id": outcome.capec.capec_id if outcome.capec else None,
-            "score": outcome.capec.score if outcome.capec else None,
-            "candidates": outcome.capec.candidates if outcome.capec else [],
+        "capec_mapping": capec_mapping,
+        "capec_selection": outcome.capec_selection or {
+            "status": "SOURCE_UNAVAILABLE" if http_request.app.state.capec_service_error else "MAPPING_UNAVAILABLE",
+            "message": "Canonical CAPEC XML relationship source is unavailable.",
+            "ranking_method": http_request.app.state.capec_ranking_method,
+            "candidate_count": 0,
+            "results": [],
+            "source_provenance": {},
+            "warnings": [],
+            "limitations": ["No mapping is reported without the canonical CAPEC XML source."],
         },
         "workflow": workflow,
         "exploitdb": exploitdb_view,
@@ -99,5 +120,21 @@ def analyze(request: CveRecord, http_request: Request) -> AnalysisResponse:
         provider=settings.pipeline.default_provider,
         top_k=settings.pipeline.retrieval_top_k,
         backend=settings.retrieval.default_backend,
+        capec_method=(
+            http_request.app.state.capec_ranking_method
+            if http_request.app.state.capec_service is not None else ""
+        ),
+        capec_service=http_request.app.state.capec_service,
     )
+    if http_request.app.state.capec_service_error:
+        outcome.capec_selection = {
+            "status": "SOURCE_UNAVAILABLE",
+            "message": "Canonical CAPEC XML relationship source is unavailable.",
+            "ranking_method": http_request.app.state.capec_ranking_method,
+            "candidate_count": 0,
+            "results": [],
+            "source_provenance": {},
+            "warnings": [],
+            "limitations": ["No mapping is reported without the canonical CAPEC XML source."],
+        }
     return outcome

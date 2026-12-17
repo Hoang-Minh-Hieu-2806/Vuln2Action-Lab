@@ -22,11 +22,36 @@ def create_app():
     from vuln2action.connectors.samples import load_sample_cves
     from vuln2action.domain import CveRecord
     from vuln2action.exploitdb import DirectCveMapper, load_semantic_index
+    from vuln2action.mapping.shared_capec import (
+        RANKING_METHODS,
+        RelationshipCatalog,
+        SharedCapecService,
+    )
     from vuln2action.utils.filesystem import read_jsonl
 
     application = FastAPI(title="Vuln2Action-Lab", version="0.2.0")
     application.state.settings = load_settings()
     repo_root = Path(__file__).resolve().parents[1]
+    application.state.capec_ranking_method = os.environ.get(
+        "V2A_CAPEC_RANKING_METHOD", "fastapi_tfidf_legacy"
+    ).strip()
+    if application.state.capec_ranking_method not in RANKING_METHODS:
+        raise ValueError(
+            "V2A_CAPEC_RANKING_METHOD must be one of: " + ", ".join(RANKING_METHODS)
+        )
+    capec_xml = repo_root / "data" / "raw" / "capec" / "capec_latest.xml"
+    application.state.capec_service_error = ""
+    try:
+        application.state.capec_status_policy = os.environ.get(
+            "V2A_CAPEC_STATUS_POLICY", "include_all"
+        ).strip()
+        application.state.capec_service = SharedCapecService(
+            RelationshipCatalog.load(capec_xml),
+            status_policy=application.state.capec_status_policy,
+        )
+    except (OSError, ValueError) as exc:
+        application.state.capec_service = None
+        application.state.capec_service_error = str(exc)
     reproduction_file = repo_root / "data" / "processed" / "reproduction" / "cves.jsonl"
     if reproduction_file.is_file():
         reproduction_records = {

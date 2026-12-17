@@ -15,6 +15,7 @@ def _build_dataset(root: Path) -> tuple[Path, Path]:
     cve = CveRecord(
         cve_id="CVE-2024-0001",
         description="SQL injection in the login form allows database commands.",
+        cwe=["CWE-89"],
     )
     capec = CapecRecord(
         capec_id="CAPEC-66",
@@ -43,6 +44,14 @@ def _build_dataset(root: Path) -> tuple[Path, Path]:
     )
     write_jsonl(root / "cves.jsonl", [cve.model_dump(mode="json")])
     write_json(root / "capec.json", [capec.model_dump(mode="json")])
+    # GUI flow tests need a matching canonical source, not unrelated live XML.
+    (root / "capec.xml").write_text(
+        '<Attack_Pattern_Catalog><Attack_Patterns>'
+        '<Attack_Pattern ID="66" Name="SQL Injection"><Description>'
+        'An attacker manipulates SQL queries.</Description><Related_Weaknesses>'
+        '<Related_Weakness CWE_ID="89"/></Related_Weaknesses></Attack_Pattern>'
+        '</Attack_Patterns></Attack_Pattern_Catalog>', encoding="utf-8",
+    )
     write_jsonl(
         root / "cve_capec_candidates.jsonl",
         [{"cve_id": "CVE-2024-0001", "cwe_id": "CWE-89", "candidate_capec_ids": ["CAPEC-66"]}],
@@ -89,6 +98,7 @@ def test_gui_health_and_analyze_api(tmp_path: Path):
         predictions_path=predictions,
         technique_map_path=technique_map,
         checkpoint_path=tmp_path / "missing-checkpoint",
+        capec_xml_path=tmp_path / "capec.xml",
     )
     client = app.test_client()
 
@@ -217,7 +227,7 @@ def test_real_cve_capec_mapping_is_indirect_and_uses_cwe_catalog_relations(
     assert log4shell["capec_mapping"]["evidence"]
     assert all(
         set(edge["cwe_ids"]) <= set(log4shell["weakness_mapping"]["cwe_ids"])
-        and "CAPEC related_cwe_ids" in edge["sources"]
+        and "MITRE CAPEC XML Related_Weakness" in edge["sources"]
         for edge in log4shell["capec_mapping"]["evidence"]
     )
 
@@ -333,6 +343,7 @@ def test_gui_displays_reference_poc_warning_and_omits_empty_code(tmp_path: Path)
         predictions_path=predictions,
         technique_map_path=technique_map,
         generator=NoTechniqueGenerator(),
+        capec_xml_path=tmp_path / "capec.xml",
     )
     client = app.test_client()
     payload = client.get("/api/analyze?cve_id=CVE-2024-0001").get_json()
@@ -476,6 +487,7 @@ def test_gui_generated_flow_wiring(tmp_path: Path) -> None:
         predictions_path=predictions,
         technique_map_path=technique_map,
         generator=generator,
+        capec_xml_path=tmp_path / "capec.xml",
     )
     payload = app.test_client().get("/api/analyze?cve_id=CVE-2024-0001").get_json()
     assert payload["generation_status"]["status"] == "generated"
