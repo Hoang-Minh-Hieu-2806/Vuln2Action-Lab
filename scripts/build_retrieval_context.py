@@ -24,15 +24,9 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
-from vuln2action.config import project_root
 from vuln2action.retrieval.corpus import load_seed_corpus
 from vuln2action.retrieval.semantic import SemanticContextFile, build_semantic_contexts
-from vuln2action.utils.filesystem import write_json
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
+from vuln2action.utils.filesystem import resolve_path, write_json
 
 
 def _sort_key(doc_id: str) -> tuple[str, int]:
@@ -58,14 +52,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    cwe_path = _resolve(args.cwe)
-    capec_path = _resolve(args.capec)
+    cwe_path = resolve_path(args.cwe)
+    capec_path = resolve_path(args.capec)
     if not cwe_path.is_file():
         parser.error(f"CWE snapshot not found: {cwe_path}")
     if not capec_path.is_file():
         parser.error(f"CAPEC snapshot not found: {capec_path}")
 
-    documents = load_seed_corpus(_resolve(args.seed_corpus))
+    documents = load_seed_corpus(resolve_path(args.seed_corpus))
     doc_ids = {document.doc_id for document in documents if document.kind == "cwe"}
     contexts = build_semantic_contexts(cwe_path, capec_path, doc_ids=doc_ids)
     missing = sorted(doc_ids - set(contexts))
@@ -77,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
         source="MITRE CWE and CAPEC local snapshots",
         documents=sorted(contexts.values(), key=lambda context: _sort_key(context.doc_id)),
     )
-    output = write_json(_resolve(args.output), payload.model_dump(mode="json"))
+    output = write_json(resolve_path(args.output), payload.model_dump(mode="json"))
     print(f"wrote {len(payload.documents)} CWE contexts to: {output}")
     return 0
 

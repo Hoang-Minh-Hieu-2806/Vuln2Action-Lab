@@ -1,0 +1,48 @@
+{
+  "status": "HASHED",
+  "metadata_status": "PARTIAL",
+  "checkpoint_id": "checkpoint-3465",
+  "relative_path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465",
+  "weight_file": "model.safetensors",
+  "weight_file_size_bytes": 891644712,
+  "weight_file_sha256": "966d29384dc6217d429847195ee91754daa0d00f40ffd6a70e1f7881ef55fdc3",
+  "weight_file_mtime_utc": "2026-11-23T02:53:13Z",
+  "architecture": {
+    "model_type": "t5",
+    "architectures": ["T5ForConditionalGeneration"],
+    "d_model": 768,
+    "num_layers": 12,
+    "num_decoder_layers": 12,
+    "num_heads": 12,
+    "vocab_size": 32128,
+    "dtype": "float32"
+  },
+  "trainer_state": {
+    "epoch": 5.0,
+    "global_step": 3465,
+    "best_global_step": 3465,
+    "best_metric": 0.08074035495519638
+  },
+  "training_configuration": {
+    "stage": "Stage 1, supported by checkpoint directory and associated training notebook/report",
+    "input_field": "flow dataset input, a CVE description",
+    "target_field": "target",
+    "include_capec": false,
+    "source_prefix": "",
+    "max_input_length": 512,
+    "configuration_status": "PARTIAL: config is evidenced by the corresponding training notebook/script defaults and resume run record; no training_config.json is embedded beside this checkpoint"
+  },
+  "tokenizer": {
+    "tokenizer_json_present": true,
+    "tokenizer_config_present": true,
+    "loaded_from_same_checkpoint_directory_by_inference_code": true
+  },
+  "hash_scope": "SHA-256 covers model.safetensors only, not optimizer state, tokenizer files, configuration, or the entire checkpoint directory.",
+  "source_evidence": [
+    "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/config.json",
+    "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/trainer_state.json",
+    "notebooks/kaggle/paper_stage1_target_fp32/kaggle_t5_paper_stage1_target_fp32.ipynb",
+    "scripts/train_t5.py",
+    "data/external/resume_cp3465/t5_stage1_resume_cp3465/training_config.json"
+  ]
+}

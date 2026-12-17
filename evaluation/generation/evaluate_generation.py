@@ -41,7 +41,7 @@ from evaluation.generation.metrics import PHASES, corpus_bleu, missing_phases, s
 from vuln2action.config import load_model_settings, project_root
 from vuln2action.domain import CveRecord, Workflow
 from vuln2action.generation.rule_based import RuleBasedGenerator
-from vuln2action.utils.filesystem import ensure_dir, read_json, write_json
+from vuln2action.utils.filesystem import ensure_dir, read_json, resolve_path, write_json
 
 DEFAULT_DATASET = "data/processed/t5_flows.json"
 DEFAULT_CHECKPOINT = "models/t5-capec-flows"
@@ -624,7 +624,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.save:
         run_dir = ensure_dir(
-            _resolve(args.save) / f"generation_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
+            resolve_path(args.save) / f"generation_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
         )
         write_json(run_dir / "report.json", report)
         (run_dir / "report.md").write_text(_markdown(report), encoding="utf-8")
@@ -632,11 +632,6 @@ def main(argv: list[str] | None = None) -> int:
         (run_dir / "leakage.json").write_text(json.dumps(leakage, indent=2), encoding="utf-8")
         print(f"report written under: {run_dir}")
     return 0
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
 
 
 if __name__ == "__main__":

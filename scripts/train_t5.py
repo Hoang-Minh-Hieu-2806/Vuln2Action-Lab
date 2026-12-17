@@ -29,12 +29,7 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
-from vuln2action.config import project_root
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
+from vuln2action.utils.filesystem import resolve_path
 
 
 def _latest_checkpoint(output_dir: Path) -> str | None:
@@ -118,11 +113,15 @@ def _require_training_deps() -> tuple[Any, ...]:
     )
 
 
-def _training_arguments(training_arguments_cls: Any, kwargs: dict[str, Any]) -> Any:
+def _training_arguments(
+    training_arguments_cls: Any,
+    kwargs: dict[str, Any],
+    evaluation_strategy: str = "steps",
+) -> Any:
     """Support both transformers' old and new evaluation-strategy argument."""
     parameters = inspect.signature(training_arguments_cls.__init__).parameters
     strategy_key = "eval_strategy" if "eval_strategy" in parameters else "evaluation_strategy"
-    return training_arguments_cls(**{**kwargs, strategy_key: "steps"})
+    return training_arguments_cls(**{**kwargs, strategy_key: evaluation_strategy})
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -183,6 +182,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-steps", type=int, default=-1)
     parser.add_argument("--save-steps", type=int, default=500)
     parser.add_argument("--eval-steps", type=int, default=500)
+    parser.add_argument(
+        "--eval-during-training",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Run validation during training; disable for long CPU runs that only need a checkpoint.",
+    )
     parser.add_argument("--logging-steps", type=int, default=50)
     parser.add_argument("--save-total-limit", type=int, default=2)
     parser.add_argument("--seed", type=int, default=42)
@@ -229,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
         trainer_callback_cls,
     ) = deps
 
-    dataset_dir = _resolve(args.dataset)
+    dataset_dir = resolve_path(args.dataset)
     train_file = dataset_dir / "flow_train.jsonl"
     validation_file = dataset_dir / "flow_validation.jsonl"
     if not train_file.is_file() or not validation_file.is_file():
@@ -312,7 +317,7 @@ def main(argv: list[str] | None = None) -> int:
         args.warmup_steps if args.warmup_steps >= 0 else int(total_steps * args.warmup_ratio)
     )
 
-    output_dir = _resolve(args.output_dir)
+    output_dir = resolve_path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     training_kwargs: dict[str, Any] = {
         "output_dir": str(output_dir),
@@ -345,7 +350,11 @@ def main(argv: list[str] | None = None) -> int:
         training_kwargs["warmup_steps"] = warmup_steps
     elif "warmup_ratio" in training_params:
         training_kwargs["warmup_ratio"] = args.warmup_ratio
-    training_args = _training_arguments(training_arguments_cls, training_kwargs)
+    training_args = _training_arguments(
+        training_arguments_cls,
+        training_kwargs,
+        evaluation_strategy="steps" if args.eval_during_training else "no",
+    )
 
     callbacks = []
     if args.stop_after_epoch is not None:
@@ -415,7 +424,7 @@ def main(argv: list[str] | None = None) -> int:
 
     resume: str | None = None
     if args.resume_from_checkpoint:
-        resume = str(_resolve(args.resume_from_checkpoint))
+        resume = str(resolve_path(args.resume_from_checkpoint))
     elif args.auto_resume:
         resume = _latest_checkpoint(output_dir)
         if resume:

@@ -22,17 +22,17 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
-from vuln2action.config import project_root
 from vuln2action.connectors.dataset import load_capec_dataset
 from vuln2action.domain import CapecRecord, CveRecord
 from vuln2action.generation.flow_dataset import build_flow_row
 from vuln2action.mapping import Word2VecCapecSelector
-from vuln2action.utils.filesystem import read_json, read_jsonl, write_json, write_jsonl
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
+from vuln2action.utils.filesystem import (
+    read_json,
+    read_jsonl,
+    resolve_path,
+    write_json,
+    write_jsonl,
+)
 
 
 def _load_references(path: Path, flow_ids: set[str]) -> dict[str, tuple[str, ...]]:
@@ -111,8 +111,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args(argv)
 
-    root = _resolve(args.dataset)
-    output = _resolve(args.out)
+    root = resolve_path(args.dataset)
+    output = resolve_path(args.out)
     cves = {
         record.cve_id: record
         for record in (CveRecord.model_validate(row) for row in read_jsonl(root / "cves.jsonl"))
@@ -127,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     flow_ids = set(flow_capecs)
     splits = read_json(root / "splits.json")
     references = _load_references(root / "cve2capec_reference.jsonl", flow_ids)
-    selected = _load_selected(_resolve(args.predictions))
+    selected = _load_selected(resolve_path(args.predictions))
 
     selector: Word2VecCapecSelector | None = None
     background = [record.description for record in cves.values() if record.description.strip()]

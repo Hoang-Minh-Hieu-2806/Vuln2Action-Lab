@@ -61,6 +61,11 @@ merge them into a single headline BLEU. For each result state:
 - Assertions: all group overlaps 0, `cve_split_overlap=0`, status `GROUP_DISJOINT`.
 - Re-running the builder with the same seed reproduces byte-identical manifest.
 - The test split is fixed and must not be used for decoding/checkpoint selection.
+- Legacy eval artifacts write `"split": "validation"` because older eval notebooks
+  copied fixed-test rows into `flow_validation.jsonl`. Those files are historical
+  and must not be edited; read their `README.md`/report for the real split. New
+  runs use `flow_test.jsonl` with `scripts/evaluate_t5.py --split test`, so the
+  emitted `split` field names the fixed test honestly.
 
 ## Minimum implementation sketch (applied by `scripts/build_group_split.py`)
 

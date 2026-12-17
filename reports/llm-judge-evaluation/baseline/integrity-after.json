@@ -1,0 +1,11 @@
+{
+  "human_evaluation_files_unchanged": true,
+  "protected_sources_unchanged": true,
+  "human_file_count_before": 8,
+  "human_file_count_after": 8,
+  "lab_file_count": 27,
+  "mismatches": {
+    "human": [],
+    "protected": []
+  }
+}

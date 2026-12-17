@@ -1,0 +1,560 @@
+{
+  "evaluation_label": "supplementary automated LLM-judge; not human evaluation",
+  "human_reviewers": 0,
+  "unique_case_count": 20,
+  "passes": [
+    "llm-judge-pass-1",
+    "llm-judge-pass-2",
+    "llm-judge-pass-3"
+  ],
+  "dimensions": {
+    "correctness": {
+      "overall": {
+        "mean": 1.8,
+        "median": 1.0,
+        "sample_sd": 1.0861220083163552,
+        "min": 1,
+        "max": 4,
+        "n_ratings": 60,
+        "distribution": {
+          "1": 36,
+          "2": 6,
+          "3": 12,
+          "4": 6
+        }
+      },
+      "by_pass": {
+        "llm-judge-pass-1": {
+          "mean": 1.85,
+          "median": 1.0,
+          "sample_sd": 1.1821033884786185,
+          "min": 1,
+          "max": 4,
+          "n_ratings": 20
+        },
+        "llm-judge-pass-2": {
+          "mean": 1.7,
+          "median": 1.0,
+          "sample_sd": 1.0809352675491621,
+          "min": 1,
+          "max": 4,
+          "n_ratings": 20
+        },
+        "llm-judge-pass-3": {
+          "mean": 1.85,
+          "median": 1.0,
+          "sample_sd": 1.0399898784932577,
+          "min": 1,
+          "max": 4,
+          "n_ratings": 20
+        }
+      },
+      "cannot_assess_by_pass": {
+        "llm-judge-pass-1": 0,
+        "llm-judge-pass-2": 0,
+        "llm-judge-pass-3": 0
+      }
+    },
+    "completeness": {
+      "overall": {
+        "mean": 1.6833333333333333,
+        "median": 1.0,
+        "sample_sd": 0.999858747085954,
+        "min": 1,
+        "max": 4,
+        "n_ratings": 60,
+        "distribution": {
+          "1": 38,
+          "2": 7,
+          "3": 11,
+          "4": 4
+        }
+      },
+      "by_pass": {
+        "llm-judge-pass-1": {
+          "mean": 1.65,
+          "median": 1.0,
+          "sample_sd": 1.0894228312566052,
+          "min": 1,
+          "max": 4,
+          "n_ratings": 20
+        },
+        "llm-judge-pass-2": {
+          "mean": 1.65,
+          "median": 1.0,
+          "sample_sd": 0.9880869341680844,
+          "min": 1,
+          "max": 4,
+          "n_ratings": 20
+        },
+        "llm-judge-pass-3": {
+          "mean": 1.75,
+          "median": 1.0,
+          "sample_sd": 0.9665456669582609,
+          "min": 1,
+          "max": 4,
+          "n_ratings": 20
+        }
+      },
+      "cannot_assess_by_pass": {
+        "llm-judge-pass-1": 0,
+        "llm-judge-pass-2": 0,
+        "llm-judge-pass-3": 0
+      }
+    },
+    "clarity": {
+      "overall": {
+        "mean": 3.65,
+        "median": 4.0,
+        "sample_sd": 0.5469483909592214,
+        "min": 2,
+        "max": 4,
+        "n_ratings": 60,
+        "distribution": {
+          "2": 2,
+          "3": 17,
+          "4": 41
+        }
+      },
+      "by_pass": {
+        "llm-judge-pass-1": {
+          "mean": 3.75,
+          "median": 4.0,
+          "sample_sd": 0.44426165831931924,
+          "min": 3,
+          "max": 4,
+          "n_ratings": 20
+        },
+        "llm-judge-pass-2": {
+          "mean": 3.5,
+          "median": 4.0,
+          "sample_sd": 0.606976978666884,
+          "min": 2,
+          "max": 4,
+          "n_ratings": 20
+        },
+        "llm-judge-pass-3": {
+          "mean": 3.7,
+          "median": 4.0,
+          "sample_sd": 0.5712405705774793,
+          "min": 2,
+          "max": 4,
+          "n_ratings": 20
+        }
+      },
+      "cannot_assess_by_pass": {
+        "llm-judge-pass-1": 0,
+        "llm-judge-pass-2": 0,
+        "llm-judge-pass-3": 0
+      }
+    },
+    "technical_consistency": {
+      "overall": {
+        "mean": 1.7833333333333334,
+        "median": 1.0,
+        "sample_sd": 1.0430019690032386,
+        "min": 1,
+        "max": 4,
+        "n_ratings": 60,
+        "distribution": {
+          "1": 34,
+          "2": 11,
+          "3": 9,
+          "4": 6
+        }
+      },
+      "by_pass": {
+        "llm-judge-pass-1": {
+          "mean": 1.75,
+          "median": 1.0,
+          "sample_sd": 1.069923755276638,
+          "min": 1,
+          "max": 4,
+          "n_ratings": 20
+        },
+        "llm-judge-pass-2": {
+          "mean": 1.75,
+          "median": 1.0,
+          "sample_sd": 1.019545822516343,
+          "min": 1,
+          "max": 4,
+          "n_ratings": 20
+        },
+        "llm-judge-pass-3": {
+          "mean": 1.85,
+          "median": 1.0,
+          "sample_sd": 1.0894228312566052,
+          "min": 1,
+          "max": 4,
+          "n_ratings": 20
+        }
+      },
+      "cannot_assess_by_pass": {
+        "llm-judge-pass-1": 0,
+        "llm-judge-pass-2": 0,
+        "llm-judge-pass-3": 0
+      }
+    }
+  },
+  "flags": {
+    "insufficient_information": {
+      "by_pass": {
+        "llm-judge-pass-1": 0,
+        "llm-judge-pass-2": 7,
+        "llm-judge-pass-3": 0
+      },
+      "overall_count": 7,
+      "total_opportunities": 60
+    },
+    "technically_incorrect": {
+      "by_pass": {
+        "llm-judge-pass-1": 13,
+        "llm-judge-pass-2": 17,
+        "llm-judge-pass-3": 16
+      },
+      "overall_count": 46,
+      "total_opportunities": 60
+    }
+  },
+  "score_by_capec": {
+    "correctness": {
+      "CAPEC-127": {
+        "mean_score": 2,
+        "n_cases": 1
+      },
+      "CAPEC-141": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-160": {
+        "mean_score": 3.3333333333333335,
+        "n_cases": 1
+      },
+      "CAPEC-20": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-31": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-34": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-459": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-50": {
+        "mean_score": 2.0,
+        "n_cases": 2
+      },
+      "CAPEC-540": {
+        "mean_score": 1.5,
+        "n_cases": 2
+      },
+      "CAPEC-588": {
+        "mean_score": 3.5,
+        "n_cases": 2
+      },
+      "CAPEC-647": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-692": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-7": {
+        "mean_score": 3,
+        "n_cases": 1
+      },
+      "CAPEC-79": {
+        "mean_score": 3.6666666666666665,
+        "n_cases": 1
+      },
+      "CAPEC-94": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-95": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-97": {
+        "mean_score": 1,
+        "n_cases": 1
+      }
+    },
+    "completeness": {
+      "CAPEC-127": {
+        "mean_score": 1.3333333333333333,
+        "n_cases": 1
+      },
+      "CAPEC-141": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-160": {
+        "mean_score": 3,
+        "n_cases": 1
+      },
+      "CAPEC-20": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-31": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-34": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-459": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-50": {
+        "mean_score": 1.6666666666666667,
+        "n_cases": 2
+      },
+      "CAPEC-540": {
+        "mean_score": 1.5,
+        "n_cases": 2
+      },
+      "CAPEC-588": {
+        "mean_score": 3.1666666666666665,
+        "n_cases": 2
+      },
+      "CAPEC-647": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-692": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-7": {
+        "mean_score": 3,
+        "n_cases": 1
+      },
+      "CAPEC-79": {
+        "mean_score": 3.6666666666666665,
+        "n_cases": 1
+      },
+      "CAPEC-94": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-95": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-97": {
+        "mean_score": 1,
+        "n_cases": 1
+      }
+    },
+    "clarity": {
+      "CAPEC-127": {
+        "mean_score": 3,
+        "n_cases": 1
+      },
+      "CAPEC-141": {
+        "mean_score": 2.6666666666666665,
+        "n_cases": 1
+      },
+      "CAPEC-160": {
+        "mean_score": 3.3333333333333335,
+        "n_cases": 1
+      },
+      "CAPEC-20": {
+        "mean_score": 4,
+        "n_cases": 1
+      },
+      "CAPEC-31": {
+        "mean_score": 4,
+        "n_cases": 1
+      },
+      "CAPEC-34": {
+        "mean_score": 4,
+        "n_cases": 1
+      },
+      "CAPEC-459": {
+        "mean_score": 3.3333333333333335,
+        "n_cases": 1
+      },
+      "CAPEC-50": {
+        "mean_score": 3.166666666666667,
+        "n_cases": 2
+      },
+      "CAPEC-540": {
+        "mean_score": 4,
+        "n_cases": 2
+      },
+      "CAPEC-588": {
+        "mean_score": 3.5,
+        "n_cases": 2
+      },
+      "CAPEC-647": {
+        "mean_score": 4,
+        "n_cases": 1
+      },
+      "CAPEC-692": {
+        "mean_score": 4,
+        "n_cases": 1
+      },
+      "CAPEC-7": {
+        "mean_score": 4,
+        "n_cases": 1
+      },
+      "CAPEC-79": {
+        "mean_score": 4,
+        "n_cases": 1
+      },
+      "CAPEC-94": {
+        "mean_score": 4,
+        "n_cases": 1
+      },
+      "CAPEC-95": {
+        "mean_score": 3.3333333333333335,
+        "n_cases": 1
+      },
+      "CAPEC-97": {
+        "mean_score": 4,
+        "n_cases": 1
+      }
+    },
+    "technical_consistency": {
+      "CAPEC-127": {
+        "mean_score": 2.3333333333333335,
+        "n_cases": 1
+      },
+      "CAPEC-141": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-160": {
+        "mean_score": 3.3333333333333335,
+        "n_cases": 1
+      },
+      "CAPEC-20": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-31": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-34": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-459": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-50": {
+        "mean_score": 1.8333333333333335,
+        "n_cases": 2
+      },
+      "CAPEC-540": {
+        "mean_score": 1.5,
+        "n_cases": 2
+      },
+      "CAPEC-588": {
+        "mean_score": 3.5,
+        "n_cases": 2
+      },
+      "CAPEC-647": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-692": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-7": {
+        "mean_score": 2.6666666666666665,
+        "n_cases": 1
+      },
+      "CAPEC-79": {
+        "mean_score": 3.6666666666666665,
+        "n_cases": 1
+      },
+      "CAPEC-94": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-95": {
+        "mean_score": 1,
+        "n_cases": 1
+      },
+      "CAPEC-97": {
+        "mean_score": 1,
+        "n_cases": 1
+      }
+    }
+  },
+  "spearman_score_vs_workflow_length": {
+    "correctness": {
+      "spearman_rho": 0.033577625945601194,
+      "n_cases": 20,
+      "workflow_length_measure": "whitespace-separated word count"
+    },
+    "completeness": {
+      "spearman_rho": 0.08478197919560868,
+      "n_cases": 20,
+      "workflow_length_measure": "whitespace-separated word count"
+    },
+    "clarity": {
+      "spearman_rho": -0.017773024610661905,
+      "n_cases": 20,
+      "workflow_length_measure": "whitespace-separated word count"
+    },
+    "technical_consistency": {
+      "spearman_rho": 0.019237443597295796,
+      "n_cases": 20,
+      "workflow_length_measure": "whitespace-separated word count"
+    }
+  },
+  "cases_with_pass_disagreement_at_least_2": {
+    "correctness": {
+      "count": 1,
+      "cases": [
+        {
+          "case_id": "P11",
+          "scores_by_pass": {
+            "llm-judge-pass-1": 2,
+            "llm-judge-pass-2": 1,
+            "llm-judge-pass-3": 3
+          }
+        }
+      ]
+    },
+    "completeness": {
+      "count": 0,
+      "cases": []
+    },
+    "clarity": {
+      "count": 1,
+      "cases": [
+        {
+          "case_id": "P15",
+          "scores_by_pass": {
+            "llm-judge-pass-1": 4,
+            "llm-judge-pass-2": 2,
+            "llm-judge-pass-3": 4
+          }
+        }
+      ]
+    },
+    "technical_consistency": {
+      "count": 0,
+      "cases": []
+    }
+  },
+  "statistics_library": "Python standard library; custom weighted kappa/ordinal alpha/Spearman implementation"
+}

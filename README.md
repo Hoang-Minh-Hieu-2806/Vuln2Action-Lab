@@ -15,7 +15,7 @@ Vulnerability Knowledge Retrieval
     v
 Relevant Context
     v
-Workflow Generation (rule-based baseline / LLM API / local T5 in future)
+Workflow Generation (rule-based baseline; optional local T5 checkpoint)
     v
 Reproduction Workflow
     v
@@ -48,9 +48,9 @@ Vuln2Action-Lab/
     evidence/      # typed collector and run-scoped reports
     pipeline/      # analysis + end-to-end orchestration
     cli.py         # installed `vuln2action` command
-  api/             # optional FastAPI layer (scaffold only)
+  api/             # optional FastAPI routes for CVE, analysis, reproduction, results
   labs/            # isolated Docker labs: cve-001, cve-002, cve-003
-  evaluation/      # retrieval harness (real metrics) + generation/reproduction stubs
+  evaluation/      # retrieval/CAPEC and generation metrics; reproduction metrics partly placeholder
   tests/           # unit + integration (pytest)
   scripts/         # run_pipeline.py, run_evaluation.py, download_data.py, ...
   results/         # generated evidence (git-ignored except .gitkeep)
@@ -62,7 +62,7 @@ Vuln2Action-Lab/
 - [x] Installable `src/vuln2action` package and CLI entry point
 - [x] Validated settings, domain contracts, lab manifests, logging, filesystem utils
 - [x] Generation abstraction (`GenerationProvider`: rule-based baseline; local T5
-      fine-tune with CPU training + inference; LLM API still a stub)
+      fine-tune with CPU training + inference; opt-in OpenAI-compatible LLM API)
 - [x] Retrieval backends (keyword, TF-IDF, and MITRE-enriched semantic retrieval,
       selectable from the CLI)
 - [x] Reproduction planner/executor/validator boundary (simulated, localhost-only)
@@ -76,16 +76,18 @@ Vuln2Action-Lab/
       full 114,560-CVE paper-scale stratified selection
 - [x] Best-CAPEC selection with TF-IDF and Word2Vec + cosine similarity
       (87/100 top-1 on the CAPEC eval split)
-- [x] Stage-1 execution-flow dataset (55,420 train/validation rows)
+- [x] Stage-1 execution-flow dataset (55,199 train/validation rows)
 - [x] Stage-1 T5 training and BLEU/ROUGE evaluation scripts for T4 x2
 - [x] Stage-2 technique -> ExploitDB description dataset
-- [x] Local Flask GUI for CVE/CAPEC/flow inspection
+- [x] Local Flask GUI for CVE/CAPEC/reference-flow inspection and optional,
+      unvalidated local T5 output
 - [x] Tracked CVE→CWE retrieval benchmark with measured P@k / R@k / F1@k / MRR
 - [x] CVE→CWE→CAPEC mapping (TF-IDF vs Word2Vec + cosine) with a tracked
       120-CVE benchmark and a measured, caveated comparison
 - [x] Sample end-to-end CLI pipeline over fake sample CVEs
 - [x] T5 GPU training run and full evaluation
-- [ ] Live labs for `cve-002`/`cve-003`; generation and reproduction benchmarks
+- [ ] Paper-comparable generation/retrieval benchmarks and expert evaluation;
+      live counterfactual labs for `cve-002`/`cve-003`
 
 ## Paper-reproduction dataset (step 1)
 
@@ -112,8 +114,15 @@ references, ExploitDB metadata, leakage-free splits, and `stats.json` under
 `data/processed/reproduction/`. Exploit source code is never downloaded or
 written.
 
-Primary snapshot: **114,560 CVEs** (stratified 2002-2023), 89,311 with a
-CWE, 96,368 CVE-CWE pairs, 80,807 non-empty CVE2CAPEC references, **13,161
+A clean clone does **not** contain that generated dataset: the tracked
+`data/processed/reproduction/` directory is a 3-CVE demo fixture, with an empty
+`cve2capec_reference.jsonl` and no predictions or technique map. The large
+snapshots live outside Git (`data/external/` / private Kaggle datasets). Do not
+read the counts below as evidence that a fresh clone can reproduce them
+without running the builders and supplying the external inputs.
+
+Primary snapshot: **114,560 CVEs** (stratified 2002-2023), 89,368 with a
+CWE, 96,400 CVE-CWE pairs, 112,427 CVE2CAPEC reference rows, **14,586
 ExploitDB rows** matched to selected CVEs, and 45,538 ExploitDB descriptions
 from the 1999-2023 window. This matches the paper's CVE count and historical
 cutoff; the 55k snapshot is preserved at `data/processed/reproduction_55k/`.
@@ -145,7 +154,7 @@ python scripts/build_flow_dataset.py \
   --out data/processed/reproduction/flow_dataset
 ```
 
-This produces 55,420 train/validation flows (44,331 train, 11,089 validation)
+This produces 55,199 train/validation flows (44,107 train, 11,092 validation)
 from 176 CAPECs. See `docs/flow-dataset-report-vi.md`.
 
 T5 stage-1 training (Kaggle T4 x2):
@@ -185,9 +194,13 @@ training is deferred until the target/data coverage is fixed. See
 Group-disjoint fixed-test results are now available and supersede the leaked
 validation number for any generalization discussion: stage-1 T8 fixed test
 (8,303 rows) reached BLEU 0.1640 / ROUGE-L F1 0.2808 with only 18 unique
-predictions (severe mode collapse), and stage-2 fixed test (10,117 rows)
+predictions. A subsequent target-distribution audit found 17 distinct reference
+flows in that test (one per CAPEC), so the row-level unique ratio alone does not
+prove severe model collapse; predictions remain concentrated for some CAPECs
+and overlap with reference text is weak. Stage-2 fixed test (10,117 rows)
 reached BLEU 0.2817 / ROUGE-L F1 0.3711. Neither is paper-comparable or a
 human evaluation. See `reports/execution/t8-group-split-retrain-report.md`,
+`reports/execution/item-2-collapse-analysis.md`,
 `data/external/t5_stage2_full_eval_output/README.md`, and
 `docs/paper-deviation-report-vi.md`. SBERT technique→ExploitDB description
 mapping and GUI generated-flow wiring are implemented; GUI output is labelled
@@ -197,7 +210,7 @@ mapping and GUI generated-flow wiring are implemented; GUI output is labelled
 A local CPU resource measurement on 5 CVEs with the epoch-5 checkpoint is saved at
 `data/external/t5_resource_measurement.json` (mean 6,578 s/flow, beam 2, 96 new
 tokens). It is not comparable with the paper's A100 figure of 2,67 s/20 CVEs;
-FLAN-T5 and process-RSS measurement are not implemented.
+No FLAN-T5 run has been completed. A separate 20-CVE rule-based analysis measurement now records process working set; it excludes T5/lab execution and is not A100-comparable. See `reports/execution/resource-measurement-20261215.md`.
 
 The operational two-stage pipeline uses the Word2Vec/TF-IDF CAPEC selector and
 the CAPEC-conditioned T5 checkpoint, so inference never receives a gold CAPEC.
@@ -207,7 +220,7 @@ independent `reference_*` views; the latter are the honest end-to-end test. On
 BLEU 0.7508 and ROUGE-L F1 0.7919; selection was correct on 977/997 rows, and the
 selection-correct stage-2 score was BLEU 0.7639 / ROUGE-L F1 0.8030. CVE-only on
 the same reference targets was BLEU 0.0190, while the in-distribution
-CAPEC-conditioned score remained 0.8594. Hybrid coverage is 55,420/114,560
+CAPEC-conditioned score remained 0.8594. Hybrid coverage is 55,199/114,560
 flow-eligible rows (48.4%), so CVE-only fallback is required.
 See `docs/hybrid-two-stage-vi.md`, `docs/hybrid-eval-results.json`,
 `scripts/build_hybrid_eval.py`, and `scripts/summarize_hybrid_eval.py`.
@@ -221,9 +234,9 @@ python scripts/map_techniques_exploitdb.py \
   --out data/processed/reproduction/flow_dataset_stage2 --epochs 10
 ```
 
-This maps 665 unique techniques to 45,538 ExploitDB descriptions (mean cosine
+This maps 655 unique techniques to 45,538 ExploitDB descriptions (mean cosine
 0.8907). It uses descriptions/metadata only. See
-`docs/stage2-exploit-mapping-report-vi.md`; 13,161 ExploitDB rows share a CVE
+`docs/stage2-exploit-mapping-report-vi.md`; 14,586 ExploitDB rows share a CVE
 with the selected sample, enough for a CVE-specific pilot.
 
 Local Flask GUI:
@@ -304,7 +317,7 @@ vuln2action --list-samples
 `t5` is a real local seq2seq generator (optional heavy extra):
 
 ```bash
-python -m pip install -e ".[t5]"
+python -m pip install -e ".[train]"
 python scripts/download_data.py --source capec
 python scripts/build_t5_dataset.py
 python scripts/train_t5.py --allow-download --epochs 6 --batch-size 8 --max-steps 120
@@ -334,8 +347,9 @@ python scripts/run_evaluation.py --stage generation --systems t5-improved \
     --save results/evaluation/generation
 ```
 
-`llm` remains a stub until credentials are configured; the pipeline never
-hard-codes any single model as mandatory.
+`llm` is opt-in and requires an OpenAI-compatible endpoint configured through
+`LLM_API_BASE`, `LLM_API_KEY`, and `LLM_MODEL`; the pipeline never hard-codes
+any single model as mandatory.
 
 Choose the retrieval backend explicitly (default comes from
 `config/settings.yaml`):
@@ -502,7 +516,9 @@ catalog or the optional `gensim` is missing it returns `capec=None` plus a
 Word2Vec needs the optional extra:
 
 ```bash
-python -m pip install -e ".[ranking]"   # gensim
+python -m pip install -e ".[nlp]"   # gensim
+# Optional SBERT exploit-description mapping:
+python -m pip install -e ".[sbert]"
 ```
 
 ### Benchmark
@@ -600,6 +616,38 @@ in `docs/analysis.md`.
 
 
 
+## ExploitDB integration (metadata only)
+
+Ingest the official `files_exploits.csv` metadata and build both mapping
+branches (no exploit source code is downloaded or executed):
+
+```bash
+# after files_exploits.csv has been provisioned locally (this command is offline)
+python scripts/build_exploitdb_mappings.py
+# -> data/external/exploitdb/{metadata.jsonl,manifest.json}
+# -> data/processed/exploitdb_mapping/{direct_cve_edb.jsonl,
+#      technique_edb_word2vec.jsonl,mapping_manifest.json}
+```
+
+- **Direct CVE match** (`DIRECT_CVE_EDB`, exact `CVE-YYYY-NNNN` in `codes`).
+  In this snapshot 30,252/46,710 rows carry a CVE id; 13/129 benchmark CVEs
+  (8/9 retrieval-benchmark CVEs) have an exact match. `CVE-2022-22965` has none.
+- **Word2Vec semantic candidates** (`TECHNIQUE_EDB_SEMANTIC`, cosine similarity)
+  are loaded from a precomputed mapping; GUI/API do not load model weights or run
+  inference per request. The existing mapping was built with CAPEC technique texts
+  included in the Word2Vec training corpus (transductive). Model weights were not
+  retained, so model SHA-256 and independent inference reproduction are unavailable.
+  The `0.35` threshold is provisional and uncalibrated: observed candidates score
+  0.699 to 0.976, so it filters none in this snapshot. These are semantic neighbors,
+  not CVE-to-exploit ground truth.
+
+The build command refuses to overwrite existing output files; `--force` is an
+explicit overwrite option. It does not download the CSV or any exploit source.
+The GUI shows the two branches in separate sections. Neither branch asserts
+that an exploit works or is compatible. `data/external/**` and
+`data/processed/**` are git-ignored, so a clean checkout shows
+`METADATA_UNAVAILABLE` / `MODEL_UNAVAILABLE` until the command above is run.
+
 ## Configuration
 
 - `config/settings.yaml` — pipeline defaults (provider, retrieval backend/top-k, lab network, timeouts)
@@ -626,3 +674,8 @@ settings = load_settings()
   the retrieval corpus there is public MITRE CWE metadata.
 - Never commit secrets: `.env` is git-ignored; use `.env.example` as a template.
 - Do not point the framework at real-world systems. Ever.
+
+
+## Evidence sprint (2026-12-15)
+
+Latest phase results and follow-up commands are recorded in `reports/execution/evidence-sprint-report.md`. Full data audit and SBERT benchmark are BLOCKED by absent local sources/model; FLAN-T5-base is prepared but not run; human evaluation is NOT EVALUATED (N=0); local rule-based resource measurements are NOT COMPARABLE to A100. The current implementation-only rubric remains 47.7/100; it is not scientific reproduction percentage.

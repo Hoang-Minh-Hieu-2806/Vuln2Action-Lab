@@ -1,0 +1,28 @@
+{
+  "case_id": "P07",
+  "correctness": {
+    "score": 1,
+    "cannot_assess": false,
+    "justification": "The CVE concerns PEAP server-certificate validation on wireless handsets, while the workflow describes server-side includes."
+  },
+  "completeness": {
+    "score": 1,
+    "cannot_assess": false,
+    "justification": "The workflow does not address certificate validation, credential exposure, or the stated wireless man-in-the-middle risk."
+  },
+  "clarity": {
+    "score": 4,
+    "cannot_assess": false,
+    "justification": "The three phases are understandable, although they concern a different issue."
+  },
+  "technical_consistency": {
+    "score": 1,
+    "cannot_assess": false,
+    "justification": "The phrase \"Inject SSI\" conflicts with the supplied PEAP certificate-validation description."
+  },
+  "insufficient_information": false,
+  "insufficient_information_justification": "",
+  "technically_incorrect": true,
+  "technically_incorrect_justification": "The workflow describes SSI injection instead of the stated wireless authentication weakness.",
+  "comment": ""
+}

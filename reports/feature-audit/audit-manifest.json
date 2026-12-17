@@ -1,0 +1,63 @@
+{
+  "audit_date": "2026-12-14/15",
+  "completed_date": "2026-12-15",
+  "repository": "Vuln2Action-Lab",
+  "branch": "main",
+  "head": "c8002da7268767e84d60c833dd3dcfb167d14978",
+  "upstream": "origin/main",
+  "working_tree_before": "clean",
+  "scope": "read-only repository audit; only reports/feature-audit outputs created",
+  "paper_source": "../../../Bài báo để làm dựa trên.pdf; supplied paper, 13 pages, read directly",
+  "inventory_rows": 38,
+  "environment": {
+    "os": "Windows (PowerShell workspace)",
+    "python": "3.13.2",
+    "installed_for_audit": ["torch", "transformers", "gensim", "Flask", "FastAPI", "pytest", "Ruff"],
+    "missing_for_live_sbert": ["sentence-transformers", "SBERT model weights"],
+    "default_model_config": "rule_based; T5 download disabled by default"
+  },
+  "files_inspected": [
+    "README.md", "pyproject.toml", "config/settings.yaml", "config/models.yaml",
+    ".github/workflows/ci.yml", "src/vuln2action/domain", "src/vuln2action/connectors",
+    "src/vuln2action/retrieval", "src/vuln2action/mapping", "src/vuln2action/generation",
+    "src/vuln2action/pipeline", "src/vuln2action/reproduction", "api", "gui",
+    "scripts", "evaluation", "tests/unit", "tests/integration", "data/processed/reproduction",
+    "data/raw", "artifacts/demo", "reports/execution", "docs/paper-reproduction.md",
+    "docs/human-evaluation", "supplied 13-page paper PDF"
+  ],
+  "tests": [
+    {"command": "pytest -q tests/unit tests/integration/test_pipeline.py tests/integration/test_capec_pipeline.py --ignore=tests/unit/test_gui_fixture.py --basetemp <temp>", "status": "PASS", "result": "369 passed in 10.18s", "limitations": "Docker integration excluded; GUI fixture test excluded to avoid implicit large checkpoint load"},
+    {"command": "python -m ruff check src api scripts tests evaluation", "status": "PASS"},
+    {"command": "python -m ruff format --check src api scripts tests evaluation", "status": "PASS", "result": "167 files already formatted"},
+    {"command": "python -m compileall -q src/vuln2action api scripts tests evaluation", "status": "PASS"},
+    {"command": "python scripts/verify_demo_freeze.py", "status": "PASS", "result": "14 SHA entries; demo verdict SIMULATED; provider rule_based"},
+    {"command": "GitHub Actions CI run #61 / 49328779520 on same HEAD", "status": "PASS", "result": "Python 3.11, Python 3.12, Docker lab integration, teardown", "scope": "remote CI, not local run"}
+  ],
+  "runtime": {
+    "api_gui_cli": "in-process smoke checks passed; no server launched",
+    "retrieval": "9 cases, 31 documents; metrics in 06-test-and-runtime-results.md",
+    "t5": "one actual CPU inference using models/t5-capec-flows; loaded and decoded, but malformed repetitive output and all 3 target phases missing",
+    "docker_local": "NOT RUN",
+    "exploit_execution": "NOT RUN",
+    "training_or_download": "NOT RUN"
+  },
+  "evidence_references": [
+    "reports/feature-audit/02-feature-inventory.md",
+    "reports/feature-audit/03-feature-verification-matrix.md",
+    "reports/feature-audit/05-paper-alignment.md",
+    "reports/feature-audit/06-test-and-runtime-results.md",
+    "reports/feature-audit/07-demo-readiness.md",
+    "reports/feature-audit/08-security-and-reliability.md",
+    "reports/feature-audit/09-prioritized-issues.md"
+  ],
+  "demo_artifacts": [
+    {"path": "artifacts/demo/cve-001/evidence/report.json", "status": "PASS", "meaning": "historical toy lab artifact; not generated exploit validation"},
+    {"path": "artifacts/demo/final-cve001-20261123T065251Z/evidence/report.json", "status": "SIMULATED", "meaning": "frozen demo verified with 14 hashes"}
+  ],
+  "report_files": [
+    "00-executive-summary.md", "01-repository-baseline.md", "02-feature-inventory.md",
+    "03-feature-verification-matrix.md", "04-integration-audit.md", "05-paper-alignment.md",
+    "06-test-and-runtime-results.md", "07-demo-readiness.md", "08-security-and-reliability.md",
+    "09-prioritized-issues.md", "10-recommended-roadmap.md", "audit-manifest.json"
+  ]
+}

@@ -38,9 +38,18 @@ def test_unknown_provider_is_rejected():
         get_generator("magic")
 
 
-def test_llm_provider_remains_a_stub():
+def test_unknown_default_retrieval_backend_is_rejected_at_config_load():
+    with pytest.raises(ValidationError, match="default_backend"):
+        ApplicationSettings.model_validate(
+            {"retrieval": {"default_backend": "bogus", "backends": ["keyword"]}}
+        )
+
+
+def test_llm_provider_requires_explicit_runtime_configuration(monkeypatch):
+    for name in ("LLM_API_BASE", "LLM_API_KEY", "LLM_MODEL"):
+        monkeypatch.delenv(name, raising=False)
     cve = CveRecord(cve_id="CVE-1", description="demo")
-    with pytest.raises(NotImplementedError, match="LLM provider"):
+    with pytest.raises(RuntimeError, match="LLM provider requires"):
         get_generator("llm").generate(cve, [])
 
 

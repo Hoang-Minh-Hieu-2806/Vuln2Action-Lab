@@ -19,7 +19,6 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
-from vuln2action.config import project_root
 from vuln2action.connectors.dataset import (
     build_from_snapshots,
     load_lab_map,
@@ -28,17 +27,13 @@ from vuln2action.connectors.dataset import (
     write_cve_dataset,
     write_cwe_dataset,
 )
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
+from vuln2action.utils.filesystem import resolve_path
 
 
 def _expand(paths: list[str]) -> list[Path]:
     files: list[Path] = []
     for raw in paths:
-        path = _resolve(raw)
+        path = resolve_path(raw)
         if path.is_dir():
             files.extend(sorted(path.glob("*.json")))
         elif path.is_file():
@@ -70,8 +65,8 @@ def main(argv: list[str] | None = None) -> int:
     if not (args.nvd or args.cwe or args.capec):
         parser.error("provide at least one of --nvd, --cwe, --capec")
 
-    out_dir = _resolve(args.out_dir)
-    lab_map = load_lab_map(_resolve(args.lab_map)) if args.lab_map else {}
+    out_dir = resolve_path(args.out_dir)
+    lab_map = load_lab_map(resolve_path(args.lab_map)) if args.lab_map else {}
     snapshots = _expand(args.nvd)
     records = build_from_snapshots(
         snapshots,
@@ -82,12 +77,12 @@ def main(argv: list[str] | None = None) -> int:
     print(f"wrote {len(records)} CVEs -> {cve_path}")
 
     if args.cwe:
-        cwes, _ = parse_catalogs(cwe_path=_resolve(args.cwe))
+        cwes, _ = parse_catalogs(cwe_path=resolve_path(args.cwe))
         cwe_path = write_cwe_dataset(cwes, out_dir / "cwe.json")
         print(f"wrote {len(cwes)} CWEs -> {cwe_path}")
 
     if args.capec:
-        _, capecs = parse_catalogs(capec_path=_resolve(args.capec))
+        _, capecs = parse_catalogs(capec_path=resolve_path(args.capec))
         capec_path = write_capec_dataset(capecs, out_dir / "capec.json")
         print(f"wrote {len(capecs)} CAPECs -> {capec_path}")
 

@@ -31,15 +31,19 @@ CVE Input
   an explicit stub.
 - **Generation:** `GenerationProvider` ABC with typed `generate(cve, contexts)`.
   `RuleBasedGenerator` builds deterministic steps from CVE/CWE/CPE signals.
-  `LLMGenerator`/`T5Generator` are explicit stubs (raise helpful errors until
-  configured). `prompts.py` centralises prompt templates; `parser.py`
+  `LLMGenerator` is an opt-in OpenAI-compatible client and raises a helpful
+  configuration error when its endpoint is not configured;
+  `T5Generator` is implemented for local checkpoints, with optional torch/
+  transformers extras. `prompts.py` centralises prompt templates; `parser.py`
   validates/normalises workflow dicts.
 - **Reproduction:** `ReproductionPlanner` turns a workflow into steps;
   `ReproductionExecutor` runs them **only** against localhost labs (guarded).
   Simulation returns `SIMULATED`. With `simulate=False` the executor runs only
   the manifest's `setup_command` / `validation_command` / `teardown_command`
   from the lab directory (no shell), and `PASS`/`FAIL` is derived solely from
-  the validator's emitted `V2A_VALIDATION_JSON` payload.
+  the validator's emitted `V2A_VALIDATION_JSON` payload. A failed teardown is
+  recorded as execution `error`, so the final verdict becomes `ERROR` even if
+  the validator payload said `PASS`.
 - **Evidence:** `collector` gathers artefacts (command output, HTTP metadata,
   logs, timestamps); `reporter` renders Markdown/JSON reports.
 - **Pipeline:** `analyze.py` (ingest->retrieve->generate) and `pipeline.py`

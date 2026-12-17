@@ -1,0 +1,28 @@
+{
+  "case_id": "P20",
+  "correctness": {
+    "score": 4,
+    "cannot_assess": false,
+    "justification": "The workflow addresses stored XSS through stored user input and explicitly labels its probe and storage phases as stored XSS, matching the CVE's broad issue. It does not identify the WolfNet settings or the high-privilege and multisite conditions."
+  },
+  "completeness": {
+    "score": 3,
+    "cannot_assess": false,
+    "justification": "Explore and Experiment cover locating and checking stored inputs, but the output ends mid-sentence after mentioning cookies. It also omits the case-specific plugin settings and privilege conditions."
+  },
+  "clarity": {
+    "score": 3,
+    "cannot_assess": false,
+    "justification": "The stored-XSS sequence is understandable, but the long generic examples obscure the specific settings context. The final sentence is cut off."
+  },
+  "technical_consistency": {
+    "score": 4,
+    "cannot_assess": false,
+    "justification": "The sequence from stored user input to later viewing is compatible with the supplied stored-XSS description. The workflow remains generic and does not establish the plugin-specific conditions."
+  },
+  "insufficient_information": true,
+  "insufficient_information_justification": "The workflow is truncated and does not identify which WolfNet settings or privilege conditions are involved.",
+  "technically_incorrect": false,
+  "technically_incorrect_justification": "",
+  "comment": ""
+}

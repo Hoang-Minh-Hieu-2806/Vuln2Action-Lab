@@ -33,8 +33,10 @@ readiness dimensions into one status.
 - Checkpoint-4158 weights are not local; epoch-5 checkpoint-3465 is local.
 - Human evaluation blocked: no authoritative `splits.json`, no advisor contact.
 - Group-split manifest verified: 171 disjoint groups, overlap 0. Fixed test was
-  evaluated once: BLEU 0.1640 / ROUGE-L F1 0.2808 on 8,303 rows, with 18 unique
-  predictions out of 8,303 (severe mode collapse). Stage-2 fixed test: BLEU
+  evaluated once: BLEU 0.1640 / ROUGE-L F1 0.2808 on 8,303 rows. The test has
+  17 CAPEC-level reference targets and the model has 18 unique outputs; the
+  row-level unique ratio alone does not prove severe mode collapse. Some CAPEC
+  groups have concentrated outputs. Stage-2 fixed test: BLEU
   0.2817 / ROUGE-L F1 0.3711 on 10,117 rows. Neither is paper-comparable.
 
 ## 4. Defense — READY WITH LIMITATIONS
@@ -57,8 +59,10 @@ Defend the engineering and caveated negative-result story only. Do **not** claim
   local Docker validation was not run.
 - Paper §2.4 exploit-code retrieval: SBERT maps descriptions/paths only; no code
   is downloaded, so that stage remains unimplemented by design.
-- FLAN-T5 baseline and paper-equivalent resource measurement: not implemented;
-  local CPU latency on 5 CVEs is 6,578 s/flow, not comparable to the A100 result.
+- FLAN-T5 BASE has not been run. A local rule-based CPU measurement covers 20 pilot
+  CVEs × 3 repeats but excludes T5 and lab execution; it is not comparable to A100.
+- The separate historical epoch-5 T5 measurement on 5 CVEs is also not comparable
+  to the paper's A100 protocol.
 - Live labs `cve-002/003` need real target apps and validators, not proxy markers.
 
 ## Evidence pointers

@@ -514,10 +514,9 @@ Mọi thay đổi phải ghi rõ trong báo cáo.
 
 ### 7.3. Human evaluation khác
 
-Paper có **3 chuyên gia**. Mình có **1 thầy hướng dẫn**.
+Paper có **3 chuyên gia**; dự án hiện có **0 người chấm**. Một thầy hướng dẫn từng được dự kiến mời, nhưng chưa có điểm human nào.
 
-Vì vậy kết quả human eval của mình là **single-expert advisor review**, không
-phải “3-expert study”. Không được so trực tiếp với 86.9% của paper.
+Vì vậy dự án chưa có kết quả human evaluation. Đánh giá tự động LLM-judge trên 20 case chỉ là supplementary và NOT COMPARABLE với nghiên cứu của paper. 86.9% là số liệu của paper, không phải kết quả của dự án.
 
 ### 7.4. Exploit code là phần nhạy cảm
 

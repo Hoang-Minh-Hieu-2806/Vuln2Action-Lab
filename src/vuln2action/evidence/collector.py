@@ -24,6 +24,18 @@ class EvidenceCollector:
     def add_log(self, message: str) -> None:
         self._bundle.logs.append(message)
 
+    def add_exploit_code(
+        self, exploit_id: str, sha256: str, source_url: str, snippet: str = ""
+    ) -> None:
+        self._bundle.exploit_codes.append(
+            {
+                "exploit_id": exploit_id,
+                "sha256": sha256,
+                "source_url": source_url,
+                "snippet": snippet,
+            }
+        )
+
     def add_generation(self, data: dict[str, Any]) -> None:
         self._bundle.generation = data
 

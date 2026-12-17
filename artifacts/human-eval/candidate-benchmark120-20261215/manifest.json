@@ -1,0 +1,11 @@
+{
+  "run_id": "candidate-benchmark120-20261215",
+  "status": "AWAITING REVIEWER",
+  "files": {
+    "cases.jsonl": "93602183d8f32d628adf9b608fbdf2549362340ba2a9c6b2b4aca2a0543377a2",
+    "provenance.json": "3e1368539b87ce4005418321219f2a1224a52a5f822999e899a1304316ab4042",
+    "reference_material.md": "e1d9a1b7fdaac797c1bb92043027586db0a5d348c2a37323d6c5f757446e1f35",
+    "reviewer_packet.md": "bd664a1725fa74a40fae2f38f8b2f51128d18091c41dd6dd381998d0d7656d98",
+    "scores.jsonl": "b656854af5712ae33f5da5cc5d41e49f08ac08fb42394c61a086214f55b0c3f3"
+  }
+}

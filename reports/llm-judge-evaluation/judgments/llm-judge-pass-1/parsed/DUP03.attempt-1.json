@@ -1,0 +1,28 @@
+{
+  "case_id": "DUP03",
+  "correctness": {
+    "score": 1,
+    "cannot_assess": false,
+    "justification": "The CVE describes software updates downloaded without integrity checks, while the workflow describes server-side includes."
+  },
+  "completeness": {
+    "score": 1,
+    "cannot_assess": false,
+    "justification": "It does not address update authenticity or integrity and covers an unrelated web-server scenario."
+  },
+  "clarity": {
+    "score": 4,
+    "cannot_assess": false,
+    "justification": "The phases are readable, though technically unrelated to the supplied issue."
+  },
+  "technical_consistency": {
+    "score": 1,
+    "cannot_assess": false,
+    "justification": "The phrase \"Inject SSI\" does not fit the described malicious software-update vulnerability."
+  },
+  "insufficient_information": false,
+  "insufficient_information_justification": "",
+  "technically_incorrect": true,
+  "technically_incorrect_justification": "The workflow focuses on SSI rather than the missing update-integrity check described in the CVE.",
+  "comment": ""
+}

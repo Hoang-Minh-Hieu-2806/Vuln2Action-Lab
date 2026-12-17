@@ -1,0 +1,71 @@
+{
+  "branch": "feat/llm-judge-eval",
+  "head": "be44132ff1c48ab85a2db039bf41fadb30a96aae",
+  "status": "## feat/llm-judge-eval",
+  "checks": {
+    "python_m_pytest_q": "372 passed, 6 skipped in 69.58s",
+    "python_m_ruff_check_dot": "All checks passed!",
+    "python_m_ruff_format_check_dot": "313 files already formatted",
+    "judge_api": "No API key or installed OpenAI/Anthropic/Gemini client; no judge API tool available. Judge mode would be manual-agent."
+  },
+  "reviewer_package_manifest": "reports/human-evaluation/reviewer-package-hashes.json",
+  "all_human_evaluation_file_hashes": {
+    "reports/human-evaluation/pilot-dataset.csv": "8b7e8b6c65733399116371f31ecff8ea89867930030a9df5353eb02341ef4f52",
+    "reports/human-evaluation/pilot-reference-key.csv": "aca84e00caea0607a0e9364b2a9c3c131a10f1eafdf5d4986d8daf8832275d64",
+    "reports/human-evaluation/README.md": "2eefbee4c6659bd8ef4d37a8c3a2d233dfd810d0317fe3a07577db8109aab9eb",
+    "reports/human-evaluation/reviewer-instructions.md": "aef761494748ff68d1d818a99749d801aedafad2ed751a2cf598672f76fcfbe7",
+    "reports/human-evaluation/reviewer-package-hashes.json": "1be72a1930bf699030a21da17af5ab51b26782c639897894db8e7105bcb45cea",
+    "reports/human-evaluation/reviewer-rubric.md": "38f6afb028a77bdd470bedf5d29bb667270e873e04b7ede9d3941ea483f3989c",
+    "reports/human-evaluation/reviewer-score-sheet-template.csv": "a275b2e93c913fc8ff30ef47fabe119d36cddad07ec9370b0feeb6904b01c2e2",
+    "reports/human-evaluation/selection-manifest.json": "20596e22256e7dba5cfbf8a4309158490e65fcbbe52f1d734efbb62164dd2b20"
+  },
+  "protected_code_hashes": {
+    "src/vuln2action/reproduction/executor.py": "579d57d4371baf443eec480cd7b05a94b0e21f0f2031d7d57b1cd06be76a5b2c",
+    "src/vuln2action/reproduction/validator.py": "5cbc27540acad532f729a5e0863ba9882150268f7d56e8a7c177d934cbc082a7",
+    "src/vuln2action/reproduction/planner.py": "122d2918cfc4d1bfcd948ec9f2fb45b65f653f0d808ffd4c044d592486bcefac",
+    "labs_combined_sha256_lf_normalized": "2a06183ab71ceffc7e1238ce2940cb7b6348398cf5b20c2b2191441986d21dcb"
+  },
+  "labs_file_count": 27,
+  "labs_hash_algorithm": "SHA256 over sorted repo-relative POSIX path bytes, NUL, file bytes with CRLF and CR normalized to LF, NUL",
+  "preflight_status": "RESOLVED for pilot input; blank score-sheet template retains its pre-existing legacy LF manifest hash because protected files cannot be edited",
+  "package_hash_verification": {
+    "pilot-dataset.csv": {
+      "expected_manifest_sha256": "f08c82af7617dce5fa4b765a646be0445b563a49996d064830790b2aa279ffff",
+      "raw_sha256": "8b7e8b6c65733399116371f31ecff8ea89867930030a9df5353eb02341ef4f52",
+      "raw_match": false,
+      "canonical_csv_sha256": "f08c82af7617dce5fa4b765a646be0445b563a49996d064830790b2aa279ffff",
+      "canonical_match": true,
+      "verification_mode": "canonical CSV",
+      "verified": true
+    },
+    "pilot-reference-key.csv": {
+      "expected_manifest_sha256": "aca84e00caea0607a0e9364b2a9c3c131a10f1eafdf5d4986d8daf8832275d64",
+      "raw_sha256": "aca84e00caea0607a0e9364b2a9c3c131a10f1eafdf5d4986d8daf8832275d64",
+      "raw_match": true,
+      "canonical_csv_sha256": "aca84e00caea0607a0e9364b2a9c3c131a10f1eafdf5d4986d8daf8832275d64",
+      "canonical_match": true,
+      "verification_mode": "canonical CSV",
+      "verified": true
+    },
+    "selection-manifest.json": {
+      "expected_manifest_sha256": "20596e22256e7dba5cfbf8a4309158490e65fcbbe52f1d734efbb62164dd2b20",
+      "raw_sha256": "20596e22256e7dba5cfbf8a4309158490e65fcbbe52f1d734efbb62164dd2b20",
+      "raw_match": true,
+      "lf_normalized_sha256": "b86fff893990b6f46677d73153332a624f77bce86ea0bc8277efd452cacb0956",
+      "lf_normalized_match": false,
+      "verification_mode": "raw or LF-normalized non-CSV",
+      "verified": true
+    },
+    "reviewer-score-sheet-template.csv": {
+      "expected_manifest_sha256": "ea596e34106ca3224f07252b44c8e3022f80abbbd4a91ce423370588ad5dd775",
+      "raw_sha256": "a275b2e93c913fc8ff30ef47fabe119d36cddad07ec9370b0feeb6904b01c2e2",
+      "raw_match": false,
+      "canonical_csv_sha256": "2cd9138667c005a56ca0b83e99e996ae45400984aa791f5fc9292b47d0201992",
+      "canonical_match": false,
+      "legacy_lf_sha256": "ea596e34106ca3224f07252b44c8e3022f80abbbd4a91ce423370588ad5dd775",
+      "legacy_lf_match": true,
+      "verification_mode": "legacy LF manifest; canonical hash reported separately",
+      "verified": true
+    }
+  }
+}

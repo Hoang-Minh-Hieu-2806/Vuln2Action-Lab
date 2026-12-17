@@ -63,7 +63,7 @@ Artifact: `data/external/t8_group_split_test_outputs/t5_group_split_outputs/grou
 | Rows with all three phases | 7.265 / 8.303 (0,875) |
 | Mean generated words | 265,1 |
 
-Measured from `data/external/t8_group_split_test_outputs/t5_group_split_test_eval/predictions.jsonl` after download. The very low distinct-prediction ratio indicates severe mode collapse: the structural format is learned (87,5% have all three phases) but the content barely varies with the CVE.
+Measured from `data/external/t8_full_eval_output/t5_group_split_test_eval/predictions.jsonl` after download. The original report interpreted the row-level unique ratio as severe mode collapse. The later local target-distribution audit in `reports/execution/item-2-collapse-analysis.md` qualifies that interpretation: the 8,303-row test itself has only 17 CAPEC-level reference targets, while predictions contain 18 unique outputs. Row-level uniqueness alone therefore does not establish severe collapse. Within-CAPEC output concentration remains high for some patterns, and text overlap with reference targets remains weak.
 
 Earlier mistaken run (version 1, notebook bug) scored the 5.736-row **validation** group: BLEU 0,2033, ROUGE-1 F1 0,4515, ROUGE-2 F1 0,1944, ROUGE-L F1 0,2895; artifact `data/external/t8_group_split_outputs/t5_group_split_outputs/group_split_test_metrics.json` (SHA-256 `c7f1455e…2a51f`). It is group-disjoint but is NOT the test result.
 

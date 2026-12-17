@@ -271,6 +271,7 @@ def parse_nvd_cve(raw: dict[str, Any]) -> CveRecord:
         cpe=_cpe_criteria(inner.get("configurations")),
         references=_reference_urls(inner.get("references")),
         published=str(inner.get("published", "")).strip(),
+        modified=str(inner.get("lastModified", "")).strip(),
         vuln_status=str(inner.get("vulnStatus", "")).strip(),
     )
 

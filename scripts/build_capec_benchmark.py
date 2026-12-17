@@ -47,18 +47,13 @@ import requests
 from vuln2action.config import project_root
 from vuln2action.connectors.nvd import parse_nvd_records
 from vuln2action.retrieval.capec import load_capec_index
-from vuln2action.utils.filesystem import ensure_dir, write_json
+from vuln2action.utils.filesystem import ensure_dir, resolve_path, write_json
 
 NVD_FEED = "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{year}.json.gz"
 GALEAX_DB = "https://raw.githubusercontent.com/Galeax/CVE2CAPEC/main/database/CVE-{year}.jsonl.gz"
 GALEAX_COMMIT = "https://api.github.com/repos/Galeax/CVE2CAPEC/commits?per_page=1"
 EXTERNAL_DIR = ("data", "external", "capec_benchmark")
 OUTPUT = ("evaluation", "datasets", "capec_benchmark.json")
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
 
 
 def _external_dir() -> Path:
@@ -316,7 +311,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("no eligible cases were found; check the year and inputs")
 
     payload = build_payload(args.year, args.size, args.seed, cases, stats, sha)
-    out_path = write_json(_resolve(args.out), payload)
+    out_path = write_json(resolve_path(args.out), payload)
     print(f"wrote {len(cases)} cases -> {out_path}")
     print(json.dumps(stats, indent=2))
     if len(cases) < args.size:

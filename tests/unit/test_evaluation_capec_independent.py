@@ -302,7 +302,7 @@ def test_cli_writes_reports(index, tmp_path, monkeypatch):
 
 
 def test_tracked_independent_set_is_verifiable():
-    benchmark = load_independent_benchmark(indep._resolve(indep.DEFAULT_BENCHMARK))
+    benchmark = load_independent_benchmark(indep.resolve_path(indep.DEFAULT_BENCHMARK))
     assert benchmark.kind == "independent"
     assert len(benchmark.cases) >= 20, "acceptance criterion: 20-30 independent cases"
     assert "Example_Instances" in benchmark.labels_source
@@ -332,7 +332,7 @@ def test_tracked_labels_are_not_the_cwe_closure():
     except FileNotFoundError:
         pytest.skip("CAPEC snapshot not downloaded")
 
-    benchmark = load_independent_benchmark(indep._resolve(indep.DEFAULT_BENCHMARK))
+    benchmark = load_independent_benchmark(indep.resolve_path(indep.DEFAULT_BENCHMARK))
     identical = 0
     for case in benchmark.cases:
         closure = set(index.candidates_for_cwes(case.cwe_ids))

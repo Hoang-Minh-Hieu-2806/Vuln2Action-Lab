@@ -1,0 +1,26 @@
+{
+  "human_evaluation_files_unchanged": true,
+  "protected_sources_unchanged": true,
+  "human_file_count": 8,
+  "lab_file_count": 27,
+  "human_hashes": {
+    "reports/human-evaluation/pilot-dataset.csv": "8b7e8b6c65733399116371f31ecff8ea89867930030a9df5353eb02341ef4f52",
+    "reports/human-evaluation/pilot-reference-key.csv": "aca84e00caea0607a0e9364b2a9c3c131a10f1eafdf5d4986d8daf8832275d64",
+    "reports/human-evaluation/README.md": "2eefbee4c6659bd8ef4d37a8c3a2d233dfd810d0317fe3a07577db8109aab9eb",
+    "reports/human-evaluation/reviewer-instructions.md": "aef761494748ff68d1d818a99749d801aedafad2ed751a2cf598672f76fcfbe7",
+    "reports/human-evaluation/reviewer-package-hashes.json": "1be72a1930bf699030a21da17af5ab51b26782c639897894db8e7105bcb45cea",
+    "reports/human-evaluation/reviewer-rubric.md": "38f6afb028a77bdd470bedf5d29bb667270e873e04b7ede9d3941ea483f3989c",
+    "reports/human-evaluation/reviewer-score-sheet-template.csv": "a275b2e93c913fc8ff30ef47fabe119d36cddad07ec9370b0feeb6904b01c2e2",
+    "reports/human-evaluation/selection-manifest.json": "20596e22256e7dba5cfbf8a4309158490e65fcbbe52f1d734efbb62164dd2b20"
+  },
+  "protected_hashes": {
+    "src/vuln2action/reproduction/executor.py": "579d57d4371baf443eec480cd7b05a94b0e21f0f2031d7d57b1cd06be76a5b2c",
+    "src/vuln2action/reproduction/validator.py": "5cbc27540acad532f729a5e0863ba9882150268f7d56e8a7c177d934cbc082a7",
+    "src/vuln2action/reproduction/planner.py": "122d2918cfc4d1bfcd948ec9f2fb45b65f653f0d808ffd4c044d592486bcefac",
+    "labs_combined_sha256_lf_normalized": "2a06183ab71ceffc7e1238ce2940cb7b6348398cf5b20c2b2191441986d21dcb"
+  },
+  "mismatches": {
+    "human": [],
+    "protected": []
+  }
+}

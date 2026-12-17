@@ -12,7 +12,6 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
-from vuln2action.config import project_root
 from vuln2action.mapping import (
     SelectionDataset,
     TfidfCapecSelector,
@@ -20,12 +19,7 @@ from vuln2action.mapping import (
     evaluate_selector,
     load_selection_dataset,
 )
-from vuln2action.utils.filesystem import write_json, write_jsonl
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
+from vuln2action.utils.filesystem import resolve_path, write_json, write_jsonl
 
 
 def _background_texts(dataset: SelectionDataset) -> list[str]:
@@ -64,14 +58,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args(argv)
 
-    dataset_dir = _resolve(args.dataset)
+    dataset_dir = resolve_path(args.dataset)
     dataset = load_selection_dataset(dataset_dir)
     if args.scope == "eval":
         cve_ids = dataset.splits[args.split]
     else:
         cve_ids = sorted(dataset.cves)
 
-    out_dir = _resolve(args.out) if args.out else dataset_dir / "capec_selection"
+    out_dir = resolve_path(args.out) if args.out else dataset_dir / "capec_selection"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     methods = ["tfidf", "word2vec"] if args.method == "both" else [args.method]

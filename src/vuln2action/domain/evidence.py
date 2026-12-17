@@ -24,3 +24,4 @@ class EvidenceBundle(BaseModel):
     plan: dict[str, Any] | None = None
     checkpoint_id: str | None = None
     validation_result: dict[str, Any] | None = None
+    exploit_codes: list[dict[str, str]] = Field(default_factory=list)

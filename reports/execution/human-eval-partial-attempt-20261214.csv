@@ -1,0 +1,1 @@
+﻿case_id,cve_id,cve_description,cwe_context_from_capec,capec_id,capec_name,capec_description,generated_flow,provider,checkpoint_id,checkpoint_sha256,checkpoint_hash_status,decoding_configuration,prediction_artifact_sha256,selection_stratum

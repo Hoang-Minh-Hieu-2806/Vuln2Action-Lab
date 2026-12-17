@@ -58,7 +58,7 @@ import requests
 from vuln2action.config import project_root
 from vuln2action.connectors.nvd import parse_nvd_cve, parse_nvd_records
 from vuln2action.retrieval.capec import load_capec_index
-from vuln2action.utils.filesystem import ensure_dir, write_json
+from vuln2action.utils.filesystem import ensure_dir, resolve_path, write_json
 
 RAW_CAPEC = ("data", "raw", "capec", "capec_latest.xml")
 RAW_CWE = ("data", "raw", "cwe", "cwec_latest.xml")
@@ -83,11 +83,6 @@ def _safe_stdout() -> None:
                 reconfigure(errors="backslashreplace")
             except (OSError, ValueError):  # pragma: no cover - exotic consoles
                 pass
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
 
 
 def _external_dir() -> Path:
@@ -341,8 +336,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--min-candidates must be >= 1")
 
     try:
-        evidence = extract_capec_example_labels(_resolve(args.capec) if args.capec else None)
-        observed = extract_cwe_observed_examples(_resolve(args.cwe) if args.cwe else None)
+        evidence = extract_capec_example_labels(resolve_path(args.capec) if args.capec else None)
+        observed = extract_cwe_observed_examples(resolve_path(args.cwe) if args.cwe else None)
     except MissingInputError as exc:
         parser.error(f"{exc} (run: python scripts/download_data.py --source capec/cwe)")
         return 2  # pragma: no cover - argparse exits
@@ -362,7 +357,7 @@ def main(argv: list[str] | None = None) -> int:
     if not cases:
         parser.error("no evaluable cases were produced")
     payload = build_payload(cases, stats)
-    out_path = write_json(_resolve(args.out), payload)
+    out_path = write_json(resolve_path(args.out), payload)
 
     print(f"wrote {len(cases)} independent cases -> {out_path}")
     print(json.dumps(stats, indent=2))

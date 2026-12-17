@@ -49,13 +49,12 @@ from evaluation.retrieval.evaluate_capec import (
     evaluate_method,
     summarise_rows,
 )
-from vuln2action.config import project_root
 from vuln2action.retrieval.capec import (
     MissingDependencyError,
     load_capec_index,
     train_word2vec,
 )
-from vuln2action.utils.filesystem import ensure_dir, read_json, write_json
+from vuln2action.utils.filesystem import ensure_dir, read_json, resolve_path, write_json
 
 DEFAULT_BENCHMARK = "evaluation/datasets/capec_independent.json"
 DEFAULT_METHODS = ("tfidf", "word2vec")
@@ -129,11 +128,6 @@ class IndependentBenchmark(BaseModel):
 
 def load_independent_benchmark(path: str | Path) -> IndependentBenchmark:
     return IndependentBenchmark.model_validate(read_json(path))
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
 
 
 def _evaluate_subset(
@@ -352,8 +346,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("at least one method is required")
 
     try:
-        benchmark = load_independent_benchmark(_resolve(args.benchmark))
-        index = load_capec_index(_resolve(args.capec) if args.capec else None)
+        benchmark = load_independent_benchmark(resolve_path(args.benchmark))
+        index = load_capec_index(resolve_path(args.capec) if args.capec else None)
     except (OSError, ValueError, FileNotFoundError) as exc:
         parser.error(str(exc))
         return 2  # pragma: no cover - argparse exits
@@ -377,7 +371,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.save:
         run_dir = ensure_dir(
-            _resolve(args.save)
+            resolve_path(args.save)
             / f"capec_independent_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
         )
         write_json(run_dir / "report.json", report)

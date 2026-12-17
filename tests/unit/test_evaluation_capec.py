@@ -241,7 +241,7 @@ def test_evaluator_cli_writes_json_csv_and_markdown(index, tmp_path):
 
 
 def test_tracked_benchmark_is_real_and_traceable():
-    benchmark = load_capec_benchmark(evaluate_capec._resolve(evaluate_capec.DEFAULT_BENCHMARK))
+    benchmark = load_capec_benchmark(evaluate_capec.resolve_path(evaluate_capec.DEFAULT_BENCHMARK))
     assert len(benchmark.cases) >= 100, "acceptance criterion: at least 100 labelled CVEs"
     assert benchmark.labels_source.startswith("Galeax/CVE2CAPEC")
     assert "NVD" in benchmark.query_source
@@ -267,7 +267,7 @@ def test_tracked_benchmark_labels_come_from_the_cwe_closure():
     """
     from vuln2action.retrieval.capec import load_capec_index
 
-    benchmark = load_capec_benchmark(evaluate_capec._resolve(evaluate_capec.DEFAULT_BENCHMARK))
+    benchmark = load_capec_benchmark(evaluate_capec.resolve_path(evaluate_capec.DEFAULT_BENCHMARK))
     try:
         index = load_capec_index()
     except FileNotFoundError:

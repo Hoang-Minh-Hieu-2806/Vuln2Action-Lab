@@ -16,12 +16,7 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
-from vuln2action.config import project_root
-
-
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
+from vuln2action.utils.filesystem import resolve_path
 
 
 def _load_candidates(path: Path) -> dict[str, set[str]]:
@@ -76,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="Emit JSON only.")
     args = parser.parse_args(argv)
 
-    dataset = _resolve(args.dataset)
+    dataset = resolve_path(args.dataset)
     splits = json.loads((dataset / "splits.json").read_text(encoding="utf-8"))
     candidates = _load_candidates(dataset / "cve_capec_candidates.jsonl")
     references = _load_references(dataset / "cve2capec_reference.jsonl")

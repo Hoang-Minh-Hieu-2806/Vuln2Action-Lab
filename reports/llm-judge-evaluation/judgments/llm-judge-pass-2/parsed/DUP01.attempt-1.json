@@ -1,0 +1,28 @@
+{
+  "case_id": "DUP01",
+  "correctness": {
+    "score": 1,
+    "cannot_assess": false,
+    "justification": "The supplied CVE is an authorization flaw on Huawei smartphones that bypasses app lock, while the flow describes server-side includes on web servers. The target, functionality, and vulnerability mechanism do not match."
+  },
+  "completeness": {
+    "score": 1,
+    "cannot_assess": false,
+    "justification": "The text has all three labeled phases, but they address an unrelated SSI scenario. No app-lock or smartphone authorization workflow is provided."
+  },
+  "clarity": {
+    "score": 4,
+    "cannot_assess": false,
+    "justification": "The SSI narrative is mostly readable and has an apparent sequence. Its relationship to the supplied smartphone vulnerability is absent."
+  },
+  "technical_consistency": {
+    "score": 1,
+    "cannot_assess": false,
+    "justification": "The flow assumes a web server with SSI and a server-side injection point, whereas the supplied case concerns a smartphone app-lock authorization bypass. These contexts are incompatible."
+  },
+  "insufficient_information": false,
+  "insufficient_information_justification": "",
+  "technically_incorrect": true,
+  "technically_incorrect_justification": "The workflow presents an unrelated web-server SSI scenario for a smartphone app-lock authorization issue.",
+  "comment": ""
+}

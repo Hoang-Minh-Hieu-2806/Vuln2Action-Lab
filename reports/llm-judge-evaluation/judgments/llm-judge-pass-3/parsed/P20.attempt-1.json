@@ -1,0 +1,28 @@
+{
+  "case_id": "P20",
+  "correctness": {
+    "score": 4,
+    "cannot_assess": false,
+    "justification": "The workflow describes stored XSS, matching the supplied plugin issue, though it does not identify the vulnerable settings or affected privilege level."
+  },
+  "completeness": {
+    "score": 4,
+    "cannot_assess": false,
+    "justification": "It covers discovery, probing, and stored content, with the plugin-specific settings and multisite condition left unspecified."
+  },
+  "clarity": {
+    "score": 4,
+    "cannot_assess": false,
+    "justification": "The stored-input and probing phases are mostly clear and specific enough to follow as text."
+  },
+  "technical_consistency": {
+    "score": 4,
+    "cannot_assess": false,
+    "justification": "The survey-to-stored-script sequence is compatible with the stated stored XSS vulnerability."
+  },
+  "insufficient_information": false,
+  "insufficient_information_justification": "",
+  "technically_incorrect": false,
+  "technically_incorrect_justification": "",
+  "comment": ""
+}

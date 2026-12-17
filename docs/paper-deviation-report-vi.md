@@ -1,8 +1,18 @@
 # Báo cáo sai lệch so với paper
 
-Trạng thái: **CẬP NHẬT ĐẾN 2026-12-12**. Cập nhật SBERT description mapping, GUI generated-flow, T8 fixed test, Stage-2 fixed test và resume Stage 1 (seed 44); không còn là draft cũ ngày 22/11. Các báo cáo execution cũ hơn chỉ có giá trị lịch sử, lấy artifact mới nhất làm chuẩn.
+Trạng thái: **CẬP NHẬT ĐẾN 2026-12-17**. Cập nhật SBERT description mapping, GUI generated-flow, T8 fixed test, Stage-2 fixed test, resume Stage 1 (seed 44), checkpoint cuối **epoch 30/50** và evidence sprint từ `origin/main`; không còn là draft cũ ngày 22/11. Các báo cáo execution cũ hơn chỉ có giá trị lịch sử, lấy artifact mới nhất làm chuẩn.
 
 Không được trình bày tài liệu này như kết quả tái tạo đầy đủ paper.
+
+## Cập nhật từ evidence sprint (`origin/main`, giữ nguyên bảng số liệu của nhánh `dev` ở dưới)
+
+- **Human evaluation vẫn chưa có điểm**: `reports/execution/human-evaluation-status-20261215.md` ghi **NOT EVALUATED, N=0 reviewer**. Script ingest + fixture `synthetic` chỉ dùng cho test; không tự điền điểm.
+- **LLM-judge là bổ sung, không phải human eval**: `reports/llm-judge-evaluation/report.md` — 3 pass của **cùng một judge model**, 0 reviewer người; không thay Table 6 của paper.
+- **PoC retrieval**: module opt-in `--fetch-code` (mặc định tắt), cache gitignore, text bounded, SHA-256 + source URL, GUI read-only; **không đổi executor/validator/planner/labs**. Xem `reports/execution/exploitdb-code-retrieval-report.md`. Mapping mặc định vẫn metadata-only.
+- **Paper-alignment matrix**: coverage implementation **47,7/100** theo trọng số tự khai báo — không phải tỉ lệ scientific reproduction. Xem `reports/execution/paper-alignment-matrix.md`.
+- **Resource measurement**: local rule-based CPU, không so được với A100 của paper. Xem `reports/execution/resource-measurement-20261215.md`.
+- **FLAN-T5**: protocol + notebook group-split đã chuẩn bị (`reports/execution/flan-t5-base-protocol.md`), **chưa có kết quả chạy**.
+- Audit CVE thật / ExploitDB / CAPEC: `reports/real-cve-demo/`, `reports/exploitdb-integration/`, `reports/capec-evaluation/`.
 
 ## 1. Mục tiêu và phạm vi
 

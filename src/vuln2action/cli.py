@@ -22,7 +22,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--provider",
         default=None,
-        help="Generation provider: rule_based (default), t5 (local optional), llm (stub).",
+        help="Generation provider: rule_based (default), t5 (local optional), llm (configured API).",
     )
     parser.add_argument(
         "--retrieval",

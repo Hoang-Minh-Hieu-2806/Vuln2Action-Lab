@@ -1,0 +1,28 @@
+{
+  "case_id": "P20",
+  "correctness": {
+    "score": 4,
+    "cannot_assess": false,
+    "justification": "The workflow explicitly describes stored XSS, which matches the CVE, though it stays generic rather than focusing on the plugin's settings."
+  },
+  "completeness": {
+    "score": 4,
+    "cannot_assess": false,
+    "justification": "It covers finding stored inputs, probing them, and storing content, but does not address the affected settings or the high-privilege condition."
+  },
+  "clarity": {
+    "score": 4,
+    "cannot_assess": false,
+    "justification": "The Explore and Experiment phases are easy to follow, with some long technique descriptions."
+  },
+  "technical_consistency": {
+    "score": 4,
+    "cannot_assess": false,
+    "justification": "The described discovery and storage phases fit a stored-XSS issue; the workflow does not explain the plugin-specific prerequisite."
+  },
+  "insufficient_information": false,
+  "insufficient_information_justification": "",
+  "technically_incorrect": false,
+  "technically_incorrect_justification": "",
+  "comment": ""
+}

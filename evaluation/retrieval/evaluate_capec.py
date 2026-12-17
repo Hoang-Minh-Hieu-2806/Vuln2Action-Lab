@@ -40,7 +40,6 @@ for _entry in (_ROOT, _ROOT / "src"):
     if str(_entry) not in sys.path:
         sys.path.insert(0, str(_entry))
 
-from vuln2action.config import project_root
 from vuln2action.retrieval.capec import (
     DEFAULT_METHODS,
     CapecIndex,
@@ -48,7 +47,7 @@ from vuln2action.retrieval.capec import (
     map_cve_to_capec,
     train_word2vec,
 )
-from vuln2action.utils.filesystem import ensure_dir, read_json, write_json
+from vuln2action.utils.filesystem import ensure_dir, read_json, resolve_path, write_json
 
 DEFAULT_BENCHMARK = "evaluation/datasets/capec_benchmark.json"
 _CAPEC_PREFIX = "CAPEC-"
@@ -422,11 +421,6 @@ def _write_csv(path: Path, report: dict[str, Any]) -> Path:
     return path
 
 
-def _resolve(path: str | Path) -> Path:
-    resolved = Path(path)
-    return resolved if resolved.is_absolute() else project_root() / resolved
-
-
 def _safe_stdout() -> None:
     """Keep Windows cp1252 consoles from crashing on non-ASCII repo paths."""
     for stream in (sys.stdout, sys.stderr):
@@ -468,10 +462,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--limit must be >= 0")
 
     try:
-        benchmark = load_capec_benchmark(_resolve(args.benchmark))
+        benchmark = load_capec_benchmark(resolve_path(args.benchmark))
         from vuln2action.retrieval.capec import load_capec_index
 
-        index = load_capec_index(_resolve(args.capec)) if args.capec else load_capec_index()
+        index = load_capec_index(resolve_path(args.capec)) if args.capec else load_capec_index()
     except (OSError, ValueError, FileNotFoundError) as exc:
         parser.error(str(exc))
         return 2  # pragma: no cover - argparse exits
@@ -495,7 +489,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.save:
         run_dir = ensure_dir(
-            _resolve(args.save) / f"capec_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
+            resolve_path(args.save) / f"capec_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
         )
         write_json(run_dir / "report.json", report)
         (run_dir / "report.md").write_text(_markdown(report), encoding="utf-8")

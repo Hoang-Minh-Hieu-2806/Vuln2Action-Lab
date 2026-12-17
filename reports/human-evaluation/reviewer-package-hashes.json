@@ -1,0 +1,30 @@
+{
+  "status": "VERIFIED",
+  "case_count": 20,
+  "distinct_cves": 20,
+  "capec_labels": 17,
+  "provider_counts": {
+    "t5": 20
+  },
+  "checkpoint_weight_hash_status": "UNAVAILABLE: remote T8 checkpoint weights are not in this checkout",
+  "files": {
+    "pilot-dataset.csv": {
+      "bytes": 48897,
+      "sha256": "2f092cf4e53e550c0d69daf40da104f0a7e87174762b4780d59abc47a8d96cd2"
+    },
+    "pilot-reference-key.csv": {
+      "bytes": 28195,
+      "sha256": "d651358f2b5f9249e8e7f5f09ae0db96c9af780804389c3d7fe4ee55c02935ec"
+    },
+    "selection-manifest.json": {
+      "bytes": 3372,
+      "sha256": "b86fff893990b6f46677d73153332a624f77bce86ea0bc8277efd452cacb0956"
+    },
+    "reviewer-score-sheet-template.csv": {
+      "bytes": 639,
+      "sha256": "ea596e34106ca3224f07252b44c8e3022f80abbbd4a91ce423370588ad5dd775"
+    }
+  },
+  "score_status": "BLANK; reviewer scores were not created or inferred",
+  "hash_policy": "UTF-8 text bytes with CRLF/CR normalized to LF before SHA-256 and byte counting; portable across Git checkout line endings."
+}

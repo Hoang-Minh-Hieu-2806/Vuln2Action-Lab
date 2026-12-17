@@ -1,0 +1,5 @@
+{
+  "_comment": "SYNTHETIC_TEST_FIXTURE — invented toy data; not a pilot judgment",
+  "canonical_csv": "a,b\n1,two\n",
+  "toy_ratings": [[1, 1], [1, 2]]
+}

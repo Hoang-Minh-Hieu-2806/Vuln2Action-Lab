@@ -21,8 +21,10 @@ def test_factory_returns_interface_and_unknown_raises():
         get_generator("nope")
 
 
-def test_llm_stub_raises_helpful_error():
-    """The LLM provider is still a stub; T5 is real and covered in test_generation_t5."""
+def test_llm_provider_requires_configuration(monkeypatch):
+    """The opt-in provider fails clearly when no endpoint is configured."""
+    for name in ("LLM_API_BASE", "LLM_API_KEY", "LLM_MODEL"):
+        monkeypatch.delenv(name, raising=False)
     cve = get_sample_cve("CVE-2024-0001")
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(RuntimeError, match="LLM provider requires"):
         get_generator("llm").generate(cve, [])

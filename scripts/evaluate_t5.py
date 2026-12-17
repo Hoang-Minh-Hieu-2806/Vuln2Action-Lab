@@ -23,6 +23,15 @@ def _resolve(path: str | Path) -> Path:
     return resolved if resolved.is_absolute() else project_root() / resolved
 
 
+def _resolve_checkpoint(value: str) -> str:
+    """Resolve local checkpoints while preserving Hugging Face model IDs."""
+    candidate = Path(value).expanduser()
+    if candidate.is_absolute():
+        return str(candidate)
+    local = project_root() / candidate
+    return str(local) if local.exists() else value
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -54,11 +63,16 @@ def _require_eval_deps() -> tuple[Any, ...]:
     )
 
 
-def main(argv: list[str] | None = None) -> int:
+def _build_eval_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--dataset", default="data/processed/reproduction/flow_dataset")
-    parser.add_argument("--split", choices=["validation", "train"], default="validation")
+    parser.add_argument(
+        "--split",
+        choices=["validation", "train", "test"],
+        default="validation",
+        help="Use flow_test.jsonl for a fixed held-out test split; never label it validation.",
+    )
     parser.add_argument(
         "--target-field",
         choices=[
@@ -86,6 +100,40 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--num-beams", type=int, default=4)
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--fp16", action=argparse.BooleanOptionalAction, default=True)
+    return parser
+
+
+def _write_eval_manifest(
+    output_dir: Path,
+    checkpoint: Path,
+    split: str,
+    target_field: str,
+    include_capec: bool,
+    split_file: Path,
+) -> Path:
+    """Write a manifest that identifies both the evaluated inputs and outputs."""
+    manifest = {
+        "status": "COMPLETE",
+        "checkpoint": str(checkpoint),
+        "split": split,
+        "target_field": target_field,
+        "include_capec": include_capec,
+        "input": {"path": str(split_file), "sha256": _sha256(split_file)},
+        "files": {
+            name: {
+                "bytes": (output_dir / name).stat().st_size,
+                "sha256": _sha256(output_dir / name),
+            }
+            for name in ("metrics.json", "predictions.jsonl", "eval_status.json")
+        },
+    }
+    path = output_dir / "eval_manifest.json"
+    path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _build_eval_parser()
     args = parser.parse_args(argv)
 
     deps = _require_eval_deps()
@@ -109,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.target_field not in raw.column_names:
         parser.error(f"target field {args.target_field!r} is not in the dataset")
 
-    checkpoint = _resolve(args.checkpoint)
+    checkpoint = _resolve_checkpoint(args.checkpoint)
     tokenizer = auto_tokenizer.from_pretrained(str(checkpoint))
     model = auto_model.from_pretrained(str(checkpoint))
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -298,24 +346,13 @@ def main(argv: list[str] | None = None) -> int:
         + "\n",
         encoding="utf-8",
     )
-    (output_dir / "eval_manifest.json").write_text(
-        json.dumps(
-            {
-                "status": "COMPLETE",
-                "checkpoint": str(checkpoint),
-                "files": {
-                    name: {
-                        "bytes": (output_dir / name).stat().st_size,
-                        "sha256": _sha256(output_dir / name),
-                    }
-                    for name in ("metrics.json", "predictions.jsonl", "eval_status.json")
-                },
-            },
-            indent=2,
-            ensure_ascii=False,
-        )
-        + "\n",
-        encoding="utf-8",
+    _write_eval_manifest(
+        output_dir,
+        checkpoint,
+        args.split,
+        args.target_field,
+        args.include_capec,
+        split_file,
     )
     print(json.dumps(metrics, indent=2, ensure_ascii=False))
     print(f"EVAL_OUTPUT_READY {output_dir}", flush=True)

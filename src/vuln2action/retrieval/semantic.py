@@ -11,7 +11,8 @@ indexing three pieces of MITRE metadata alongside each CWE definition:
 Word and character n-gram TF-IDF scores are then combined. The character
 representation helps with morphology (``buffer``/``buffers``,
 ``ShellShock``/``shell``) while the word representation keeps the ranking
-interpretable. Neural embeddings remain an explicit stub.
+interpretable. Neural embeddings are a separate, unsupported option rather
+than a hidden fallback.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ from vuln2action.domain import KnowledgeDocument, RetrievedContext
 from vuln2action.retrieval.base import RetrievalBackend
 from vuln2action.retrieval.text import STOPWORDS, split_camel_case, tokenize
 from vuln2action.utils.filesystem import read_json, repo_path
+from vuln2action.utils.xml import read_xml
 
 TRACKED_CONTEXT = ("data", "samples", "cwe_semantic_context.json")
 
@@ -107,19 +109,8 @@ class SemanticContextFile(BaseModel):
     documents: list[SemanticContext] = Field(default_factory=list)
 
 
-def _read_xml(source: str | bytes | Path) -> bytes:
-    if isinstance(source, bytes):
-        return source
-    if isinstance(source, Path):
-        return source.read_bytes()
-    text = str(source)
-    if text.lstrip().startswith("<"):
-        return text.encode("utf-8")
-    return Path(text).read_bytes()
-
-
 def _xml_root(source: str | bytes | Path) -> ElementTree.Element:
-    root = ElementTree.fromstring(_read_xml(source))
+    root = ElementTree.fromstring(read_xml(source))
     for element in root.iter():
         if isinstance(element.tag, str) and "}" in element.tag:
             element.tag = element.tag.split("}", 1)[1]

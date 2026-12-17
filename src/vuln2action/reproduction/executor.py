@@ -139,6 +139,7 @@ class ReproductionExecutor:
                     steps_executed += 1
                 except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
                     log.append(f"[teardown] {exc}")
+                    error = error or f"teardown failed: {exc}"
 
         completed = validation is not None and validation.get("status") in {"PASS", "FAIL"}
         return ExecutionResult(
