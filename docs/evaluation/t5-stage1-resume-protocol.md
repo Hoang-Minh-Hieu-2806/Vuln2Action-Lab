@@ -144,6 +144,17 @@ có optimizer/scheduler/RNG.
 - Ước tính: ~5,5 epoch × 817 step × ~8,6 s/step ≈ **11 h**, nằm trong **11,5 h**.
 - Seed-45 test vẫn chưa chấm; giữ làm holdout cuối.
 
+## Kết quả session 6 (đã lấy artifact)
+
+Kernel `ttalgies/v2a-t5-stage1-resume6-only` version 1 `COMPLETE`. Artifact small files:
+`data/external/t5_stage1_resume6_output/`.
+
+- Từ step 20000 / epoch 24,4798 → **global_step 24510 / epoch 30,0**.
+- `train_runtime = 36184,35 s` (~10,1 h), `train_loss = 0,0006865` (training-fit, không phải test).
+- `final/model.safetensors` SHA-256 `cc0619fe…dab9`; manifest `status=COMPLETE`.
+- Seed-45 test (1.549 rows) **chưa được chấm**; chưa có BLEU/ROUGE cho epoch 30.
+- Vẫn là 30/50 epoch — không paper-comparable.
+
 ## Nghiêm cấm
 
 - Không gọi đây là "resume từ epoch 6" hay "50 epoch hoàn thành".

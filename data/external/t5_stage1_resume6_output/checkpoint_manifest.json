@@ -1,0 +1,30 @@
+{
+  "status": "COMPLETE",
+  "output_dir": "/kaggle/working/t5_stage1_resume6_outputs",
+  "files": {
+    "training_config.json": {
+      "bytes": 942,
+      "sha256": "9014e24422ef9b45e1f6e0db9ecea6641863975f88f14e0a5a8a346269753355"
+    },
+    "final/model.safetensors": {
+      "bytes": 891644712,
+      "sha256": "cc0619fed09cbb8b00c3f692af1d0cecd3bf7a07c46041222233682b9305dab9"
+    },
+    "final/config.json": {
+      "bytes": 1469,
+      "sha256": "6d1e6b5e18e81fe67a7553fe646fdd421e734b7cb3263c68cb6f27db3761ee5e"
+    },
+    "final/tokenizer.json": {
+      "bytes": 2422267,
+      "sha256": "681ea40876d5ffe83d0f158f123980f10439d9062b0febedf8bcc3e94a16ec0a"
+    },
+    "final/tokenizer_config.json": {
+      "bytes": 20833,
+      "sha256": "2632d1edd2266f6ca61b44dd2a5b74492fa009b9c793a294a80b724aef34ba3b"
+    }
+  },
+  "global_step": 24510,
+  "epoch": 30.0,
+  "train_rows": 52280,
+  "validation_rows": 1591
+}
