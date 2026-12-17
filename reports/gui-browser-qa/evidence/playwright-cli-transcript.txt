@@ -1,0 +1,18 @@
+Playwright CLI (skill playwright-cli) validation transcript
+Date: 2026-12-17
+Session: isolated session named d2; no user browser profile attached.
+URL: http://127.0.0.1:5001/
+Commands:
+- playwright-cli list -> (no browsers) before this session
+- playwright-cli -s=d2 open http://127.0.0.1:5001
+- playwright-cli -s=d2 snapshot --filename=reports/gui-browser-qa/evidence/playwright-cli-initial-snapshot.yml
+- playwright-cli -s=d2 fill "getByLabel('CVE ID')" "CVE-2021-44228"
+- playwright-cli -s=d2 click "getByRole('button', { name: 'Analyze' })"
+- playwright-cli -s=d2 snapshot --filename=reports/gui-browser-qa/evidence/playwright-cli-log4shell-snapshot.yml
+- playwright-cli -s=d2 resize 390 844
+- playwright-cli -s=d2 eval "JSON.stringify({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,localRecord:document.querySelector('.result')?.innerText.includes('LOCAL BENCHMARK RECORD'),isVerifiedFalse:document.querySelector('.result')?.innerText.includes('is_verified_exploit false')})"
+- playwright-cli -s=d2 console
+- playwright-cli -s=d2 close
+Observed after D.2 CSS fix: viewport=390; documentWidth=390; bodyWidth=390; localRecord=true; isVerifiedFalse=true.
+Console: one 404 for the browser's implicit GET /favicon.ico (no favicon asset). No JavaScript errors or warnings were reported by the CLI console check beyond that failed resource. No external target was contacted.
+The CLI also wrote timestamped operational snapshots/logs under the pre-existing ignored .playwright-cli directory and two snapshots under the Desktop parent due a relative-output path mistake; those original outputs were preserved. Copies needed as D.2 evidence are in this report's evidence directory.

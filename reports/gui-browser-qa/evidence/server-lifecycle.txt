@@ -1,0 +1,4 @@
+Final cleanup check after local server and browser sessions were closed.
+Port 5001 listener: none.
+Repository-associated D2 python/app/browser process: none.
+No user Chrome/Edge process was terminated or attached.

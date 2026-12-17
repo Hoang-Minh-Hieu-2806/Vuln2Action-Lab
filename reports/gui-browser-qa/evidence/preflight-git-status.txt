@@ -1,0 +1,30 @@
+D.2 preflight git snapshot captured before application launch, 2026-12-17.
+Branch: main
+HEAD: 21c135e7aa23a921cffc885806196763c3fb656b
+Parent: 74d7dffe1cf9c33ef7490e990d95e75ae6ab526e
+Staged: none
+Deleted: none
+Tracked modified before D2:
+ M README.md
+ M docs/gui-report-vi.md
+ M gui/app.py
+ M gui/static/style.css
+ M gui/templates/index.html
+ M src/vuln2action/mapping/shared_capec.py
+ M src/vuln2action/pipeline/analyze.py
+ M src/vuln2action/retrieval/capec.py
+ M tests/unit/test_exploitdb_gui_integration.py
+ M tests/unit/test_gui.py
+Untracked before D2:
+?? gui/static/app.js
+?? reports/capec-ranking-evaluation/results-final/
+?? reports/capec-ranking-evaluation/results-run1.json
+?? reports/capec-ranking-evaluation/results-run2.json
+?? reports/capec-ranking-evaluation/results/
+?? reports/d13-remediation/
+?? reports/gui-ux-audit/
+?? reports/gui-ux-remediation/
+?? src/vuln2action/utils/cwe.py
+?? tests/unit/test_d13_remediation.py
+?? tests/unit/test_gui_remediation.py
+D2 report directory and gui/static/favicon.svg were absent.

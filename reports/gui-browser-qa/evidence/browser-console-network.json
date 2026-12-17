@@ -1,0 +1,417 @@
+{
+  "console_messages": [],
+  "failed_requests": [
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
+  "route_interruptions": [],
+  "requests": [
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    }
+  ],
+  "responses": [
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 200
+    }
+  ]
+}

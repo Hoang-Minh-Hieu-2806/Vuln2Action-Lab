@@ -1,0 +1,26 @@
+- generic [active] [ref=e1]:
+  - link "Skip to main content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - main [ref=e3]:
+    - generic [ref=e4]:
+      - heading "Vuln2Action local reproduction GUI" [level=1] [ref=e5]
+      - paragraph [ref=e6]: CVE → CWE → CAPEC → execution flow. Local dataset only. No exploit code is executed; raw PoC snippets are never displayed.
+    - generic [ref=e8]:
+      - generic [ref=e9]: CVE ID
+      - textbox "CVE ID" [ref=e10]:
+        - /placeholder: CVE-2021-44228
+      - paragraph [ref=e11]: Looks up the local reproduction sample fixture and then the NVD-sourced local retrieval benchmark snapshot. Live NVD lookup is optional and disabled by default.
+      - generic [ref=e12]:
+        - text: "Real local benchmark CVE examples (snapshot records, not live NVD verification):"
+        - button "CVE-2021-44228" [ref=e13] [cursor=pointer]
+        - button "CVE-2017-5638" [ref=e14] [cursor=pointer]
+        - button "CVE-2014-6271" [ref=e15] [cursor=pointer]
+        - button "CVE-2022-22965" [ref=e16] [cursor=pointer]
+      - generic [ref=e17]: Or paste a vulnerability description
+      - textbox "Or paste a vulnerability description" [ref=e18]:
+        - /placeholder: A vulnerability description...
+      - paragraph [ref=e19]: "Description-only input is unverified user text: no CVE record, CWE assignment, or NVD verification is claimed for it."
+      - button "Analyze" [ref=e20] [cursor=pointer]
+      - paragraph [ref=e21]: Requests stay on this local server. T5 generation is reference-only unless the server was started with an explicit checkpoint.
+      - status [ref=e22]
+    - paragraph [ref=e24]: "Localhost only. Read-only reference/demo GUI: local CVE/CWE/CAPEC metadata and ExploitDB metadata/descriptions. Raw PoC snippets are never displayed in HTML and no exploit code is executed. T5 generation stays off unless explicitly configured."

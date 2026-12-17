@@ -31,6 +31,7 @@ from xml.etree import ElementTree
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from vuln2action.retrieval.text import STOPWORDS, split_camel_case, tokenize
+from vuln2action.utils.cwe import normalize_cwe_id
 from vuln2action.utils.filesystem import repo_path
 from vuln2action.utils.vectors import mean_vector
 from vuln2action.utils.xml import read_xml
@@ -39,7 +40,6 @@ RAW_CAPEC = ("data", "raw", "capec", "capec_latest.xml")
 
 _STOP_WORDS = sorted(STOPWORDS)
 _CAPEC_ID = re.compile(r"^CAPEC-\d+$")
-_CWE_ID = re.compile(r"^CWE-\d+$")
 
 DEFAULT_METHODS = ("tfidf", "word2vec")
 
@@ -119,7 +119,7 @@ class CapecIndex:
     def capec_ids(self) -> tuple[str, ...]:
         return self._ordered_ids or tuple(sorted(self.documents))
 
-    def candidates_for_cwes(self, cwe_ids: Iterable[str]) -> list[str]:
+    def candidates_for_cwes(self, cwe_ids: Iterable[str] | None) -> list[str]:
         """Union of CAPEC ids related to any of ``cwe_ids``, sorted for stability.
 
         Unknown, blank, or malformed CWE ids are ignored rather than raising: a
@@ -127,9 +127,9 @@ class CapecIndex:
         the mapped ones provide.
         """
         found: set[str] = set()
-        for raw in cwe_ids:
-            key = (raw or "").strip().upper()
-            if not _CWE_ID.match(key):
+        for raw in cwe_ids or ():
+            key = normalize_cwe_id(raw)
+            if key is None:
                 continue
             found.update(self.cwe_index.get(key, ()))
         return sorted(found)
@@ -171,8 +171,8 @@ def parse_capec_related_weaknesses(source: str | bytes | Path) -> list[CapecDocu
             raw_cwe = (relation.get("CWE_ID") or "").strip()
             if not raw_cwe:
                 continue
-            cwe_id = f"CWE-{raw_cwe}".upper()
-            if _CWE_ID.match(cwe_id) and cwe_id not in cwe_ids:
+            cwe_id = normalize_cwe_id(raw_cwe)
+            if cwe_id and cwe_id not in cwe_ids:
                 cwe_ids.append(cwe_id)
         documents.append(
             CapecDocument(
@@ -196,8 +196,10 @@ def build_capec_index(
         if document.capec_id in by_id:
             continue
         by_id[document.capec_id] = document
-        for cwe_id in document.cwe_ids:
-            reverse.setdefault(cwe_id, []).append(document.capec_id)
+        for raw_cwe_id in document.cwe_ids:
+            cwe_id = normalize_cwe_id(raw_cwe_id)
+            if cwe_id:
+                reverse.setdefault(cwe_id, []).append(document.capec_id)
     frozen_reverse = {cwe: tuple(sorted(ids)) for cwe, ids in reverse.items()}
     return CapecIndex(
         documents=by_id,

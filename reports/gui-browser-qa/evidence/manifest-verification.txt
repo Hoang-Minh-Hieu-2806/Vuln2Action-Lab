@@ -1,0 +1,4 @@
+Manifest SHA-256 verification: PASS
+Verified entries: 57/57
+Manifest SHA-256: be56ec27a3bd7eda86ab5fbd9d52b1daebc0e959da35c15945dc8541f554e0f7
+Manifest self and this verifier are excluded to avoid recursive hashing.

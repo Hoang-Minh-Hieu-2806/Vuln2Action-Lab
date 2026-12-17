@@ -1,0 +1,11 @@
+ README.md                                    |  13 +-
+ docs/gui-report-vi.md                        | 135 +++++++-----
+ gui/app.py                                   |  63 +++++-
+ gui/static/style.css                         |  70 ++++++-
+ gui/templates/index.html                     | 299 ++++++++++++++++++++-------
+ src/vuln2action/mapping/shared_capec.py      |  62 ++++--
+ src/vuln2action/pipeline/analyze.py          |   2 +-
+ src/vuln2action/retrieval/capec.py           |  20 +-
+ tests/unit/test_exploitdb_gui_integration.py |   8 +-
+ tests/unit/test_gui.py                       |  13 +-
+ 10 files changed, 509 insertions(+), 176 deletions(-)

@@ -1,0 +1,1 @@
+No innerHTML, Markup, or Jinja |safe occurrences in inspected GUI files.

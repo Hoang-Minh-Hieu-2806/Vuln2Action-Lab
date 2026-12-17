@@ -1,0 +1,22 @@
+case_id,cve_id,cwe_ids,candidate_count,candidate_covered,unreachable_label_count,label_statuses,candidate_source
+IND-001,CVE-1999-0046,CWE-120,13,True,0,Draft,direct CWE-CAPEC relation
+IND-002,CVE-1999-0073,CWE-642,2,False,1,Stable,direct CWE-CAPEC relation
+IND-003,CVE-1999-0428,CWE-384,7,True,0,Draft,direct CWE-CAPEC relation
+IND-004,CVE-2000-0972,CWE-59,4,False,1,Draft,direct CWE-CAPEC relation
+IND-005,CVE-2001-0249,CWE-131,2,True,0,Draft,direct CWE-CAPEC relation
+IND-006,CVE-2001-1534,CWE-384,7,True,0,Draft,direct CWE-CAPEC relation
+IND-007,CVE-2004-2182,CWE-287,10,False,1,Draft,direct CWE-CAPEC relation
+IND-008,CVE-2004-2761,CWE-310;CWE-328,2,False,1,Draft,direct CWE-CAPEC relation
+IND-009,CVE-2005-2088,CWE-444,2,True,0,Stable,direct CWE-CAPEC relation
+IND-010,CVE-2005-4900,CWE-326;CWE-327,9,True,0,Draft,direct CWE-CAPEC relation
+IND-011,CVE-2006-0207,CWE-94,3,False,1,Stable,direct CWE-CAPEC relation
+IND-012,CVE-2006-5525,CWE-20,51,False,1,Draft,direct CWE-CAPEC relation
+IND-013,CVE-2006-6276,CWE-444,2,True,0,Stable,direct CWE-CAPEC relation
+IND-014,CVE-2006-6652,CWE-119,12,True,0,Draft,direct CWE-CAPEC relation
+IND-015,CVE-2007-2027,CWE-134,2,True,0,Draft,direct CWE-CAPEC relation
+IND-016,CVE-2010-0488,CWE-200;CWE-732,69,False,1,Draft,direct CWE-CAPEC relation
+IND-017,CVE-2012-0584,CWE-20,51,False,1,Draft,direct CWE-CAPEC relation
+IND-018,CVE-2016-0353,CWE-200;CWE-254,59,False,1,Draft,direct CWE-CAPEC relation
+IND-019,CVE-2017-2666,CWE-444,2,True,0,Stable,direct CWE-CAPEC relation
+IND-020,CVE-2020-0601,CWE-295,2,True,0,Draft,direct CWE-CAPEC relation
+IND-021,CVE-2020-8287,CWE-444,2,True,0,Stable,direct CWE-CAPEC relation

@@ -1,0 +1,10 @@
+README.md
+docs/gui-report-vi.md
+gui/app.py
+gui/static/style.css
+gui/templates/index.html
+src/vuln2action/mapping/shared_capec.py
+src/vuln2action/pipeline/analyze.py
+src/vuln2action/retrieval/capec.py
+tests/unit/test_exploitdb_gui_integration.py
+tests/unit/test_gui.py

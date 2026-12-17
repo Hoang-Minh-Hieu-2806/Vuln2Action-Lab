@@ -1,0 +1,524 @@
+{
+  "phase": "D.2 Browser Rehearsal & Visual QA",
+  "created_at_utc": "2026-12-17T11:07:52+00:00",
+  "repository": "Vuln2Action-Lab",
+  "base_url": "http://127.0.0.1:5001/",
+  "hash_algorithm": "SHA-256",
+  "entry_paths_relative_to": "reports/gui-browser-qa/",
+  "entries": [
+    {
+      "path": "00-preflight.md",
+      "sha256": "afc6aacae29d670a34ab3bd8d83ca342e5d4b356097cf2e234c50d76710c8ee7",
+      "description": "D.2 report: 00-preflight",
+      "evidence_type": "report",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "01-environment-discovery.md",
+      "sha256": "9724116c330f6840b9c00332dc321036eca7a61348f72c370e720b1866c4aa49",
+      "description": "D.2 report: 01-environment-discovery",
+      "evidence_type": "report",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "02-test-plan.md",
+      "sha256": "e140be4d09e93de3aa06e3dd1b5adbd8f1cf6e2a92a3171f238a52b9d20afcb5",
+      "description": "D.2 report: 02-test-plan",
+      "evidence_type": "report",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "03-browser-rehearsal.md",
+      "sha256": "314cdfedfc6ab9f0ea7f18a0e2f3258783601421cb96665a79025cf72a228cb8",
+      "description": "D.2 report: 03-browser-rehearsal",
+      "evidence_type": "report",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "04-visual-qa.md",
+      "sha256": "2d403689c30812af193a88b9de793ba724c72b58a04b82e8f5c244b3ea7d7c3d",
+      "description": "D.2 report: 04-visual-qa",
+      "evidence_type": "report",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "05-accessibility-review.md",
+      "sha256": "10e27244827a436efa11731ef6507139916f7eb14b522c3dc90b93b55b7cab3b",
+      "description": "D.2 report: 05-accessibility-review",
+      "evidence_type": "report",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "06-console-network-review.md",
+      "sha256": "d6c58a88e8a706e7806bc9d3601aef20d2305362808653c5a2110026bb027172",
+      "description": "D.2 report: 06-console-network-review",
+      "evidence_type": "report",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "07-gui-01-to-13-matrix.md",
+      "sha256": "ba48d59bbcddccc1a2414c033be2df65011d696d9ac4d3daf429fc8106cdf3c4",
+      "description": "D.2 report: 07-gui-01-to-13-matrix",
+      "evidence_type": "report",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "08-remediation-log.md",
+      "sha256": "4f8d63449426e12e1bbfdf88fe85ad12d43fb01e0df08255f83f1038a15ed5ee",
+      "description": "D.2 report: 08-remediation-log",
+      "evidence_type": "report",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "09-test-results.md",
+      "sha256": "e774dac9d127ccee332baec8787c420cdf8b0efb6d8685363a72a003dc0753f7",
+      "description": "D.2 report: 09-test-results",
+      "evidence_type": "report",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "10-final-audit.md",
+      "sha256": "60e2b2251b54d69daea0a00ff0c3ba577379c0dbf2aa954f15c530172f918001",
+      "description": "D.2 report: 10-final-audit",
+      "evidence_type": "report",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "11-final-report.md",
+      "sha256": "3813e3270ea26409954495c9cb30319884e751c14fd8d82a06093ea204aa831a",
+      "description": "D.2 report: 11-final-report",
+      "evidence_type": "report",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/accessibility-dom-observations.json",
+      "sha256": "49b41bbed7248a694bb7fde8af269a799765c6d2bdd8cae6a891b4ee78b7161f",
+      "description": "Structured D.2 runtime/test evidence: accessibility-dom-observations.json",
+      "evidence_type": "structured_runtime_evidence",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/browser-console-network.json",
+      "sha256": "af22060c276de066c6eaccc02a3cad9908d25c959f191736f933896df40df7a9",
+      "description": "Structured D.2 runtime/test evidence: browser-console-network.json",
+      "evidence_type": "structured_runtime_evidence",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/browser-mobile-before-after.json",
+      "sha256": "b4144ba5952762ea9004fd609777f0896320062960f8c3e3bcd3337727491b7a",
+      "description": "Structured D.2 runtime/test evidence: browser-mobile-before-after.json",
+      "evidence_type": "structured_runtime_evidence",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/browser-rehearsal-summary.json",
+      "sha256": "a34c44d55f88cb965b39396feff390a2fa8ef71ae32ed37039b84b41e3484b08",
+      "description": "Structured D.2 runtime/test evidence: browser-rehearsal-summary.json",
+      "evidence_type": "structured_runtime_evidence",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/browser_rehearsal.py",
+      "sha256": "454fa165761d25a0e5f09cf57999f364c339b770af6a80a5dad10ebbbaa6540d",
+      "description": "D.2 Playwright browser rehearsal harness",
+      "evidence_type": "browser_test_harness",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/C01-initial-desktop-1440x900.png",
+      "sha256": "611fa13afc6c085283886b1d28b81219017d91791a46dd78ca9a11a19879ab69",
+      "description": "Real Chromium screenshot: C01-initial-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-01",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C01-initial-laptop-1280x800.png",
+      "sha256": "ce36aea47efabfa58c1772f9ed2396ee605a1362dd0330605a517f010281cd30",
+      "description": "Real Chromium screenshot: C01-initial-laptop-1280x800.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-01",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C01-initial-mobile-390x844.png",
+      "sha256": "f94cff7cdef39ead608083d5dcdca077d4e9f4e5af138f74e7fb65c42fdfd201",
+      "description": "Real Chromium screenshot: C01-initial-mobile-390x844.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-01",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C01-initial-tablet-768x1024.png",
+      "sha256": "e2197043203dc1712594cb4b08eb5604c30a9c9f2386ef4511727aa56a707ffe",
+      "description": "Real Chromium screenshot: C01-initial-tablet-768x1024.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-01",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C02-log4shell-desktop-1440x900.png",
+      "sha256": "f118d2986f92e4cea17c6fb2932f3875cc670444e5816c27e987912993ae8ed5",
+      "description": "Real Chromium screenshot: C02-log4shell-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-02",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C02-log4shell-laptop-1280x800.png",
+      "sha256": "d2a0f10084d4e835d49a829b68e65a3ea1116b62ba1a833a228636b1d28eb18c",
+      "description": "Real Chromium screenshot: C02-log4shell-laptop-1280x800.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-02",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C02-log4shell-mobile-390x844.png",
+      "sha256": "3b679e130d924c6c4eafcfaf17c6d000083ad0d055b0c8f30014b22b6462a975",
+      "description": "Real Chromium screenshot: C02-log4shell-mobile-390x844.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-02",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C02-log4shell-mobile-after-wrap-390x844.png",
+      "sha256": "c83459762dcf5c75af5a88109ecd527273a30e533b29ad50947d408f26059493",
+      "description": "Real Chromium screenshot: C02-log4shell-mobile-after-wrap-390x844.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-02",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C02-log4shell-mobile-before-wrap-reproduced-390x844.png",
+      "sha256": "c83459762dcf5c75af5a88109ecd527273a30e533b29ad50947d408f26059493",
+      "description": "Real Chromium screenshot: C02-log4shell-mobile-before-wrap-reproduced-390x844.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-02",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C02-log4shell-tablet-768x1024.png",
+      "sha256": "dfa4fdff7e17feb60c5eac4c521f4b44b864b770ada6006ef1de6fba4906477b",
+      "description": "Real Chromium screenshot: C02-log4shell-tablet-768x1024.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-02",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C03-struts-desktop-1440x900.png",
+      "sha256": "aff5725380b6f4af52f68af6b84eda15cae22333191216019756e0732cf03fb1",
+      "description": "Real Chromium screenshot: C03-struts-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-03",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C04-spring4shell-desktop-1440x900.png",
+      "sha256": "156d2744d98850057e427d59a4349280836d0d6a0d2026339cea688562211d66",
+      "description": "Real Chromium screenshot: C04-spring4shell-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-04",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C05-unknown-cve-desktop-1440x900.png",
+      "sha256": "69ffe4e7c5797ad24d221a6791d52484b7300b212378f9b4b0734b80246857fc",
+      "description": "Real Chromium screenshot: C05-unknown-cve-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-05",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C06-invalid-cve-desktop-1440x900.png",
+      "sha256": "e76e71137a2d04d4018a149eca7ba31c40230452baa48c3daaeeaee8ff59513b",
+      "description": "Real Chromium screenshot: C06-invalid-cve-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-06",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C07-description-only-desktop-1440x900.png",
+      "sha256": "11484bc6dfb97d96ead2308d676a5535ec3f7a4c700c6d808762d919f76fc739",
+      "description": "Real Chromium screenshot: C07-description-only-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-07",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C08-generation-reference-only-desktop-1440x900.png",
+      "sha256": "f118d2986f92e4cea17c6fb2932f3875cc670444e5816c27e987912993ae8ed5",
+      "description": "Real Chromium screenshot: C08-generation-reference-only-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-08",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C09-exploitdb-no-match-sample-fake-desktop-1440x900.png",
+      "sha256": "131fce5d71626c95077c002abfd7591f335871719ac19467e8d79a37cbe1fd14",
+      "description": "Real Chromium screenshot: C09-exploitdb-no-match-sample-fake-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-09",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C10-dom-evidence.json",
+      "sha256": "329773bc6cfd8b8d869da1e32040fce10a81af4248d4f7166fa9c1fea452d6af",
+      "description": "Structured D.2 runtime/test evidence: C10-dom-evidence.json",
+      "evidence_type": "structured_runtime_evidence",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-10",
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/C10-invalid-source-url-fixture-desktop-1440x900.png",
+      "sha256": "290499e59674058bb58ce40e9dca6b8538aa593ab2bdb65af59e2302b57f6d3c",
+      "description": "Real Chromium screenshot: C10-invalid-source-url-fixture-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-10",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C11-repeated-submit-pending-desktop-1440x900.png",
+      "sha256": "012f8943d013870ad44a3f4aa180d2b1518341ce43d7b85998c49d3a62f17f01",
+      "description": "Real Chromium screenshot: C11-repeated-submit-pending-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-11",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C11-repeated-submit-second-result-desktop-1440x900.png",
+      "sha256": "a03561013929aac5b6f051c0128ebc879d7b03ada0d101dc1042b0e589a872d4",
+      "description": "Real Chromium screenshot: C11-repeated-submit-second-result-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-11",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C12-request-timeout-desktop-1440x900.png",
+      "sha256": "b6631b2a991c1e76d964bd4f96e1ca72b5a1a290f4b6433a5c4a8076908ac7a5",
+      "description": "Real Chromium screenshot: C12-request-timeout-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-12",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/C12-retry-success-desktop-1440x900.png",
+      "sha256": "4383bd4cfab17b55390bc4e2a509bd692c496a78f3b2271fbfd748fe5ea69c56",
+      "description": "Real Chromium screenshot: C12-retry-success-desktop-1440x900.png",
+      "evidence_type": "browser_screenshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "C-12",
+      "known_limitations": "CSS viewport emulation; see D.2 visual report."
+    },
+    {
+      "path": "evidence/commands-and-results.txt",
+      "sha256": "0907aa762b87141a0d59f437a45700ea35229ea52f5bcdef018c88ec1584facb",
+      "description": "D.2 supporting evidence: commands-and-results.txt",
+      "evidence_type": "supporting_evidence",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/frontend-static-review.txt",
+      "sha256": "c9ff605461ebfb555b4d3546ad9c8b600213775b10bebd3d0d69ab8bede3e656",
+      "description": "Static check output: frontend-static-review.txt",
+      "evidence_type": "static_check_output",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "static checks",
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/git-diff-check.txt",
+      "sha256": "5ee88d9068071eeddbf08e08651b9ee91bcb485d6068260f392567112c9f9904",
+      "description": "Static check output: git-diff-check.txt",
+      "evidence_type": "static_check_output",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "static checks",
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/git-diff-name-only-final.txt",
+      "sha256": "c9269f726959ddf4a9a3413b1e10ca57e336ec22bcaa691312b15d651ba05446",
+      "description": "Git/preflight evidence: git-diff-name-only-final.txt",
+      "evidence_type": "repository_snapshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/git-diff-stat-final.txt",
+      "sha256": "7ac7f3fd800f89ce785fdec00ad4ee1b5843c9ae0597a112dd436586d24f6092",
+      "description": "Git/preflight evidence: git-diff-stat-final.txt",
+      "evidence_type": "repository_snapshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/git-status-final.txt",
+      "sha256": "4954705dc4cfba7f462aee44416e1d4cbf4dee3648bf921c50cbf8b2e447f8ae",
+      "description": "Git/preflight evidence: git-status-final.txt",
+      "evidence_type": "repository_snapshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/playwright-cli-initial-snapshot.yml",
+      "sha256": "7f9282134fec65375739cf7ad5085ccb5721922da2af322f3581d0c0912cc103",
+      "description": "Playwright CLI browser snapshot or transcript: playwright-cli-initial-snapshot.yml",
+      "evidence_type": "browser_cli_evidence",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/playwright-cli-log4shell-snapshot.yml",
+      "sha256": "81ce296b83cdc6c67bee897b758e0da5be1d6fd686f82c654f5d3561f338acdb",
+      "description": "Playwright CLI browser snapshot or transcript: playwright-cli-log4shell-snapshot.yml",
+      "evidence_type": "browser_cli_evidence",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/playwright-cli-transcript.txt",
+      "sha256": "30b3797fc2495d3f07d461fe2558a167561e42eb8be7c412bc0c91cd778a591c",
+      "description": "Playwright CLI browser snapshot or transcript: playwright-cli-transcript.txt",
+      "evidence_type": "browser_cli_evidence",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/preflight-git-status.txt",
+      "sha256": "67fb59b6f9fa75da1396e5a2993c9e4f0ccd2549e6b08d24b76cbd365d71b701",
+      "description": "Git/preflight evidence: preflight-git-status.txt",
+      "evidence_type": "repository_snapshot",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/pytest-regression.txt",
+      "sha256": "2db2875586ca5dc4902b8a501507b6399a83a390bff8d89df01a825091463fd2",
+      "description": "Targeted pytest regression output/JUnit artifact",
+      "evidence_type": "test_output",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "targeted regression (15 test files)",
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/pytest-regression.xml",
+      "sha256": "97a369bddc423055610c744025454d0b92938a27ee96a09269801f1ba26f1371",
+      "description": "Targeted pytest regression output/JUnit artifact",
+      "evidence_type": "test_output",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "targeted regression (15 test files)",
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/python-version.txt",
+      "sha256": "37c71daf531d479b497f6e6eb964f6af1aef21097615012f1fb678a0263ec020",
+      "description": "D.2 supporting evidence: python-version.txt",
+      "evidence_type": "supporting_evidence",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/ruff-check.txt",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "description": "Static check output: ruff-check.txt",
+      "evidence_type": "static_check_output",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": "static checks",
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/server-health-summary.json",
+      "sha256": "78b05007f701f31e5d3f6c82dea1acdd71c8ae5835a54bd1f9170dd3302b924e",
+      "description": "Structured D.2 runtime/test evidence: server-health-summary.json",
+      "evidence_type": "structured_runtime_evidence",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/server-lifecycle.txt",
+      "sha256": "e2d10c4081a2f3d866ad12712483a0d76a9243491bf3f448882580bcd2ad4e9f",
+      "description": "D.2 supporting evidence: server-lifecycle.txt",
+      "evidence_type": "supporting_evidence",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    },
+    {
+      "path": "evidence/server-port-final.txt",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "description": "D.2 supporting evidence: server-port-final.txt",
+      "evidence_type": "supporting_evidence",
+      "timestamp_utc": "2026-12-17T11:07:52+00:00",
+      "scenario_or_test_id": null,
+      "known_limitations": "See associated D.2 report for scope and limits."
+    }
+  ],
+  "self_reference_note": "manifest.json and evidence/manifest-verification.txt are excluded to avoid recursive/self-referential hashes. Verification transcript records final entry count and manifest hash."
+}

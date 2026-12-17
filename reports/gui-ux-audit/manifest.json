@@ -1,0 +1,151 @@
+{
+  "task": "PHASE D.0 - GUI/UX & Demonstration Readiness Audit",
+  "mode": "read-only audit; only reports/gui-ux-audit/ created",
+  "verdict": "COMPLETE",
+  "generated_at_local": "2026-12-16T19:11:00+07:00",
+  "repository": {
+    "root": "Vuln2Action-Lab",
+    "branch": "feat/llm-judge-eval",
+    "head": "5f9ce801d76a2c89623686b62252eaebef2112d0",
+    "head_subject": "Add supplementary LLM judge evaluation",
+    "git_diff_check_exit_code": 0,
+    "preflight_report_dir_existed": false,
+    "tracked_modified_files": [
+      "README.md",
+      "api/main.py",
+      "api/routes/analysis.py",
+      "api/routes/cve.py",
+      "gui/app.py",
+      "gui/templates/index.html",
+      "src/vuln2action/connectors/nvd.py",
+      "src/vuln2action/domain/cve.py",
+      "src/vuln2action/mapping/exploit.py",
+      "src/vuln2action/retrieval/capec.py",
+      "tests/unit/test_gui.py",
+      "tests/unit/test_nvd.py"
+    ],
+    "untracked_preexisting": [
+      "reports/capec-evaluation/",
+      "reports/capec-ranking-evaluation/",
+      "reports/exploitdb-integration/",
+      "reports/real-cve-demo/",
+      "scripts/build_exploitdb_mappings.py",
+      "src/vuln2action/connectors/cve_resolution.py",
+      "src/vuln2action/exploitdb/",
+      "tests/unit/test_cve_resolution.py",
+      "tests/unit/test_cve_resolution_api.py",
+      "tests/unit/test_exploitdb_api.py",
+      "tests/unit/test_exploitdb_gui_integration.py",
+      "tests/unit/test_exploitdb_integration.py"
+    ],
+    "untracked_created_by_audit": [
+      "reports/gui-ux-audit/"
+    ],
+    "audit_method": [
+      "static source review (Flask GUI, templates, CSS, FastAPI routes, cve_resolution, exploitdb modules, T5 lazy-load path, tests)",
+      "Flask test client in-process with PYTHONDONTWRITEBYTECODE=1 and checkpoint_path pointing to a non-existent path (no T5 load, no writes)",
+      "read-only GET / and GET /health against running local server PID 23212 (127.0.0.1:5000)",
+      "disk/artifact existence and hash inspection"
+    ],
+    "not_performed": [
+      "no source/runtime/template/CSS/dataset/checkpoint modification",
+      "no pytest / ruff / formatter run",
+      "no Docker, no exploit/PoC execution, no download, no NVD API call",
+      "no T5 inference (no /api/analyze call on live server)",
+      "no FastAPI server start",
+      "no browser/Playwright responsive or screen-reader test",
+      "no DATA_ERROR/corrupt-artifact trigger, no predictions/technique-map artifact creation"
+    ]
+  },
+  "runtime_environment_observed": {
+    "gui_process": {
+      "pid": 23212,
+      "command": "python gui/app.py",
+      "start_time": "2026-12-16T18:49:31",
+      "bind": "127.0.0.1:5000",
+      "health": {
+        "status": "ok",
+        "dataset": "data\\processed\\reproduction",
+        "cves": 3,
+        "capecs": 615,
+        "predictions": 0,
+        "technique_mappings": 0
+      },
+      "home_example_buttons": ["CVE-2024-0001", "CVE-2024-0002"],
+      "note": "default T5 checkpoint exists on disk; T5Generator was not triggered during audit"
+    },
+    "artifacts_present": {
+      "data/processed/reproduction/cves.jsonl": "1004 bytes (3 SAMPLE (fake) CVEs)",
+      "data/processed/reproduction/capec.json": "615 CAPEC, no status/deprecated/obsolete field",
+      "data/processed/reproduction/cve_capec_candidates.jsonl": "present (3 sample CVEs only)",
+      "evaluation/datasets/retrieval_benchmark.json": "9 real CVE cases, labels_source NVD 2.0 API downloaded 2026-10-27",
+      "data/external/exploitdb/metadata.jsonl": "present",
+      "data/processed/exploitdb_mapping/technique_edb_word2vec.jsonl": "present",
+      "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/model.safetensors": "present 891644712 bytes"
+    },
+    "artifacts_missing": [
+      "data/processed/reproduction/capec_selection/capec_predictions_word2vec_all.jsonl",
+      "data/processed/reproduction/flow_dataset_stage2/technique_exploit_map.jsonl"
+    ]
+  },
+  "feature_inventory_summary": {
+    "total_checked": 29,
+    "working_verified_runtime": 20,
+    "code_only": 4,
+    "unavailable_in_checkout": 2,
+    "unverified": 1,
+    "not_applicable": 1,
+    "out_of_scope_static": 1
+  },
+  "findings": {
+    "critical": 0,
+    "high": 2,
+    "medium": 4,
+    "low": 7,
+    "total": 13,
+    "items": [
+      {"id": "GUI-01", "severity": "High", "title": "Unconditional DIRECT CVE MATCH / WORD2VEC SEMANTIC CANDIDATE labels regardless of status", "confidence": "High", "evidence": "runtime POST /analyze HTML + template index.html:144-146,167-169"},
+      {"id": "GUI-02", "severity": "Medium", "title": "Description-only shown as CVE information with hidden unverified-user-input message", "confidence": "High", "evidence": "runtime POST /analyze description-only; template omits resolution.message"},
+      {"id": "GUI-03", "severity": "Medium", "title": "Default example buttons are fake sample CVEs; fake records lack distinct sample badge", "confidence": "High", "evidence": "live GET / buttons CVE-2024-0001/0002; cves.jsonl SAMPLE (fake)"},
+      {"id": "GUI-04", "severity": "High", "title": "Default T5 checkpoint auto-wired with synchronous lazy load; CLI help says reference-only without checkpoint", "confidence": "High", "evidence": "gui/app.py:281-292,407-473,629-643; checkpoint exists 891644712 bytes; torch/transformers installed"},
+      {"id": "GUI-05", "severity": "Medium", "title": "No loading/timeout state, form input lost after submit, similarity score labelled only as score", "confidence": "High", "evidence": "index.html:56-68,83,130; gui/app.py:586-597"},
+      {"id": "GUI-06", "severity": "Medium", "title": "Docs/footer claim no exploit source code while template can render PoC snippet; GUI report doc stale", "confidence": "High", "evidence": "index.html:32-39,243-245; docs/gui-report-vi.md; /health technique_mappings=0"},
+      {"id": "GUI-07", "severity": "Low", "title": "Literal '?' characters in template instead of arrows/dashes", "confidence": "High", "evidence": "index.html lines 26,52,161,163,199,238 raw bytes + runtime HTML"},
+      {"id": "GUI-08", "severity": "Low", "title": "Missing CSS for .exploit-code, pre overflow handling, flex-wrap and media queries", "confidence": "High", "evidence": "gui/static/style.css:1-60 static; browser not tested"},
+      {"id": "GUI-09", "severity": "Low", "title": "Description-only renders ExploitDB direct as INVALID_CVE", "confidence": "High", "evidence": "runtime description-only HTML; direct.py:125-127"},
+      {"id": "GUI-10", "severity": "Low", "title": "Contradictory generation fallback sentence when no CAPEC selected", "confidence": "High", "evidence": "runtime CVE-2017-5638 HTML; index.html:223-236"},
+      {"id": "GUI-11", "severity": "Low", "title": "Dormant precomputed Word2Vec path candidate_ranking_method mismatch; candidates hidden for description-only", "confidence": "High", "evidence": "gui/app.py:342-367,546-550; index.html:131-140"},
+      {"id": "GUI-12", "severity": "Low", "title": "Semantic DATA_ERROR uses generic model-unavailable message", "confidence": "High", "evidence": "aggregate.py:96-97,134-144 static"},
+      {"id": "GUI-13", "severity": "Low", "title": "Basic accessibility gaps (error role=alert/aria-live, headings, badge color-only)", "confidence": "High", "evidence": "index.html:71-75 static; screen reader not tested"}
+    ]
+  },
+  "concurrent_modification": {
+    "detected": true,
+    "scope": "reports/capec-ranking-evaluation/ (Codex PID 9808, Phase C.3 active during audit)",
+    "evidence": "baseline dir hash changed 19:01 -> 19:09 (31 files before/after); codex session log last write 19:06:57; codex process alive",
+    "audit_touched_it": false,
+    "integrity_statement": "All 23 other tracked-modified/untracked paths (including gui/app.py, gui/templates/index.html, api/*, src/vuln2action/*, tests/*, reports/capec-evaluation, reports/exploitdb-integration, reports/real-cve-demo) were byte-identical before/after audit. reports/capec-ranking-evaluation cannot be attested immutable due to concurrent Codex writer; audit did not write to it."
+  },
+  "runtime_file_sha256": {
+    "gui/app.py": "ee1577683d94adf8d710ef02c8556c0341ea363d9469259fadac5ab84b4eace6",
+    "gui/templates/index.html": "bdc7fda4883172bc0851c3f8d63622796dc1608b17f3ce2cef299758377919bf",
+    "gui/static/style.css": "not-tracked-modified (unchanged in git status)",
+    "api/main.py": "0b8f1a734a0135ac6502b94772a3713105b7ef783984e56d5929cb5f69c43795",
+    "api/routes/analysis.py": "da08b5f76207d19b36ddea552ad29c47644f8d6b4202afe5deaed7fb4823f820",
+    "api/routes/cve.py": "aa4ba2cc42030ab780cb87e58e761ad05693519a07ecf852912ea7343e0b5b5e",
+    "README.md": "5209a013b6dba36f7665579b3218e1899284adf9f8cfd1a05f46005a796c2061"
+  },
+  "report_files": {
+    "00-preflight.md": {"bytes": 6840, "sha256": "db70173ee967b250571a4d733b4ab1b1f104740a788852c80872c3d368c98759"},
+    "01-gui-architecture.md": {"bytes": 9828, "sha256": "41b671beed1b55998b28de68999195fff4293b132a3a35cf31de9b8c0023012d"},
+    "02-feature-inventory.md": {"bytes": 8979, "sha256": "7b0e879bf8d28738fce4c91790c013cca7ee9509654534ea0d22928f2670ba32"},
+    "03-backend-frontend-consistency.md": {"bytes": 8298, "sha256": "e8a7f42c30345973e126f4469ee14a706118f8fc3bc4b358b9e8cd019b45821a"},
+    "04-error-and-empty-state-audit.md": {"bytes": 6201, "sha256": "d8391d085710fc21a17f284a66d1651253a3bb972cf188a6c330483ea8958174"},
+    "05-data-provenance-presentation-audit.md": {"bytes": 9097, "sha256": "d6b0dccfae7e19cc07fecdb0c4852b32aba1460f8e56d891104a2329b630ff23"},
+    "06-ux-findings.md": {"bytes": 29529, "sha256": "2a656f4a224bd7d3a15570929c95579128ad3b33aa873cd9056c0fc956c99a02"},
+    "07-demo-script.md": {"bytes": 13718, "sha256": "5ea90abc8e840cae65ee2a93c14a13a3d6858e91dad1477640ddd8c98470dded"},
+    "08-prioritized-recommendations.md": {"bytes": 5756, "sha256": "b886c79946018f1f26d0cfdd821e07cd4cd99fa725d1f346d281a2fa1ecfd911"},
+    "09-final-audit.md": {"bytes": 9337, "sha256": "0dae195ebe7bd33eef6db537882ddd89e0777cc5b0c5341995b6de6765435a87"}
+  },
+  "manifest_note": "manifest.json does not list its own hash; verify listed report files with sha256sum."
+}

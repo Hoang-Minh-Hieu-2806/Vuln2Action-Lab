@@ -1,0 +1,51 @@
+{
+  "heading_hierarchy": [
+    {
+      "level": 1,
+      "text": "Vuln2Action local reproduction GUI"
+    }
+  ],
+  "landmarks": {
+    "main": 1,
+    "header": 1,
+    "nav": 0,
+    "skip": true,
+    "skipTarget": true,
+    "title": "Vuln2Action local reproduction GUI"
+  },
+  "accessible_names": {
+    "cve": 1,
+    "description": 1,
+    "analyze": 1
+  },
+  "first_tab_focus": {
+    "text": "Skip to main content",
+    "href": "#main-content",
+    "outline": "solid"
+  },
+  "computed_colors": [
+    {
+      "selector": "body",
+      "color": "rgb(29, 39, 51)",
+      "background": "rgb(244, 246, 248)",
+      "outline": "rgb(29, 39, 51) none 3px"
+    },
+    {
+      "selector": ".hint",
+      "color": "rgb(84, 99, 111)",
+      "background": "rgba(0, 0, 0, 0)",
+      "outline": "rgb(84, 99, 111) none 3px"
+    },
+    {
+      "selector": "#analyze-submit",
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(29, 95, 138)",
+      "outline": "rgb(255, 255, 255) none 3px"
+    },
+    {
+      "selector": ".badge-benchmark",
+      "found": false
+    }
+  ],
+  "screen_reader_used": false
+}

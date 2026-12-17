@@ -1,0 +1,23 @@
+ M README.md
+ M docs/gui-report-vi.md
+ M gui/app.py
+ M gui/static/style.css
+ M gui/templates/index.html
+ M src/vuln2action/mapping/shared_capec.py
+ M src/vuln2action/pipeline/analyze.py
+ M src/vuln2action/retrieval/capec.py
+ M tests/unit/test_exploitdb_gui_integration.py
+ M tests/unit/test_gui.py
+?? gui/static/app.js
+?? gui/static/favicon.svg
+?? reports/capec-ranking-evaluation/results-final/
+?? reports/capec-ranking-evaluation/results-run1.json
+?? reports/capec-ranking-evaluation/results-run2.json
+?? reports/capec-ranking-evaluation/results/
+?? reports/d13-remediation/
+?? reports/gui-browser-qa/
+?? reports/gui-ux-audit/
+?? reports/gui-ux-remediation/
+?? src/vuln2action/utils/cwe.py
+?? tests/unit/test_d13_remediation.py
+?? tests/unit/test_gui_remediation.py

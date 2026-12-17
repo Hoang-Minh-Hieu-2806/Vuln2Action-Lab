@@ -7,7 +7,18 @@ body {
 }
 main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
 header h1 { margin: 0 0 8px; font-size: 30px; }
-.muted, .hint { color: #617080; }
+.muted, .hint { color: #54636f; }
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: #1d5f8a;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  z-index: 10;
+}
+.skip-link:focus { left: 8px; }
 .panel {
   background: #fff;
   border: 1px solid #dbe3ea;
@@ -17,6 +28,7 @@ header h1 { margin: 0 0 8px; font-size: 30px; }
   box-shadow: 0 2px 8px rgba(20, 40, 60, .04);
 }
 .panel.error { border-color: #e2a1a1; background: #fff5f5; color: #8a1f1f; }
+.panel.error h2 { margin-top: 0; font-size: 20px; }
 label { display: block; font-weight: 650; margin: 12px 0 6px; }
 input, textarea {
   width: 100%;
@@ -36,6 +48,7 @@ button {
   font-weight: 650;
   cursor: pointer;
 }
+button:disabled { opacity: .65; cursor: wait; }
 button.example {
   margin: 2px 4px 2px 0;
   padding: 4px 9px;
@@ -43,10 +56,42 @@ button.example {
   color: #23445d;
   font-weight: 500;
 }
-.result-head { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
-.result-head h2 { margin: 0 0 6px; }
-.badge { background: #e8f4ea; color: #246338; padding: 5px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.example-row { margin: 4px 0 12px; line-height: 2; }
+.request-status { min-height: 1.4em; margin: 8px 0 0; font-weight: 600; color: #1d5f8a; }
+.request-status.error { color: #8a1f1f; }
+.result-head { display: flex; justify-content: space-between; gap: 16px; align-items: start; flex-wrap: wrap; }
+.result { overflow-wrap: anywhere; }
+.result-title { min-width: 0; }
+.result-head h2 { margin: 6px 0 6px; overflow-wrap: anywhere; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.badge {
+  display: inline-block;
+  background: #e8f4ea;
+  color: #246338;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  white-space: normal;
+  max-width: 100%;
+}
+.badge-kind { background: #eef2f6; color: #34495e; }
+.badge-neutral { background: #eef2f6; color: #34495e; }
+.badge-benchmark { background: #e8f1fb; color: #1d4f7a; }
+.badge-live { background: #e8f4ea; color: #246338; }
+.badge-direct { background: #e8f4ea; color: #246338; }
+.badge-warn { background: #fff4d6; color: #7a5200; }
+.badge-err, .badge-fake { background: #fde8e8; color: #8a1f1f; }
+.badge-unverified { background: #fff4d6; color: #7a5200; }
+.warning-text { color: #7a3b00; background: #fff8e6; border-left: 3px solid #d79b00; padding: 8px 10px; border-radius: 6px; overflow-wrap: anywhere; }
+.unverified-input { background: #fffbf0; border: 1px solid #f0d48a; border-radius: 8px; padding: 12px 14px; }
 .cap-desc { color: #3d4c5c; }
+.provenance { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 4px 12px; }
+.provenance dt { font-weight: 600; }
+.provenance dd { margin: 0; overflow-wrap: anywhere; }
+.tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 12px; }
+.tag-direct { background: #e8f4ea; color: #246338; }
+.tag-indirect { background: #eef2f6; color: #34495e; }
+.candidate-list li { margin-bottom: 8px; overflow-wrap: anywhere; }
 .phases { display: grid; gap: 14px; }
 .phase { border-left: 4px solid #1d5f8a; background: #f9fbfc; padding: 12px 16px; border-radius: 8px; }
 .phase h4 { margin: 0 0 10px; color: #1d5f8a; }
@@ -54,7 +99,18 @@ button.example {
 .step-no { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #6b7b8b; }
 .step p { margin: 4px 0; }
 .techniques { margin: 6px 0 0; padding-left: 20px; }
-.techniques li { margin: 5px 0; }
+.techniques li { margin: 5px 0; overflow-wrap: anywhere; }
 .technique { font-weight: 550; }
-.exploit { display: block; color: #5c4b24; font-size: 13px; }
-footer { color: #738190; font-size: 13px; margin-top: 30px; }
+.exploit { display: block; color: #5c4b24; font-size: 13px; overflow-wrap: anywhere; }
+.exploit-code { margin-top: 8px; padding: 8px 10px; border: 1px dashed #c9b27a; border-radius: 8px; background: #fffaf0; }
+.exploit-code pre { overflow-x: auto; max-width: 100%; white-space: pre; }
+.exploit-code a { margin-left: 8px; }
+footer { color: #66747f; font-size: 13px; margin-top: 30px; }
+:focus-visible { outline: 3px solid #1d5f8a; outline-offset: 2px; }
+@media (max-width: 700px) {
+  main { padding: 20px 12px 48px; }
+  header h1 { font-size: 24px; }
+  .panel { padding: 16px; }
+  .provenance { grid-template-columns: 1fr; }
+  .phase { padding: 10px 12px; }
+}

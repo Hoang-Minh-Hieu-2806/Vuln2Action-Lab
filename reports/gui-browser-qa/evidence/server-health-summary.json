@@ -1,0 +1,12 @@
+{
+    "url":  "http://127.0.0.1:5001",
+    "health_status":  "ok",
+    "cve_records":  3,
+    "capec_records":  615,
+    "predictions":  0,
+    "technique_mappings":  0,
+    "exploitdb_direct":  "AVAILABLE",
+    "exploitdb_semantic":  "AVAILABLE",
+    "generator":  "reference_only",
+    "generator_available":  false
+}

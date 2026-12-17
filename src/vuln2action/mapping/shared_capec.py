@@ -25,10 +25,10 @@ from vuln2action.retrieval.capec import (
     rank_candidates,
 )
 from vuln2action.retrieval.text import STOPWORDS, split_camel_case, tokenize
+from vuln2action.utils.cwe import normalize_cwe_id
 from vuln2action.utils.filesystem import repo_path
 
 CAPEC_XML = ("data", "raw", "capec", "capec_latest.xml")
-_CWE = re.compile(r"^(?:CWE-)?(\d+)$", re.IGNORECASE)
 _CAPEC = re.compile(r"^(?:CAPEC-)?(\d+)$", re.IGNORECASE)
 RANKING_METHODS = (
     "flask_tfidf_legacy",
@@ -36,11 +36,6 @@ RANKING_METHODS = (
     "direct_relationship",
     "unified_tfidf",
 )
-
-
-def normalize_cwe_id(value: str) -> str | None:
-    match = _CWE.fullmatch((value or "").strip())
-    return f"CWE-{int(match.group(1))}" if match else None
 
 
 def normalize_capec_id(value: str) -> str | None:
@@ -302,24 +297,11 @@ class SharedCapecService:
     ) -> CapecSelection:
         if method not in RANKING_METHODS:
             raise ValueError(f"Unknown CAPEC ranking method: {method}")
-        policy = status_policy or self.status_policy
-        if policy not in {"include_all", "exclude_deprecated_obsolete"}:
-            raise ValueError(f"Unsupported CAPEC status policy: {policy}")
+        policy = self._effective_status_policy(status_policy)
         cwe_ids = list(cwe_ids or [])
         normalized = sorted({item for raw in (cwe_ids or []) if (item := normalize_cwe_id(raw))})
         raw_invalid = [raw for raw in (cwe_ids or []) if normalize_cwe_id(raw) is None]
-        candidate_ids = sorted(
-            {capec_id for cwe in normalized for capec_id in self.by_cwe.get(cwe, ())},
-            key=_capec_sort_key,
-        )
-        if include_unrelated and not normalized:
-            candidate_ids = sorted(self.records, key=_capec_sort_key)
-        if policy == "exclude_deprecated_obsolete":
-            candidate_ids = [
-                cid
-                for cid in candidate_ids
-                if self.status_for(cid).lower() not in {"deprecated", "obsolete"}
-            ]
+        candidate_ids = self._candidate_ids(normalized, policy, include_unrelated)
         scores = self._scores(method, description, normalized, candidate_ids)
         nonfinite = [cid for cid, value in scores.items() if not math.isfinite(value)]
         scores = {cid: value if math.isfinite(value) else 0.0 for cid, value in scores.items()}
@@ -363,6 +345,44 @@ class SharedCapecService:
 
     def status_for(self, capec_id: str) -> str:
         return self.catalog.capec_statuses.get(capec_id, "UNKNOWN")
+
+    def candidates_for_cwes(
+        self,
+        cwe_ids: Iterable[str] | None,
+        *,
+        status_policy: str | None = None,
+    ) -> list[str]:
+        """Return the canonical, policy-filtered relationship pool in legacy order."""
+        policy = self._effective_status_policy(status_policy)
+        normalized = sorted({item for raw in (cwe_ids or []) if (item := normalize_cwe_id(raw))})
+        # CapecIndex historically returns lexicographic IDs; keep that pool contract.
+        return sorted(self._candidate_ids(normalized, policy))
+
+    def _effective_status_policy(self, status_policy: str | None) -> str:
+        policy = status_policy or self.status_policy
+        if policy not in {"include_all", "exclude_deprecated_obsolete"}:
+            raise ValueError(f"Unsupported CAPEC status policy: {policy}")
+        return policy
+
+    def _candidate_ids(
+        self,
+        normalized_cwes: list[str],
+        policy: str,
+        include_unrelated: bool = False,
+    ) -> list[str]:
+        candidate_ids = sorted(
+            {capec_id for cwe in normalized_cwes for capec_id in self.by_cwe.get(cwe, ())},
+            key=_capec_sort_key,
+        )
+        if include_unrelated and not normalized_cwes:
+            candidate_ids = sorted(self.records, key=_capec_sort_key)
+        if policy == "exclude_deprecated_obsolete":
+            candidate_ids = [
+                cid
+                for cid in candidate_ids
+                if self.status_for(cid).lower() not in {"deprecated", "obsolete"}
+            ]
+        return candidate_ids
 
     def _scores(
         self, method: str, description: str, cwes: list[str], ids: list[str]

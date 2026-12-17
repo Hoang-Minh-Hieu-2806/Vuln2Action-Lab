@@ -1,0 +1,493 @@
+{
+  "protocol": "CAPEC-RANKING-C3-v1",
+  "dataset": {
+    "path": "evaluation\\datasets\\capec_independent.json",
+    "sha256": "93128e50b5f694214f46b269979da151acc6f3a9860a06b151a718e937ad49c8",
+    "cases": 21,
+    "labels_verified_against_local_CAPEC_examples": 21,
+    "label_source": "MITRE CAPEC catalog Example_Instances (patterns that name a CVE)",
+    "candidate_source": "MITRE CAPEC Related_Weakness expansion (615 patterns)"
+  },
+  "inputs_sha256": {
+    "data\\raw\\capec\\capec_latest.xml": "70279a2dff0cb0ad79e546adb07828335a704ad5210e047e09e986172fc9e34d",
+    "data\\processed\\reproduction\\capec.json": "937b9e5e7d891a1e12a4874f5abb730be344edbe2ea7334d92f06ed539fa4960",
+    "evaluation\\datasets\\capec_independent.json": "93128e50b5f694214f46b269979da151acc6f3a9860a06b151a718e937ad49c8"
+  },
+  "methodology": {
+    "candidate_pool": "stored pool validated equal to current CAPEC XML CWE relation expansion for every case",
+    "status_policy_main": "include all statuses; status comparisons are separate",
+    "unverified_labels": "excluded from all metric denominators",
+    "top1": "a case hit if the first returned ranked CAPEC is any verified label; unreachable labels count as misses",
+    "recall_at_k": "case-level hit rate: at least one verified label occurs within the first k returned candidates; denominator is all verified labeled cases",
+    "mrr": "mean reciprocal rank over candidate-reachable cases only; coverage is reported separately",
+    "direct_relation_baseline": "all direct CWE-linked candidates tie; numeric CAPEC ID is an explicit deterministic presentation order, not evidence of relevance",
+    "tie_rate": "fraction of cases with any equal score (absolute tolerance 1e-12) among returned ranks"
+  },
+  "method_configs": {
+    "flask_tfidf": {
+      "implementation": "TfidfCapecSelector",
+      "fit_scope": "all catalog CAPEC documents",
+      "document_text": "capec_selection_text: name + description; no CAPEC ID",
+      "query": "raw text",
+      "vectorizer": "word TF-IDF; (1,2)-grams; sublinear_tf; project STOPWORDS; token_pattern (?u)\\b\\w+\\b",
+      "sort": "descending cosine, numeric CAPEC ID; only positive scores returned for ranking metrics"
+    },
+    "fastapi_tfidf": {
+      "implementation": "rank_candidates/tfidf_cosine_scores",
+      "fit_scope": "candidate CAPEC documents for this query",
+      "document_text": "CAPEC ID + description with name repeated three total times",
+      "query": "split_camel_case then project tokenize validation",
+      "vectorizer": "word TF-IDF; (1,2)-grams; sublinear_tf; project STOPWORDS; token_pattern (?u)\\b\\w+\\b",
+      "sort": "descending cosine, lexical CAPEC ID; zero scores omitted"
+    },
+    "direct_relation": {
+      "implementation": "evaluation baseline",
+      "fit_scope": "not applicable",
+      "document_text": "not used",
+      "query": "not used",
+      "score": "all direct candidates tie at 0 (no similarity score)",
+      "sort": "numeric CAPEC ID for stable display; no relevance claim"
+    },
+    "unified_tfidf": {
+      "implementation": "evaluation-only independent implementation",
+      "fit_scope": "one fixed global catalog vocabulary",
+      "document_text": "NFKC + camel-case split + CAPEC ID + name + description",
+      "query": "same NFKC/camel-case normalization",
+      "vectorizer": "word TF-IDF; (1,2)-grams; sublinear_tf; project STOPWORDS; token_pattern (?u)\\b\\w+\\b",
+      "sort": "descending cosine, numeric CAPEC ID; only positive scores returned"
+    }
+  },
+  "metrics": {
+    "flask_tfidf": {
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.4286,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.875,
+      "mean_rank_reachable": 1.25,
+      "median_rank_reachable": 1.0
+    },
+    "fastapi_tfidf": {
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 7,
+      "top1_rate_all_labeled": 0.3333,
+      "top1_correct_reachable": 7,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.7778,
+      "mean_rank_reachable": 1.5,
+      "median_rank_reachable": 1.0
+    },
+    "direct_relation": {
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 4,
+      "top1_rate_all_labeled": 0.1905,
+      "top1_correct_reachable": 4,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 8,
+          "denominator": 21,
+          "rate": 0.381
+        },
+        "recall_at_5": {
+          "hits": 11,
+          "denominator": 21,
+          "rate": 0.5238
+        }
+      },
+      "mrr_reachable": 0.5486,
+      "mean_rank_reachable": 3.0833,
+      "median_rank_reachable": 2.0
+    },
+    "unified_tfidf": {
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.4286,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.875,
+      "mean_rank_reachable": 1.25,
+      "median_rank_reachable": 1.0
+    }
+  },
+  "score_tie_rates": {
+    "flask_tfidf": {
+      "cases_with_score_ties": 0,
+      "cases": 21,
+      "rate": 0.0
+    },
+    "fastapi_tfidf": {
+      "cases_with_score_ties": 0,
+      "cases": 21,
+      "rate": 0.0
+    },
+    "direct_relation": {
+      "cases_with_score_ties": 21,
+      "cases": 21,
+      "rate": 1.0
+    },
+    "unified_tfidf": {
+      "cases_with_score_ties": 0,
+      "cases": 21,
+      "rate": 0.0
+    }
+  },
+  "status_policy_comparison": [
+    {
+      "policy": "exclude_deprecated_obsolete",
+      "eligible_candidate_count_total": 313,
+      "mean_candidates_per_case": 14.9048,
+      "labels_removed_from_candidate_pool_cases": 9,
+      "verified_labels_removed_from_candidate_pool": 9,
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.4286,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.875,
+      "mean_rank_reachable": 1.25,
+      "median_rank_reachable": 1.0
+    },
+    {
+      "policy": "demote_deprecated_obsolete",
+      "eligible_candidate_count_total": 313,
+      "mean_candidates_per_case": 14.9048,
+      "labels_removed_from_candidate_pool_cases": 0,
+      "verified_labels_removed_from_candidate_pool": 0,
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.4286,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.875,
+      "mean_rank_reachable": 1.25,
+      "median_rank_reachable": 1.0
+    },
+    {
+      "policy": "include_unweighted",
+      "eligible_candidate_count_total": 313,
+      "mean_candidates_per_case": 14.9048,
+      "labels_removed_from_candidate_pool_cases": 0,
+      "verified_labels_removed_from_candidate_pool": 0,
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.4286,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.875,
+      "mean_rank_reachable": 1.25,
+      "median_rank_reachable": 1.0
+    }
+  ],
+  "stratified_analysis": {
+    "candidate_count:2-5": {
+      "cases": 11,
+      "candidate_coverage_cases": 7,
+      "candidate_coverage_rate": 0.6364,
+      "unreachable_label_count": 4,
+      "label_count": 11,
+      "top1_correct": 5,
+      "top1_rate_all_labeled": 0.4545,
+      "top1_correct_reachable": 5,
+      "reachable_cases": 7,
+      "recall": {
+        "recall_at_3": {
+          "hits": 7,
+          "denominator": 11,
+          "rate": 0.6364
+        },
+        "recall_at_5": {
+          "hits": 7,
+          "denominator": 11,
+          "rate": 0.6364
+        }
+      },
+      "mrr_reachable": 0.8571,
+      "mean_rank_reachable": 1.2857,
+      "median_rank_reachable": 1
+    },
+    "candidate_count:6-20": {
+      "cases": 6,
+      "candidate_coverage_cases": 5,
+      "candidate_coverage_rate": 0.8333,
+      "unreachable_label_count": 1,
+      "label_count": 6,
+      "top1_correct": 4,
+      "top1_rate_all_labeled": 0.6667,
+      "top1_correct_reachable": 4,
+      "reachable_cases": 5,
+      "recall": {
+        "recall_at_3": {
+          "hits": 5,
+          "denominator": 6,
+          "rate": 0.8333
+        },
+        "recall_at_5": {
+          "hits": 5,
+          "denominator": 6,
+          "rate": 0.8333
+        }
+      },
+      "mrr_reachable": 0.9,
+      "mean_rank_reachable": 1.2,
+      "median_rank_reachable": 1
+    },
+    "candidate_count:>20": {
+      "cases": 4,
+      "candidate_coverage_cases": 0,
+      "candidate_coverage_rate": 0.0,
+      "unreachable_label_count": 4,
+      "label_count": 4,
+      "top1_correct": 0,
+      "top1_rate_all_labeled": 0.0,
+      "top1_correct_reachable": 0,
+      "reachable_cases": 0,
+      "recall": {
+        "recall_at_3": {
+          "hits": 0,
+          "denominator": 4,
+          "rate": 0.0
+        },
+        "recall_at_5": {
+          "hits": 0,
+          "denominator": 4,
+          "rate": 0.0
+        }
+      },
+      "mrr_reachable": null,
+      "mean_rank_reachable": null,
+      "median_rank_reachable": null
+    },
+    "label_other_status": {
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.4286,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.875,
+      "mean_rank_reachable": 1.25,
+      "median_rank_reachable": 1.0
+    },
+    "multiple_cwes": {
+      "cases": 4,
+      "candidate_coverage_cases": 1,
+      "candidate_coverage_rate": 0.25,
+      "unreachable_label_count": 3,
+      "label_count": 4,
+      "top1_correct": 0,
+      "top1_rate_all_labeled": 0.0,
+      "top1_correct_reachable": 0,
+      "reachable_cases": 1,
+      "recall": {
+        "recall_at_3": {
+          "hits": 1,
+          "denominator": 4,
+          "rate": 0.25
+        },
+        "recall_at_5": {
+          "hits": 1,
+          "denominator": 4,
+          "rate": 0.25
+        }
+      },
+      "mrr_reachable": 0.5,
+      "mean_rank_reachable": 2,
+      "median_rank_reachable": 2
+    },
+    "one_cwe": {
+      "cases": 17,
+      "candidate_coverage_cases": 11,
+      "candidate_coverage_rate": 0.6471,
+      "unreachable_label_count": 6,
+      "label_count": 17,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.5294,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 11,
+      "recall": {
+        "recall_at_3": {
+          "hits": 11,
+          "denominator": 17,
+          "rate": 0.6471
+        },
+        "recall_at_5": {
+          "hits": 11,
+          "denominator": 17,
+          "rate": 0.6471
+        }
+      },
+      "mrr_reachable": 0.9091,
+      "mean_rank_reachable": 1.1818,
+      "median_rank_reachable": 1
+    }
+  },
+  "stability": {
+    "flask_tfidf": {
+      "three_runs_identical": true,
+      "candidate_and_cwe_order_invariant": true,
+      "duplicate_candidate_and_cwe_invariant": true,
+      "empty_candidate_result": true,
+      "invalid_and_unknown_cwe_result": true
+    },
+    "fastapi_tfidf": {
+      "three_runs_identical": true,
+      "candidate_and_cwe_order_invariant": true,
+      "duplicate_candidate_and_cwe_invariant": true,
+      "empty_candidate_result": true,
+      "invalid_and_unknown_cwe_result": true
+    },
+    "direct_relation": {
+      "three_runs_identical": true,
+      "candidate_and_cwe_order_invariant": true,
+      "duplicate_candidate_and_cwe_invariant": true,
+      "empty_candidate_result": true,
+      "invalid_and_unknown_cwe_result": true
+    },
+    "unified_tfidf": {
+      "three_runs_identical": true,
+      "candidate_and_cwe_order_invariant": true,
+      "duplicate_candidate_and_cwe_invariant": true,
+      "empty_candidate_result": true,
+      "invalid_and_unknown_cwe_result": true
+    }
+  },
+  "leakage_audit": {
+    "label_source": "MITRE CAPEC catalog Example_Instances (patterns that name a CVE)",
+    "labels_generated_from_candidate_relations": false,
+    "query_contains_capec_id_cases": 0,
+    "query_contains_capec_name_phrase_cases": [
+      "IND-007",
+      "IND-009",
+      "IND-011",
+      "IND-012",
+      "IND-013",
+      "IND-021"
+    ],
+    "query_name_overlap_note": "Phrase overlap can occur naturally; no CAPEC IDs were found in these queries. Name overlap is reported as a lexical-overlap risk, not proof of label leakage.",
+    "label_evidence_checked_against_local_xml_examples": true
+  },
+  "circular_benchmark_diagnostic": {
+    "path": "evaluation\\datasets\\capec_benchmark.json",
+    "cases": 120,
+    "labels_equal_label_source_cwe_closure": 120,
+    "cases_checked": 120,
+    "classification": "RELATIONSHIP_DERIVED_CIRCULAR; diagnostic only, excluded from primary ranking metrics"
+  }
+}

@@ -1,0 +1,9 @@
+git : warning: in the working copy of 'docs/gui-report-vi.md', LF will be replaced by CRLF the next time Git touches it
+At line:2 char:897
++ ... -Object -FilePath "$ev/ruff-check.txt"; git diff --check 2>&1 | Tee-O ...
++                                             ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'gui/static/style.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gui/templates/index.html', LF will be replaced by CRLF the next time Git touches it

@@ -1,0 +1,2 @@
+CHECK: GUI source scan
+No occurrences of innerHTML, Markup, or |safe in GUI sources.

@@ -1,0 +1,3 @@
+COMMAND: ruff check --output-format concise src/vuln2action/utils/cwe.py src/vuln2action/mapping/shared_capec.py src/vuln2action/retrieval/capec.py src/vuln2action/pipeline/analyze.py gui/app.py tests/unit/test_d13_remediation.py tests/unit/test_capec_closure.py tests/unit/test_capec_data_integrity.py tests/unit/test_capec_legacy_frozen.py tests/unit/test_capec_shared_api_contract.py tests/unit/test_shared_capec_service.py tests/unit/test_cve_resolution.py tests/unit/test_exploitdb_api.py tests/unit/test_exploitdb_integration.py tests/unit/test_exploitdb_gui_integration.py tests/unit/test_gui.py tests/unit/test_gui_remediation.py tests/unit/test_capec_mapping.py tests/integration/test_capec_pipeline.py
+All checks passed!
+PASS

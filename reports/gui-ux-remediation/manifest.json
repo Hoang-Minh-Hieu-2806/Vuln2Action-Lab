@@ -1,0 +1,309 @@
+{
+  "phase": "D.1 ? GUI/UX Remediation & Post-C.4.1 Integration",
+  "generated_at": "2026-12-17T07:41:04+00:00",
+  "repository": {
+    "branch": "main",
+    "head_at_preflight": "407dc05f692b990e7067f94cdfd6cfe00050ae36",
+    "head_at_manifest": "74d7dffe1cf9c33ef7490e990d95e75ae6ab526e",
+    "external_commit_note": "Commit 74d7dff was created outside this session at 2026-12-17T14:13:49+07:00 and swept gui/app.py D.1 changes; D.1 performed no commit/push/reset.",
+    "external_formatter_note": "A separate Codex process (PID 10096) ran ruff format on 18 Python files (incl. 3 D.1 test files, formatting-only) and staged them at 14:29-14:31, and edited 2 reports/capec-shared-service files at 14:32. D.1 did not run these; the 330-test suite was re-run afterward and passed."
+  },
+  "verdict": "COMPLETE (Phase D.1 scope)",
+  "test_summary": {
+    "passed": 330,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "files": 15,
+    "duration_s": 73.17,
+    "rerun_after_external_format_s": 72.07
+  },
+  "not_run": [
+    "browser/Playwright rehearsal",
+    "screen reader / responsive visual check",
+    "real T5 checkpoint load/inference",
+    "Docker",
+    "NVD live API",
+    "exploit/PoC",
+    "heavy benchmark",
+    "full repository test suite"
+  ],
+  "files": [
+    {
+      "path": "reports/gui-ux-remediation/00-preflight.md",
+      "sha256": "93843a961adc825e930067fe7f78d4c36f048c0c216829078712d81af8855f60",
+      "purpose": "Baseline preflight (HEAD 407dc05, hashes, scope, preservation rules) + addendum on external commit",
+      "timestamp": "2026-12-17T07:29:39+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "Historical baseline captured before external commit 74d7dff; baseline JSON not rewritten"
+    },
+    {
+      "path": "reports/gui-ux-remediation/preflight-baseline.json",
+      "sha256": "ac94c268fae9a03f837a48b5ef80ce69234da7faa9b42c5d9fd0620b62fc688d",
+      "purpose": "Machine-readable preflight baseline (hashes of 734 files, git status, HEAD)",
+      "timestamp": "2026-12-17T07:08:01+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "Historical snapshot at 2026-12-17T07:08:01Z; HEAD and worktree later changed externally"
+    },
+    {
+      "path": "reports/gui-ux-remediation/01-c4-integration-audit.md",
+      "sha256": "074c6e6912b04982f3f68abae369b43273505f803185c30b5c4211845cf5e0a7",
+      "purpose": "Audit of C.4.1 Shared CAPEC contract usage in GUI and gaps",
+      "timestamp": "2026-12-17T07:26:52+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "GUI-side audit only; backend gaps listed, not patched"
+    },
+    {
+      "path": "reports/gui-ux-remediation/02-gui-01-remediation.md",
+      "sha256": "79b26cd02668d2d46d238cde477d2a05e270e324622987137ceb2436cddd49c7",
+      "purpose": "GUI-01 ExploitDB status label remediation",
+      "timestamp": "2026-12-17T07:27:07+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "Verified by Flask test client/template assertions; no browser test"
+    },
+    {
+      "path": "reports/gui-ux-remediation/03-gui-04-remediation.md",
+      "sha256": "a467482270982fef863a56c2f9728ab6fcf945c4fe39f00783ae3d5d384c9f2c",
+      "purpose": "GUI-04 explicit-only T5 generation configuration remediation",
+      "timestamp": "2026-12-17T07:27:15+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "T5 tested with spy/fake module only; no real checkpoint load or inference"
+    },
+    {
+      "path": "reports/gui-ux-remediation/04-medium-findings-remediation.md",
+      "sha256": "39d13e91433cf44005763da45723e1065d107b6db02f0ef5db85ca79f8bad862",
+      "purpose": "GUI-02, GUI-03, GUI-05, GUI-06 remediation",
+      "timestamp": "2026-12-17T07:27:28+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "JS loading/timeout verified statically; no browser rehearsal; internal API retains snippet for provenance"
+    },
+    {
+      "path": "reports/gui-ux-remediation/05-low-findings-remediation.md",
+      "sha256": "dfcdc86b7014ecec2f08ea7373f0bd9b36e2966ecb9db753988525b8704bb4ce",
+      "purpose": "GUI-07..GUI-13 remediation",
+      "timestamp": "2026-12-17T07:27:41+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "GUI-08/13 verified by source/static tests, not real browser/screen reader; GUI-12 backend message remains generic"
+    },
+    {
+      "path": "reports/gui-ux-remediation/06-security-and-provenance-review.md",
+      "sha256": "29e48307350f2b935b6b73cba725f4894732e07c73c116947abeac96b2e7a1e6",
+      "purpose": "Security and provenance review of D.1 GUI changes",
+      "timestamp": "2026-12-17T07:27:58+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "Scope-limited review; no exploit/PoC/network/T5/Docker execution; full suite not run"
+    },
+    {
+      "path": "reports/gui-ux-remediation/07-demo-script-updated.md",
+      "sha256": "da44ce8d6c3a546e8fff59a7b1f78c41d11cb7bffb20edd2fd3fee2ac986e974",
+      "purpose": "Updated 6-step demo script with expected UI/API/provenance",
+      "timestamp": "2026-12-17T07:28:18+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "Not rehearsed in a real browser; T5 branch uses spy only; runtime counts depend on local artifacts"
+    },
+    {
+      "path": "reports/gui-ux-remediation/08-test-results.md",
+      "sha256": "d96c73453ffe0e40d66fde3d2ea6a00a9caaf1b87c904aa0db71a245873c87a7",
+      "purpose": "Test commands and results (330 passed, incl. re-run after external format)",
+      "timestamp": "2026-12-17T07:33:41+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "15 targeted unit/regression files only; mock/fixture/spy; no browser/T5 real run"
+    },
+    {
+      "path": "reports/gui-ux-remediation/09-regression-audit.md",
+      "sha256": "6b2c436c7459bfee3e6d0726fdfe732713c1a56e65433e1d08dd8ad2e0c104ea",
+      "purpose": "Baseline diff, regression mapping, external commit 74d7dff and external formatter events",
+      "timestamp": "2026-12-17T07:33:35+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "Point-in-time audit; external Codex process still active at report close"
+    },
+    {
+      "path": "reports/gui-ux-remediation/10-final-audit.md",
+      "sha256": "7805392e81ca164ac63b1208cd9bcab30fe4ab8fe5eed4ed0f08bc32b84941c1",
+      "purpose": "Final verdict COMPLETE and GUI-01..13 status table",
+      "timestamp": "2026-12-17T07:40:50+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "Verdict limited to Phase D.1 scope; browser rehearsal, real T5, full suite pending"
+    },
+    {
+      "path": "reports/gui-ux-remediation/evidence/pytest-d1-scope.txt",
+      "sha256": "84ba1a77cc2606f971812a694a0875d395b4cf58ce9f06f921d47489aa1bcc78",
+      "purpose": "Raw pytest output for D.1 scope (first run, 330 passed)",
+      "timestamp": "2026-12-17T07:25:55+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "Run before external formatter pass; no network/T5"
+    },
+    {
+      "path": "reports/gui-ux-remediation/evidence/pytest-d1-scope.xml",
+      "sha256": "5e2da12ab7485924119fd9179772e5ede43906e9de681a10f7b48862ca415d47",
+      "purpose": "JUnit XML for D.1 scope (first run, 330 testcases)",
+      "timestamp": "2026-12-17T07:25:54+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "Parsed counts; no network/T5"
+    },
+    {
+      "path": "reports/gui-ux-remediation/evidence/pytest-d1-scope-postformat.txt",
+      "sha256": "325769e1a4e03d43312e5460495340d14641bf4e927069d1affc02f12fd67298",
+      "purpose": "Raw pytest output after external formatter pass (330 passed)",
+      "timestamp": "2026-12-17T07:33:00+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "Run after external ruff format; no network/T5"
+    },
+    {
+      "path": "reports/gui-ux-remediation/evidence/pytest-d1-scope-postformat.xml",
+      "sha256": "392848e5982a93428cbcc9f7353b727ca037ac83fdef22340492350d49f50d21",
+      "purpose": "JUnit XML after external formatter pass (330 testcases)",
+      "timestamp": "2026-12-17T07:32:59+00:00",
+      "test_scope": "targeted pytest (15 files, 330 passed/0 failed/0 skipped/0 deselected, run twice incl. post-external-format); Flask/FastAPI test clients; mocks/spies/fixtures; no network/Docker/T5 real/exploit",
+      "known_limitations": "Parsed 330/0/0/0; no network/T5"
+    },
+    {
+      "path": "reports/gui-ux-remediation/11-phase-d12-handoff.md",
+      "sha256": "5fb4cf62d343feff8f41a50ef51985605bf1d576ca02a404c533515adf746f64",
+      "purpose": "Additive Phase D.1.2 handoff audit report: process status, commit 21c135e review, D.1 preservation, regression evidence, manifest/evidence integrity, C.4.1 compatibility, security handoff, next steps.",
+      "timestamp": "2026-12-17T08:20:23+00:00",
+      "test_scope": "Evidence-backed regression on HEAD 21c135e: 20 test files, 389 passed/0 failed/0 skipped/0 deselected, 78.31 s; ruff check 25 Python files; git diff --check. No backend source changed by D.1.2.",
+      "known_limitations": "No browser/Playwright, real T5, Docker, NVD live/network, training, heavy benchmark, exploit/PoC, or full repository suite. Security findings are source-level only. Codex PID 10096 still alive at handoff (idle/task_complete since 14:44:12)."
+    },
+    {
+      "path": "reports/gui-ux-remediation/evidence/pytest-d12-handoff.txt",
+      "sha256": "1ef006d4d38285faa0ed770f2c968967ad6b7c4a5c8fd2f9f063c7e9f8a31005",
+      "purpose": "Console transcript of Phase D.1.2 regression run on HEAD 21c135e (20 files, 389 passed).",
+      "timestamp": "2026-12-17T08:20:23+00:00",
+      "test_scope": "pytest 20-file scope incl. D.1 GUI, C.4.1 compatibility, candidate pool, CVE resolution/ExploitDB tests; Flask/FastAPI test clients; no external network/Docker/T5 real/exploit.",
+      "known_limitations": "Supersedes 330-test pre-21c135e evidence for HEAD verification; old evidence retained as historical. Not a full repository suite."
+    },
+    {
+      "path": "reports/gui-ux-remediation/evidence/pytest-d12-handoff.xml",
+      "sha256": "876647284688c92822526f980c478c42e2ccbf7f4eb41c5ac30a035bb8fb2c68",
+      "purpose": "JUnit XML for Phase D.1.2 regression run: 389 testcase, 0 failure, 0 error, 0 skipped.",
+      "timestamp": "2026-12-17T08:20:23+00:00",
+      "test_scope": "Same 20-file regression run on HEAD 21c135e as pytest-d12-handoff.txt.",
+      "known_limitations": "JUnit XML does not record wall duration; duration is in the .txt transcript (pytest 78.31 s; wall 79.69 s)."
+    },
+    {
+      "path": "reports/gui-ux-remediation/evidence/ruff-d12-handoff.txt",
+      "sha256": "0807156a02c168fdedbc3dd1ba9505a04d4c4ef5d3be0a865b15e8bee9a6fc89",
+      "purpose": "Output of `ruff check` on 25 Python files in D.1.2 scope: exit 0, All checks passed!.",
+      "timestamp": "2026-12-17T08:20:23+00:00",
+      "test_scope": "Ruff check only (no formatter run) on GUI/backend/test Python scope files.",
+      "known_limitations": "Lint-only check; not a proof of runtime behavior."
+    },
+    {
+      "path": "reports/gui-ux-remediation/evidence/git-diff-check-d12-handoff.txt",
+      "sha256": "f28e89f0d940c79f8b44561b0d878435033d53415ff403b3fb0adf57bbe53846",
+      "purpose": "Output of `git --no-optional-locks diff --check`: exit 0; only LF-to-CRLF Git warnings, no whitespace errors.",
+      "timestamp": "2026-12-17T08:20:23+00:00",
+      "test_scope": "Worktree unstaged diff check (staged diff check empty, exit 0).",
+      "known_limitations": "Line-ending warnings only; no content normalization performed."
+    }
+  ],
+  "handoff_d12": {
+    "phase": "D.1.2 ? Post-21c135e Regression & Repository Handoff Closure",
+    "performed_at": "2026-12-17T08:20:23+00:00",
+    "head_at_handoff": "21c135e7aa23a921cffc885806196763c3fb656b",
+    "parent_head": "74d7dffe1cf9c33ef7490e990d95e75ae6ab526e",
+    "branch": "main",
+    "origin_main_local_tracking_ref": "21c135e7aa23a921cffc885806196763c3fb656b (not fetched; not verified on GitHub)",
+    "commit_21c135e_reviewed": true,
+    "commit_21c135e_review_note": "Semantic product-code change only in src/vuln2action/pipeline/analyze.py:77 (candidates now from active_service.fastapi_index.candidates_for_cwes(cve.cwe), sorted method-independent pool); 17 other Python files AST-same/format-only; reports/capec-shared-service report/helper files updated by external commit.",
+    "old_manifest_generated_at": "2026-12-17T07:41:04+00:00",
+    "old_entries_preserved": 16,
+    "old_evidence_preserved": [
+      "reports/gui-ux-remediation/evidence/pytest-d1-scope.txt",
+      "reports/gui-ux-remediation/evidence/pytest-d1-scope.xml",
+      "reports/gui-ux-remediation/evidence/pytest-d1-scope-postformat.txt",
+      "reports/gui-ux-remediation/evidence/pytest-d1-scope-postformat.xml"
+    ],
+    "new_evidence": [
+      "reports/gui-ux-remediation/evidence/pytest-d12-handoff.txt",
+      "reports/gui-ux-remediation/evidence/pytest-d12-handoff.xml",
+      "reports/gui-ux-remediation/evidence/ruff-d12-handoff.txt",
+      "reports/gui-ux-remediation/evidence/git-diff-check-d12-handoff.txt"
+    ],
+    "new_report": "reports/gui-ux-remediation/11-phase-d12-handoff.md",
+    "files_changed_after_old_manifest": [
+      {
+        "path": "reports/gui-ux-remediation/11-phase-d12-handoff.md",
+        "sha256": "5fb4cf62d343feff8f41a50ef51985605bf1d576ca02a404c533515adf746f64",
+        "change": "new additive file created in Phase D.1.2"
+      },
+      {
+        "path": "reports/gui-ux-remediation/evidence/pytest-d12-handoff.txt",
+        "sha256": "1ef006d4d38285faa0ed770f2c968967ad6b7c4a5c8fd2f9f063c7e9f8a31005",
+        "change": "new additive file created in Phase D.1.2"
+      },
+      {
+        "path": "reports/gui-ux-remediation/evidence/pytest-d12-handoff.xml",
+        "sha256": "876647284688c92822526f980c478c42e2ccbf7f4eb41c5ac30a035bb8fb2c68",
+        "change": "new additive file created in Phase D.1.2"
+      },
+      {
+        "path": "reports/gui-ux-remediation/evidence/ruff-d12-handoff.txt",
+        "sha256": "0807156a02c168fdedbc3dd1ba9505a04d4c4ef5d3be0a865b15e8bee9a6fc89",
+        "change": "new additive file created in Phase D.1.2"
+      },
+      {
+        "path": "reports/gui-ux-remediation/evidence/git-diff-check-d12-handoff.txt",
+        "sha256": "f28e89f0d940c79f8b44561b0d878435033d53415ff403b3fb0adf57bbe53846",
+        "change": "new additive file created in Phase D.1.2"
+      },
+      {
+        "path": "reports/gui-ux-remediation/manifest.json",
+        "change": "additive update in Phase D.1.2: appended 5 file entries and handoff_d12 block; old fields/entries preserved"
+      }
+    ],
+    "pre_existing_files_modified_after_old_manifest": [],
+    "test_summary": {
+      "passed": 389,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "files": 20,
+      "duration_s": 78.31,
+      "wall_duration_s": 79.69,
+      "exit_code": 0,
+      "evidence": "reports/gui-ux-remediation/evidence/pytest-d12-handoff.txt/.xml",
+      "note": "Run on HEAD 21c135e after the commit; old 330-test evidence was run before 21c135e and is retained as historical only."
+    },
+    "tool_checks": {
+      "ruff_check": {
+        "files": 25,
+        "exit_code": 0,
+        "evidence": "reports/gui-ux-remediation/evidence/ruff-d12-handoff.txt"
+      },
+      "git_diff_check": {
+        "exit_code": 0,
+        "note": "only LF-to-CRLF warnings; no whitespace errors",
+        "evidence": "reports/gui-ux-remediation/evidence/git-diff-check-d12-handoff.txt"
+      }
+    },
+    "process_observation": "Codex PID 10096 alive at handoff; session rollout-2026-12-17T13-30-18-01a282b1-...jsonl task_complete at 14:44:12 (+07); no repository writes by external process after 14:41:04; not killed.",
+    "findings_for_separate_phase": [
+      "F-1: analyze.py:77 candidates via fastapi_index.candidates_for_cwes ignores exclude_deprecated_obsolete status policy (CWE-285 -> pool includes CAPEC-5 while selection.results excludes it).",
+      "F-2: candidates_for_cwes ignores unprefixed CWE inputs such as '89' that select_for_cwes normalizes (mapping.candidates empty while selection has results).",
+      "Security: gui/templates/index.html:38 renders artifact source_url directly without URL scheme allowlist; Flask /api/analyze JSON can include raw snippet when technique map artifact provides exploit_code_snippet (default artifact path absent in checkout)."
+    ],
+    "verdict": "PARTIAL_HANDOFF",
+    "verdict_note": "Regression/evidence/manifest handoff complete and D.1 preserved; not COMPLETE_HANDOFF because Codex PID 10096 is still alive (idle/task_complete), D.1 changes remain uncommitted by rule, edge-case backend findings are deferred, and remote/CI not fetched.",
+    "not_run": [
+      "browser/Playwright rehearsal",
+      "screen reader / responsive visual check",
+      "real T5 checkpoint load/inference",
+      "Docker",
+      "NVD live API",
+      "exploit/PoC",
+      "heavy benchmark",
+      "full repository test suite",
+      "full repository test suite",
+      "git fetch / GitHub remote verification"
+    ],
+    "verification": {
+      "old_entries_verified_before_update": "16/16 SHA-256 matched",
+      "entries_after_update": 21,
+      "verified_after_final_write": "checked after final manifest write in D.1.2 (21/21 expected; see final audit output)"
+    }
+  }
+}

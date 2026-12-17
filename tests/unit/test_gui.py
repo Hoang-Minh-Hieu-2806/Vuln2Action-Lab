@@ -359,10 +359,15 @@ def test_gui_displays_reference_poc_warning_and_omits_empty_code(tmp_path: Path)
     ]
     assert "unrelated secret text" not in str(payload["evidence_bundle"])
     assert payload["generated_flow"][0]["steps"][0]["techniques"] == []
-    page = client.post("/analyze", data={"cve_id": "CVE-2024-0001"}).data
-    assert "KHÔNG được thực thi trong lab này".encode() in page
-    assert b"print(&#39;reference&#39;)" in page
-    assert b"<pre><code></code></pre>" not in page
+    page = client.post("/analyze", data={"cve_id": "CVE-2024-0001"}).get_data(as_text=True)
+    assert "KHÔNG được thực thi trong lab này" in page
+    assert "PoC reference metadata only" in page
+    assert "EDB-1" in page
+    assert "https://gitlab.com/example.py" in page
+    assert "print('reference')" not in page
+    assert "print(&#39;reference&#39;)" not in page
+    assert "unrelated secret text" not in page
+    assert "<pre><code></code></pre>" not in page
 
 
 def test_generation_view_reference_only():

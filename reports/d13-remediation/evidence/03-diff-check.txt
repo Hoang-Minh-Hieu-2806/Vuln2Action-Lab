@@ -1,0 +1,5 @@
+COMMAND: git diff --check
+warning: in the working copy of 'docs/gui-report-vi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gui/static/style.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gui/templates/index.html', LF will be replaced by CRLF the next time Git touches it
+PASS

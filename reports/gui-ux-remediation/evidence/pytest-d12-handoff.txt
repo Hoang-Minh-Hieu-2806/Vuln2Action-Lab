@@ -1,0 +1,37 @@
+COMMAND: C:\Program Files\Python313\python.exe -m pytest tests/unit/test_gui.py tests/unit/test_gui_remediation.py tests/unit/test_gui_fixture.py tests/unit/test_gui_fresh_clone.py tests/unit/test_exploitdb_gui_integration.py tests/unit/test_capec_closure.py tests/unit/test_capec_data_integrity.py tests/unit/test_capec_legacy_frozen.py tests/unit/test_capec_shared_api_contract.py tests/unit/test_shared_capec_service.py tests/unit/test_capec_mapping.py tests/integration/test_capec_pipeline.py tests/unit/test_evaluation_capec.py tests/unit/test_evaluation_capec_independent.py tests/unit/test_capec_benchmark_script.py tests/unit/test_cve_resolution.py tests/unit/test_cve_resolution_api.py tests/unit/test_exploitdb_api.py tests/unit/test_exploitdb_code.py tests/unit/test_exploitdb_integration.py -ra --junitxml=reports/gui-ux-remediation/evidence/pytest-d12-handoff.xml
+EXIT_CODE: 0
+WALL_SECONDS: 79.69
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.2, pytest-9.1.1, pluggy-1.6.0
+rootdir: C:\Users\HOANG MINH HIEU\Desktop\Lập trình an toàn và khai thác LHPM\Đồ án\Vuln2Action-Lab
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collected 389 items
+
+tests\unit\test_gui.py ......................                            [  5%]
+tests\unit\test_gui_remediation.py ....................                  [ 10%]
+tests\unit\test_gui_fixture.py .                                         [ 11%]
+tests\unit\test_gui_fresh_clone.py .                                     [ 11%]
+tests\unit\test_exploitdb_gui_integration.py ......                      [ 12%]
+tests\unit\test_capec_closure.py .................................       [ 21%]
+tests\unit\test_capec_data_integrity.py ........                         [ 23%]
+tests\unit\test_capec_legacy_frozen.py ................................. [ 31%]
+...................................................                      [ 44%]
+tests\unit\test_capec_shared_api_contract.py ........................... [ 51%]
+........................................................................ [ 70%]
+.                                                                        [ 70%]
+tests\unit\test_shared_capec_service.py .........                        [ 73%]
+tests\unit\test_capec_mapping.py ...............                         [ 76%]
+tests\integration\test_capec_pipeline.py .......                         [ 78%]
+tests\unit\test_evaluation_capec.py ..........                           [ 81%]
+tests\unit\test_evaluation_capec_independent.py ................         [ 85%]
+tests\unit\test_capec_benchmark_script.py ...........                    [ 88%]
+tests\unit\test_cve_resolution.py .......                                [ 89%]
+tests\unit\test_cve_resolution_api.py .....                              [ 91%]
+tests\unit\test_exploitdb_api.py ......                                  [ 92%]
+tests\unit\test_exploitdb_code.py ....                                   [ 93%]
+tests\unit\test_exploitdb_integration.py ........................        [100%]
+
+- generated xml file: C:\Users\HOANG MINH HIEU\Desktop\Lập trình an toàn và khai thác LHPM\Đồ án\Vuln2Action-Lab\reports\gui-ux-remediation\evidence\pytest-d12-handoff.xml -
+======================= 389 passed in 78.31s (0:01:18) ========================

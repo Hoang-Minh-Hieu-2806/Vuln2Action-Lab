@@ -1,0 +1,372 @@
+- generic [active] [ref=e1]:
+  - link "Skip to main content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - main [ref=e25]:
+    - generic [ref=e26]:
+      - heading "Vuln2Action local reproduction GUI" [level=1] [ref=e27]
+      - paragraph [ref=e28]: CVE → CWE → CAPEC → execution flow. Local dataset only. No exploit code is executed; raw PoC snippets are never displayed.
+    - generic [ref=e30]:
+      - generic [ref=e31]: CVE ID
+      - textbox "CVE ID" [ref=e32]:
+        - /placeholder: CVE-2021-44228
+        - text: CVE-2021-44228
+      - paragraph [ref=e33]: Looks up the local reproduction sample fixture and then the NVD-sourced local retrieval benchmark snapshot. Live NVD lookup is optional and disabled by default.
+      - generic [ref=e34]:
+        - text: "Real local benchmark CVE examples (snapshot records, not live NVD verification):"
+        - button "CVE-2021-44228" [ref=e35] [cursor=pointer]
+        - button "CVE-2017-5638" [ref=e36] [cursor=pointer]
+        - button "CVE-2014-6271" [ref=e37] [cursor=pointer]
+        - button "CVE-2022-22965" [ref=e38] [cursor=pointer]
+      - generic [ref=e39]: Or paste a vulnerability description
+      - textbox "Or paste a vulnerability description" [ref=e40]:
+        - /placeholder: A vulnerability description...
+      - paragraph [ref=e41]: "Description-only input is unverified user text: no CVE record, CWE assignment, or NVD verification is claimed for it."
+      - button "Analyze" [ref=e42] [cursor=pointer]
+      - paragraph [ref=e43]: Requests stay on this local server. T5 generation is reference-only unless the server was started with an explicit checkpoint.
+      - status [ref=e44]
+    - region "Analysis result" [ref=e45]:
+      - generic [ref=e47]:
+        - generic [ref=e48]:
+          - generic [ref=e49]: LOCAL BENCHMARK RECORD — snapshot, not live NVD verification
+          - generic [ref=e50]: indirect_cwe_to_capec_prediction
+        - paragraph [ref=e51]: "CVE record: CVE-2021-44228"
+        - 'heading "Predicted CAPEC: CAPEC-136 — LDAP Injection" [level=2] [ref=e52]'
+        - paragraph [ref=e53]:
+          - text: "Ranking method:"
+          - code [ref=e54]: flask_tfidf_legacy
+          - text: — similarity score 0.0746 (not a probability or confidence; not calibrated)
+      - generic [ref=e55]:
+        - heading "CVE information" [level=3] [ref=e56]
+        - paragraph [ref=e57]:
+          - strong [ref=e58]: "ID:"
+          - text: CVE-2021-44228
+        - paragraph [ref=e59]:
+          - strong [ref=e60]: "Description:"
+          - text: Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints. An attacker who can control log messages or log message parameters can execute arbitrary code loaded from LDAP servers when message lookup substitution is enabled. From log4j 2.15.0, this behavior has been disabled by default. From version 2.16.0 (along with 2.12.2, 2.12.3, and 2.3.1), this functionality has been completely removed. Note that this vulnerability is specific to log4j-core and does not affect log4net, log4cxx, or other Apache Logging Services projects.
+        - paragraph [ref=e61]:
+          - strong [ref=e62]: "Resolution:"
+          - text: RESOLVED_LOCAL
+        - paragraph [ref=e63]:
+          - strong [ref=e64]: "Data source:"
+          - text: local_retrieval_benchmark
+        - paragraph [ref=e65]:
+          - strong [ref=e66]: "Record type:"
+          - text: local retrieval benchmark snapshot record (not a live NVD verification; optional NVD lookup is disabled by default).
+        - paragraph [ref=e67]:
+          - strong [ref=e68]: "Source file/endpoint:"
+          - code [ref=e69]: evaluation/datasets/retrieval_benchmark.json
+        - paragraph [ref=e70]:
+          - strong [ref=e71]: "Source record:"
+          - text: RET-007
+        - paragraph [ref=e72]:
+          - strong [ref=e73]: "Source snapshot:"
+          - text: 2026-10-27
+        - paragraph [ref=e74]:
+          - strong [ref=e75]: "CWE source:"
+          - text: NVD 2.0 API, downloaded 2026-10-27
+        - paragraph [ref=e76]:
+          - strong [ref=e77]: "Resolved at:"
+          - text: 2026-12-17T09:46:05.303428+00:00
+        - paragraph [ref=e78]:
+          - strong [ref=e79]: "Published:"
+          - text: Unavailable in this source
+        - paragraph [ref=e80]:
+          - strong [ref=e81]: "Modified:"
+          - text: Unavailable in this source
+        - paragraph [ref=e82]:
+          - strong [ref=e83]: "NVD status:"
+          - text: Unavailable in this source
+        - paragraph [ref=e84]:
+          - strong [ref=e85]: "CVSS:"
+          - text: Unavailable
+      - generic [ref=e86]:
+        - heading "Weakness mapping" [level=3] [ref=e87]
+        - paragraph [ref=e88]:
+          - strong [ref=e89]: "Status:"
+          - text: AVAILABLE
+        - paragraph [ref=e90]:
+          - strong [ref=e91]: "Method:"
+          - text: source-assigned CWE
+        - paragraph [ref=e92]:
+          - strong [ref=e93]: "Source:"
+          - text: NVD 2.0 API, downloaded 2026-10-27
+        - list [ref=e94]:
+          - listitem [ref=e95]: CWE-20
+          - listitem [ref=e96]: CWE-400
+          - listitem [ref=e97]: CWE-502
+          - listitem [ref=e98]: CWE-917
+      - generic [ref=e99]:
+        - heading "CAPEC mapping (shared CAPEC service)" [level=3] [ref=e100]
+        - paragraph [ref=e101]:
+          - strong [ref=e102]: "Selection status:"
+          - text: AVAILABLE
+        - paragraph [ref=e103]:
+          - strong [ref=e104]: "Ranking method:"
+          - code [ref=e105]: flask_tfidf_legacy
+          - text: "; candidate count: 55"
+        - paragraph [ref=e106]:
+          - strong [ref=e107]: "Legacy mapping view:"
+          - text: status AVAILABLE; method
+          - code [ref=e108]: flask_tfidf_legacy
+          - text: ; kind indirect_cwe_to_capec_prediction; candidate ranking method
+          - code [ref=e109]: flask_tfidf_legacy
+        - paragraph [ref=e110]:
+          - strong [ref=e111]: "Evidence source:"
+          - text: MITRE CAPEC XML Related_Weakness
+        - paragraph [ref=e112]:
+          - strong [ref=e113]: "Selection message:"
+          - text: CWE-linked CAPEC candidates ranked.
+        - paragraph [ref=e114]: CAPEC is a scored prediction from CWE-linked candidates, not CVE→CAPEC ground truth.
+        - paragraph [ref=e115]:
+          - strong [ref=e116]: "Selected prediction:"
+          - text: CAPEC-136 — similarity score 0.0746 (not a probability or confidence)
+        - group [ref=e117]:
+          - generic "Relationship source provenance" [ref=e118]
+        - generic [ref=e119]:
+          - strong [ref=e120]: "Warnings:"
+          - list [ref=e121]:
+            - listitem [ref=e122]: "No CAPEC relationship is present for: ['CWE-917']"
+        - group [ref=e123]:
+          - generic "Limitations" [ref=e124]
+        - group [ref=e125]:
+          - generic [ref=e126]:
+            - text: Candidates ranked by
+            - code [ref=e127]: flask_tfidf_legacy
+            - text: (showing 12 of 55)
+          - list [ref=e128]:
+            - listitem [ref=e129]:
+              - strong [ref=e130]: "#1 CAPEC-136"
+              - text: — LDAP Injection; status Draft; similarity score 0.0746 (not a probability)
+              - generic [ref=e131]: direct Related_Weakness evidence
+              - generic [ref=e132]: "Related CWE: CWE-20; relationship source: MITRE CAPEC XML Related_Weakness; relationship type: Related_Weakness; ranking method: flask_tfidf_legacy"
+              - generic [ref=e133]: An attacker manipulates or crafts an LDAP query for the purpose of undermining the security of the target. Some applications use user input to create LDAP queries that are processed by an LDAP server. For example, a user might provide their username during authentication and the username might be inserted in an LDAP query during the authentication process. An attacker could use this input to inject additional commands into an LDAP query that could disclose sensitive information. For example, entering a * in the aforementioned query might return information about all users on the system. This attack is very similar to an SQL injection attack in that it manipulates a query to gather additional information or coerce a particular return value.
+              - generic [ref=e134]: "Ranked by flask_tfidf_legacy; direct relationship evidence: CWE-20; score is not calibrated."
+            - listitem [ref=e135]:
+              - strong [ref=e136]: "#2 CAPEC-110"
+              - text: — SQL Injection through SOAP Parameter Tampering; status Draft; similarity score 0.0649 (not a probability)
+              - generic [ref=e137]: direct Related_Weakness evidence
+              - generic [ref=e138]: "Related CWE: CWE-20; relationship source: MITRE CAPEC XML Related_Weakness; relationship type: Related_Weakness; ranking method: flask_tfidf_legacy"
+              - generic [ref=e139]: An attacker modifies the parameters of the SOAP message that is sent from the service consumer to the service provider to initiate a SQL injection attack. On the service provider side, the SOAP message is parsed and parameters are not properly validated before being used to access a database in a way that does not use parameter binding, thus enabling the attacker to control the structure of the executed SQL query. This pattern describes a SQL injection attack with the delivery mechanism being a SOAP message.
+              - generic [ref=e140]: "Ranked by flask_tfidf_legacy; direct relationship evidence: CWE-20; score is not calibrated."
+            - listitem [ref=e141]:
+              - strong [ref=e142]: "#3 CAPEC-81"
+              - text: — Web Server Logs Tampering; status Draft; similarity score 0.0383 (not a probability)
+              - generic [ref=e143]: direct Related_Weakness evidence
+              - generic [ref=e144]: "Related CWE: CWE-20; relationship source: MITRE CAPEC XML Related_Weakness; relationship type: Related_Weakness; ranking method: flask_tfidf_legacy"
+              - generic [ref=e145]: Web Logs Tampering attacks involve an attacker injecting, deleting or otherwise tampering with the contents of web logs typically for the purposes of masking other malicious behavior. Additionally, writing malicious data to log files may target jobs, filters, reports, and other agents that process the logs in an asynchronous attack pattern. This pattern of attack is similar to "Log Injection-Tampering-Forging" except that in this case, the attack is targeting the logs of the web server and not the application.
+              - generic [ref=e146]: "Ranked by flask_tfidf_legacy; direct relationship evidence: CWE-20; score is not calibrated."
+            - listitem [ref=e147]:
+              - strong [ref=e148]: "#4 CAPEC-182"
+              - text: — Flash Injection; status Draft; similarity score 0.0379 (not a probability)
+              - generic [ref=e149]: direct Related_Weakness evidence
+              - generic [ref=e150]: "Related CWE: CWE-20; relationship source: MITRE CAPEC XML Related_Weakness; relationship type: Related_Weakness; ranking method: flask_tfidf_legacy"
+              - generic [ref=e151]: An attacker tricks a victim to execute malicious flash content that executes commands or makes flash calls specified by the attacker. One example of this attack is cross-site flashing, an attacker controlled parameter to a reference call loads from content specified by the attacker.
+              - generic [ref=e152]: "Ranked by flask_tfidf_legacy; direct relationship evidence: CWE-20; score is not calibrated."
+            - listitem [ref=e153]:
+              - strong [ref=e154]: "#5 CAPEC-101"
+              - text: — Server Side Include (SSI) Injection; status Draft; similarity score 0.0261 (not a probability)
+              - generic [ref=e155]: direct Related_Weakness evidence
+              - generic [ref=e156]: "Related CWE: CWE-20; relationship source: MITRE CAPEC XML Related_Weakness; relationship type: Related_Weakness; ranking method: flask_tfidf_legacy"
+              - generic [ref=e157]: An attacker can use Server Side Include (SSI) Injection to send code to a web application that then gets executed by the web server. Doing so enables the attacker to achieve similar results to Cross Site Scripting, viz., arbitrary code execution and information disclosure, albeit on a more limited scale, since the SSI directives are nowhere near as powerful as a full-fledged scripting language. Nonetheless, the attacker can conveniently gain access to sensitive files, such as password files, and execute shell commands.
+              - generic [ref=e158]: "Ranked by flask_tfidf_legacy; direct relationship evidence: CWE-20; score is not calibrated."
+            - listitem [ref=e159]:
+              - strong [ref=e160]: "#6 CAPEC-147"
+              - text: — XML Ping of the Death; status Draft; similarity score 0.0242 (not a probability)
+              - generic [ref=e161]: direct Related_Weakness evidence
+              - generic [ref=e162]: "Related CWE: CWE-400; relationship source: MITRE CAPEC XML Related_Weakness; relationship type: Related_Weakness; ranking method: flask_tfidf_legacy"
+              - generic [ref=e163]: An attacker initiates a resource depletion attack where a large number of small XML messages are delivered at a sufficiently rapid rate to cause a denial of service or crash of the target. Transactions such as repetitive SOAP transactions can deplete resources faster than a simple flooding attack because of the additional resources used by the SOAP protocol and the resources necessary to process SOAP messages. The transactions used are immaterial as long as they cause resource utilization on the target. In other words, this is a normal flooding attack augmented by using messages that will require extra processing on the target.
+              - generic [ref=e164]: "Ranked by flask_tfidf_legacy; direct relationship evidence: CWE-400; score is not calibrated."
+            - listitem [ref=e165]:
+              - strong [ref=e166]: "#7 CAPEC-88"
+              - text: — OS Command Injection; status Draft; similarity score 0.0238 (not a probability)
+              - generic [ref=e167]: direct Related_Weakness evidence
+              - generic [ref=e168]: "Related CWE: CWE-20; relationship source: MITRE CAPEC XML Related_Weakness; relationship type: Related_Weakness; ranking method: flask_tfidf_legacy"
+              - generic [ref=e169]: In this type of an attack, an adversary injects operating system commands into existing application functions. An application that uses untrusted input to build command strings is vulnerable. An adversary can leverage OS command injection in an application to elevate privileges, execute arbitrary commands and compromise the underlying operating system.
+              - generic [ref=e170]: "Ranked by flask_tfidf_legacy; direct relationship evidence: CWE-20; score is not calibrated."
+            - listitem [ref=e171]:
+              - strong [ref=e172]: "#8 CAPEC-473"
+              - text: — Signature Spoof; status Draft; similarity score 0.0236 (not a probability)
+              - generic [ref=e173]: direct Related_Weakness evidence
+              - generic [ref=e174]: "Related CWE: CWE-20; relationship source: MITRE CAPEC XML Related_Weakness; relationship type: Related_Weakness; ranking method: flask_tfidf_legacy"
+              - generic [ref=e175]: An attacker generates a message or datablock that causes the recipient to believe that the message or datablock was generated and cryptographically signed by an authoritative or reputable source, misleading a victim or victim operating system into performing malicious actions.
+              - generic [ref=e176]: "Ranked by flask_tfidf_legacy; direct relationship evidence: CWE-20; score is not calibrated."
+            - listitem [ref=e177]:
+              - strong [ref=e178]: "#9 CAPEC-104"
+              - text: — Cross Zone Scripting; status Draft; similarity score 0.0227 (not a probability)
+              - generic [ref=e179]: direct Related_Weakness evidence
+              - generic [ref=e180]: "Related CWE: CWE-20; relationship source: MITRE CAPEC XML Related_Weakness; relationship type: Related_Weakness; ranking method: flask_tfidf_legacy"
+              - generic [ref=e181]: An attacker is able to cause a victim to load content into their web-browser that bypasses security zone controls and gain access to increased privileges to execute scripting code or other web objects such as unsigned ActiveX controls or applets. This is a privilege elevation attack targeted at zone-based web-browser security.
+              - generic [ref=e182]: "Ranked by flask_tfidf_legacy; direct relationship evidence: CWE-20; score is not calibrated."
+            - listitem [ref=e183]:
+              - strong [ref=e184]: "#10 CAPEC-231"
+              - text: — Oversized Serialized Data Payloads; status Draft; similarity score 0.0226 (not a probability)
+              - generic [ref=e185]: direct Related_Weakness evidence
+              - generic [ref=e186]: "Related CWE: CWE-20; relationship source: MITRE CAPEC XML Related_Weakness; relationship type: Related_Weakness; ranking method: flask_tfidf_legacy"
+              - generic [ref=e187]: An adversary injects oversized serialized data payloads into a parser during data processing to produce adverse effects upon the parser such as exhausting system resources and arbitrary code execution.
+              - generic [ref=e188]: "Ranked by flask_tfidf_legacy; direct relationship evidence: CWE-20; score is not calibrated."
+            - listitem [ref=e189]:
+              - strong [ref=e190]: "#11 CAPEC-73"
+              - text: — User-Controlled Filename; status Draft; similarity score 0.0215 (not a probability)
+              - generic [ref=e191]: direct Related_Weakness evidence
+              - generic [ref=e192]: "Related CWE: CWE-20; relationship source: MITRE CAPEC XML Related_Weakness; relationship type: Related_Weakness; ranking method: flask_tfidf_legacy"
+              - generic [ref=e193]: An attack of this type involves an adversary inserting malicious characters (such as a XSS redirection) into a filename, directly or indirectly that is then used by the target software to generate HTML text or other potentially executable content. Many websites rely on user-generated content and dynamically build resources like files, filenames, and URL links directly from user supplied data. In this attack pattern, the attacker uploads code that can execute in the client browser and/or redirect the client browser to a site that the attacker owns. All XSS attack payload variants can be used to pass and exploit these vulnerabilities.
+              - generic [ref=e194]: "Ranked by flask_tfidf_legacy; direct relationship evidence: CWE-20; score is not calibrated."
+            - listitem [ref=e195]:
+              - strong [ref=e196]: "#12 CAPEC-3"
+              - text: — Using Leading 'Ghost' Character Sequences to Bypass Input Filters; status Draft; similarity score 0.0202 (not a probability)
+              - generic [ref=e197]: direct Related_Weakness evidence
+              - generic [ref=e198]: "Related CWE: CWE-20; relationship source: MITRE CAPEC XML Related_Weakness; relationship type: Related_Weakness; ranking method: flask_tfidf_legacy"
+              - generic [ref=e199]: Some APIs will strip certain leading characters from a string of parameters. An adversary can intentionally introduce leading "ghost" characters (extra characters that don't affect the validity of the request at the API layer) that enable the input to pass the filters and therefore process the adversary's input. This occurs when the targeted API will accept input data in several syntactic forms and interpret it in the equivalent semantic way, while the filter does not take into account the full spectrum of the syntactic forms acceptable to the targeted API.
+              - generic [ref=e200]: "Ranked by flask_tfidf_legacy; direct relationship evidence: CWE-20; score is not calibrated."
+      - paragraph [ref=e201]: An attacker manipulates or crafts an LDAP query for the purpose of undermining the security of the target. Some applications use user input to create LDAP queries that are processed by an LDAP server. For example, a user might provide their username during authentication and the username might be inserted in an LDAP query during the authentication process. An attacker could use this input to inject additional commands into an LDAP query that could disclose sensitive information. For example, entering a * in the aforementioned query might return information about all users on the system. This attack is very similar to an SQL injection attack in that it manipulates a query to gather additional information or coerce a particular return value.
+      - generic [ref=e202]:
+        - heading "ExploitDB — direct CVE metadata match" [level=3] [ref=e203]
+        - paragraph [ref=e204]:
+          - generic [ref=e205]: DIRECT CVE MATCH EVIDENCE (metadata only)
+        - paragraph [ref=e206]:
+          - strong [ref=e207]: "Mapping:"
+          - text: DIRECT_CVE_EDB / exact_cve_id_match
+        - paragraph [ref=e208]:
+          - strong [ref=e209]: "Status:"
+          - text: "MATCHED (match count: 3)"
+        - paragraph [ref=e210]:
+          - text: ExploitDB metadata contains an exact CVE ID in the
+          - code [ref=e211]: codes
+          - text: field. This is metadata evidence only; it does not establish exploitability, verification, or version compatibility.
+        - paragraph [ref=e212]:
+          - strong [ref=e213]: "Metadata source:"
+          - text: https://gitlab.com/exploit-database/exploitdb/-/raw/main/files_exploits.csv
+        - paragraph [ref=e214]:
+          - strong [ref=e215]: "Source SHA-256:"
+          - text: efcfbd80cb44dd47540a9e55c5136e91c644c37076e2f90cff15f1eea10b9ad0
+        - paragraph [ref=e216]:
+          - strong [ref=e217]: "Metadata JSONL hash status:"
+          - text: UNVERIFIED_LEGACY_NO_JSONL_HASH
+        - paragraph [ref=e218]:
+          - strong [ref=e219]: "Ingested:"
+          - text: 2026-12-16T07:52:46.063428+00:00
+        - list [ref=e220]:
+          - listitem [ref=e221]:
+            - strong [ref=e222]: EDB-50590
+            - text: — Apache Log4j2 2.14.1 - Information Disclosure (2021-12-14; java/remote); matched CVE-2021-44228 in field
+            - code [ref=e223]: codes
+          - listitem [ref=e224]:
+            - strong [ref=e225]: EDB-50592
+            - text: — Apache Log4j 2 - 'Log4Shell' Remote Code Execution (RCE) (2021-12-14; java/remote); matched CVE-2021-44228 in field
+            - code [ref=e226]: codes
+          - listitem [ref=e227]:
+            - strong [ref=e228]: EDB-51183
+            - text: — ManageEngine AD Manager Plus 7122 - 'Log4Shell' Remote Code Execution (RCE) (2023-04-01; java/remote); matched CVE-2021-44228 in field
+            - code [ref=e229]: codes
+      - generic [ref=e230]:
+        - heading "ExploitDB — Word2Vec semantic candidates" [level=3] [ref=e231]
+        - paragraph [ref=e232]:
+          - generic [ref=e233]: WORD2VEC SEMANTIC CANDIDATES (similarity only — not verified exploits)
+        - paragraph [ref=e234]:
+          - strong [ref=e235]: "Mapping method:"
+          - text: word2vec_cosine
+        - paragraph [ref=e236]:
+          - strong [ref=e237]: "Status:"
+          - text: "AVAILABLE (candidate count: 18)"
+        - paragraph [ref=e238]:
+          - strong [ref=e239]: "Technique source:"
+          - text: CAPEC execution_flow step techniques
+        - paragraph [ref=e240]:
+          - strong [ref=e241]: "Threshold:"
+          - text: 0.35 (provisional (fixed before evaluation))
+        - paragraph [ref=e242]:
+          - strong [ref=e243]: "Execution:"
+          - text: "PRECOMPUTED_LOOKUP; model inference on this request: no"
+        - paragraph [ref=e244]:
+          - strong [ref=e245]: "Model:"
+          - text: gensim Word2Vec (sg=1, ExploitDB titles + CAPEC technique text)
+        - paragraph [ref=e246]:
+          - strong [ref=e247]: "Model SHA-256:"
+          - text: UNAVAILABLE_MODEL_WEIGHTS_NOT_RETAINED
+        - paragraph [ref=e248]:
+          - strong [ref=e249]: "Training corpus:"
+          - text: LEGACY_TRANSDUCTIVE_TECHNIQUES_INCLUDED
+        - paragraph [ref=e250]:
+          - strong [ref=e251]: "Metadata source SHA-256:"
+          - text: efcfbd80cb44dd47540a9e55c5136e91c644c37076e2f90cff15f1eea10b9ad0
+        - paragraph [ref=e252]:
+          - strong [ref=e253]: "Mapping artifact hash status:"
+          - text: UNVERIFIED_LEGACY_NO_JSONL_HASH
+        - paragraph [ref=e254]: This is a semantic similarity candidate list, not a verified CVE-to-exploit relationship; similarity scores are not probabilities.
+        - list [ref=e255]:
+          - listitem [ref=e256]:
+            - strong [ref=e257]: Add logic to the LDAP query to change the meaning of that command. Automated tools could be used to generate the LDAP injection strings.
+            - list [ref=e258]:
+              - listitem [ref=e259]: EDB-26203 — Looking Glass 20040427 - 'target' Remote Command Injection; rank 1; similarity 0.899 (not a probability; is_verified_exploit false)
+              - listitem [ref=e260]: EDB-8454 — DNS Tools (PHP Digger) - 'ns' Remote Command Injection; rank 2; similarity 0.890 (not a probability; is_verified_exploit false)
+              - listitem [ref=e261]: EDB-50473 — i3 International Annexxus Cameras Ax-n 5.2.0 - 'UserPermission' Authenticated Application Logic Flaw; rank 3; similarity 0.888 (not a probability; is_verified_exploit false)
+          - listitem [ref=e262]:
+            - strong [ref=e263]: Sniff network communications with application using a utility such as WireShark.
+            - list [ref=e264]:
+              - listitem [ref=e265]: EDB-27062 — Hummingbird Collaboration - Application Cookie Internal Network Information Disclosure; rank 1; similarity 0.870 (not a probability; is_verified_exploit false)
+              - listitem [ref=e266]: EDB-169 — Cisco - Cisco Global er Tool; rank 2; similarity 0.859 (not a probability; is_verified_exploit false)
+              - listitem [ref=e267]: EDB-21441 — Cisco ATA-186 - HTTP Device Configuration Disclosure; rank 3; similarity 0.856 (not a probability; is_verified_exploit false)
+          - listitem [ref=e268]:
+            - strong [ref=e269]: Spider web sites for all available links
+            - list [ref=e270]:
+              - listitem [ref=e271]: EDB-35143 — HotWeb Scripts HotWeb Rentals - 'PageId' SQL Injection (SQLi); rank 1; similarity 0.855 (not a probability; is_verified_exploit false)
+              - listitem [ref=e272]: EDB-15688 — HotWebScripts HotWeb Rentals - 'resorts.asp' SQL Injection (SQLi); rank 2; similarity 0.851 (not a probability; is_verified_exploit false)
+              - listitem [ref=e273]: EDB-28845 — Shop-Script - 'links_exchange' Multiple HTTP Response Splitting; rank 3; similarity 0.846 (not a probability; is_verified_exploit false)
+          - listitem [ref=e274]:
+            - strong [ref=e275]: Use a web application debugging tool such as Tamper Data, TamperIE, WebScarab,etc. to modify HTTP POST parameters, hidden fields, non-freeform fields, or other HTTP header.
+            - list [ref=e276]:
+              - listitem [ref=e277]: EDB-45984 — WebKit JIT - Int32/Double Arrays Can have Proxy Objects in the Prototype Chains; rank 1; similarity 0.872 (not a probability; is_verified_exploit false)
+              - listitem [ref=e278]: EDB-30768 — IBM Websphere Application Server 5.1.1 - WebContainer HTTP Request Header Security; rank 2; similarity 0.868 (not a probability; is_verified_exploit false)
+              - listitem [ref=e279]: EDB-36369 — Citrix Netscaler NS10.5 - WAF Bypass (Via HTTP Header Pollution); rank 3; similarity 0.868 (not a probability; is_verified_exploit false)
+          - listitem [ref=e280]:
+            - strong [ref=e281]: Use modified client (modified by reverse engineering) to inject input.
+            - list [ref=e282]:
+              - listitem [ref=e283]: EDB-42104 — WebKit JSC - Incorrect Check in emitPutDerivedConstructorToArrowFunctionContextScope; rank 1; similarity 0.866 (not a probability; is_verified_exploit false)
+              - listitem [ref=e284]: EDB-41973 — Xen 64bit PV Guest - Pagetable Use-After-Type-Change Breakout; rank 2; similarity 0.862 (not a probability; is_verified_exploit false)
+              - listitem [ref=e285]: EDB-45912 — WebKit JSC - 'BytecodeGenerator::hoistSloppyModeFunctionIfNecessary' Does Not Invalidate the 'ForInContext' Object; rank 3; similarity 0.860 (not a probability; is_verified_exploit false)
+          - listitem [ref=e286]:
+            - strong [ref=e287]: Use web browser to inject input through text fields or through HTTP GET parameters
+            - list [ref=e288]:
+              - listitem [ref=e289]: EDB-42364 — Apple WebKit - 'WebCore::InputType::element'/'TextFieldInputType::didSetValueByUserEdit' Use-After-Free (UAF) Crash (PoC); rank 1; similarity 0.890 (not a probability; is_verified_exploit false)
+              - listitem [ref=e290]: EDB-43167 — Apple WebKit - 'WebCore::InputType::element'/'TextFieldInputType::forwardEvent' Use-After-Free (UAF) Crash (PoC); rank 2; similarity 0.886 (not a probability; is_verified_exploit false)
+              - listitem [ref=e291]: EDB-46448 — WebKit JSC - reifyStaticProperty Needs to set the 'PropertyAttribute::CustomAccessor' flag for CustomGetterSetter; rank 3; similarity 0.884 (not a probability; is_verified_exploit false)
+      - generic [ref=e292]:
+        - heading "Generation (T5)" [level=3] [ref=e293]
+        - paragraph [ref=e294]:
+          - strong [ref=e295]: "Generation status:"
+          - text: unavailable (unavailable)
+        - paragraph [ref=e296]:
+          - strong [ref=e297]: "Checkpoint provenance:"
+          - text: UNAVAILABLE
+        - paragraph [ref=e298]: "Reference-only mode: no T5 checkpoint was explicitly configured. T5 generation is not available; only the CAPEC reference flow is shown."
+      - paragraph [ref=e299]: No generated flow is available. The flow below is a CAPEC reference flow, not T5 output.
+      - heading "Reference execution flow (CAPEC catalog, not generated)" [level=3] [ref=e300]
+      - generic [ref=e301]:
+        - article [ref=e302]:
+          - heading "Explore" [level=4] [ref=e303]
+          - generic [ref=e304]:
+            - generic [ref=e305]: Step 1
+            - paragraph [ref=e306]: "[Survey application] The attacker takes an inventory of the entry points of the application."
+            - list [ref=e307]:
+              - listitem [ref=e308]: Spider web sites for all available links
+              - listitem [ref=e309]: Sniff network communications with application using a utility such as WireShark.
+        - article [ref=e310]:
+          - heading "Experiment" [level=4] [ref=e311]
+          - generic [ref=e312]:
+            - generic [ref=e313]: Step 2
+            - paragraph [ref=e314]: "[Determine user-controllable input susceptible to LDAP injection] For each user-controllable input that the attacker suspects is vulnerable to LDAP injection, attempt to inject characters that have special meaning in LDAP (such as a single quote character, etc.). The goal is to create a LDAP query with an invalid syntax"
+            - list [ref=e315]:
+              - listitem [ref=e316]: Use web browser to inject input through text fields or through HTTP GET parameters
+              - listitem [ref=e317]: Use a web application debugging tool such as Tamper Data, TamperIE, WebScarab,etc. to modify HTTP POST parameters, hidden fields, non-freeform fields, or other HTTP header.
+              - listitem [ref=e318]: Use modified client (modified by reverse engineering) to inject input.
+          - generic [ref=e319]:
+            - generic [ref=e320]: Step 3
+            - paragraph [ref=e321]: "[Try to exploit the LDAP injection vulnerability] After determining that a given input is vulnerable to LDAP Injection, hypothesize what the underlying query looks like. Possibly using a tool, iteratively try to add logic to the query to extract information from the LDAP, or to modify or delete information in the LDAP."
+            - list [ref=e322]:
+              - listitem [ref=e323]: Add logic to the LDAP query to change the meaning of that command. Automated tools could be used to generate the LDAP injection strings.
+              - listitem [ref=e324]: Use a web application debugging tool such as Tamper Data, TamperIE, WebScarab,etc. to modify HTTP POST parameters, hidden fields, non-freeform fields, or other HTTP header.
+        - article [ref=e325]:
+          - heading "Exploit" [level=4] [ref=e326]
+          - paragraph [ref=e327]: No step in this phase for the selected CAPEC.
+      - paragraph [ref=e328]: Technique → ExploitDB mapping is not available in this local dataset yet; reference steps show technique text without exploit IDs.
+    - paragraph [ref=e330]: "Localhost only. Read-only reference/demo GUI: local CVE/CWE/CAPEC metadata and ExploitDB metadata/descriptions. Raw PoC snippets are never displayed in HTML and no exploit code is executed. T5 generation stays off unless explicitly configured."

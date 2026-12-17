@@ -1,0 +1,2316 @@
+{
+  "protocol": "CAPEC-RANKING-C3-v1",
+  "dataset": {
+    "path": "evaluation\\datasets\\capec_independent.json",
+    "sha256": "93128e50b5f694214f46b269979da151acc6f3a9860a06b151a718e937ad49c8",
+    "cases": 21,
+    "labels_verified_against_local_CAPEC_examples": 21,
+    "label_source": "MITRE CAPEC catalog Example_Instances (patterns that name a CVE)",
+    "candidate_source": "MITRE CAPEC Related_Weakness expansion (615 patterns)"
+  },
+  "inputs_sha256": {
+    "data\\raw\\capec\\capec_latest.xml": "70279a2dff0cb0ad79e546adb07828335a704ad5210e047e09e986172fc9e34d",
+    "data\\processed\\reproduction\\capec.json": "937b9e5e7d891a1e12a4874f5abb730be344edbe2ea7334d92f06ed539fa4960",
+    "evaluation\\datasets\\capec_independent.json": "93128e50b5f694214f46b269979da151acc6f3a9860a06b151a718e937ad49c8"
+  },
+  "methodology": {
+    "candidate_pool": "stored pool validated equal to current CAPEC XML CWE relation expansion for every case",
+    "status_policy_main": "include all statuses; status comparisons are separate",
+    "unverified_labels": "excluded from all metric denominators",
+    "top1": "a case hit if the first returned ranked CAPEC is any verified label; unreachable labels count as misses",
+    "recall_at_k": "case-level hit rate: at least one verified label occurs within the first k returned candidates; denominator is all verified labeled cases",
+    "mrr": "mean reciprocal rank over candidate-reachable cases only; coverage is reported separately",
+    "direct_relation_baseline": "all direct CWE-linked candidates tie; numeric CAPEC ID is an explicit deterministic presentation order, not evidence of relevance",
+    "tie_rate": "fraction of cases with any equal score (absolute tolerance 1e-12) among returned ranks"
+  },
+  "method_configs": {
+    "flask_tfidf": {
+      "implementation": "TfidfCapecSelector",
+      "fit_scope": "all catalog CAPEC documents",
+      "document_text": "capec_selection_text: name + description; no CAPEC ID",
+      "query": "raw text",
+      "vectorizer": "word TF-IDF; (1,2)-grams; sublinear_tf; project STOPWORDS; token_pattern (?u)\\b\\w+\\b",
+      "sort": "descending cosine, numeric CAPEC ID; only positive scores returned for ranking metrics"
+    },
+    "fastapi_tfidf": {
+      "implementation": "rank_candidates/tfidf_cosine_scores",
+      "fit_scope": "candidate CAPEC documents for this query",
+      "document_text": "CAPEC ID + description with name repeated three total times",
+      "query": "split_camel_case then project tokenize validation",
+      "vectorizer": "word TF-IDF; (1,2)-grams; sublinear_tf; project STOPWORDS; token_pattern (?u)\\b\\w+\\b",
+      "sort": "descending cosine, lexical CAPEC ID; zero scores omitted"
+    },
+    "direct_relation": {
+      "implementation": "evaluation baseline",
+      "fit_scope": "not applicable",
+      "document_text": "not used",
+      "query": "not used",
+      "score": "all direct candidates tie at 0 (no similarity score)",
+      "sort": "numeric CAPEC ID for stable display; no relevance claim"
+    },
+    "unified_tfidf": {
+      "implementation": "evaluation-only independent implementation",
+      "fit_scope": "one fixed global catalog vocabulary",
+      "document_text": "NFKC + camel-case split + CAPEC ID + name + description",
+      "query": "same NFKC/camel-case normalization",
+      "vectorizer": "word TF-IDF; (1,2)-grams; sublinear_tf; project STOPWORDS; token_pattern (?u)\\b\\w+\\b",
+      "sort": "descending cosine, numeric CAPEC ID; only positive scores returned"
+    }
+  },
+  "metrics": {
+    "flask_tfidf": {
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.4286,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.875,
+      "mean_rank_reachable": 1.25,
+      "median_rank_reachable": 1.0
+    },
+    "fastapi_tfidf": {
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 7,
+      "top1_rate_all_labeled": 0.3333,
+      "top1_correct_reachable": 7,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.7778,
+      "mean_rank_reachable": 1.5,
+      "median_rank_reachable": 1.0
+    },
+    "direct_relation": {
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 4,
+      "top1_rate_all_labeled": 0.1905,
+      "top1_correct_reachable": 4,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 8,
+          "denominator": 21,
+          "rate": 0.381
+        },
+        "recall_at_5": {
+          "hits": 11,
+          "denominator": 21,
+          "rate": 0.5238
+        }
+      },
+      "mrr_reachable": 0.5486,
+      "mean_rank_reachable": 3.0833,
+      "median_rank_reachable": 2.0
+    },
+    "unified_tfidf": {
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.4286,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.875,
+      "mean_rank_reachable": 1.25,
+      "median_rank_reachable": 1.0
+    }
+  },
+  "score_tie_rates": {
+    "flask_tfidf": {
+      "cases_with_score_ties": 0,
+      "cases": 21,
+      "rate": 0.0
+    },
+    "fastapi_tfidf": {
+      "cases_with_score_ties": 0,
+      "cases": 21,
+      "rate": 0.0
+    },
+    "direct_relation": {
+      "cases_with_score_ties": 21,
+      "cases": 21,
+      "rate": 1.0
+    },
+    "unified_tfidf": {
+      "cases_with_score_ties": 0,
+      "cases": 21,
+      "rate": 0.0
+    }
+  },
+  "status_policy_comparison": [
+    {
+      "policy": "exclude_deprecated_obsolete",
+      "eligible_candidate_count_total": 313,
+      "mean_candidates_per_case": 14.9048,
+      "labels_removed_from_candidate_pool_cases": 0,
+      "verified_labels_removed_from_candidate_pool": 0,
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.4286,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.875,
+      "mean_rank_reachable": 1.25,
+      "median_rank_reachable": 1.0
+    },
+    {
+      "policy": "demote_deprecated_obsolete",
+      "eligible_candidate_count_total": 313,
+      "mean_candidates_per_case": 14.9048,
+      "labels_removed_from_candidate_pool_cases": 0,
+      "verified_labels_removed_from_candidate_pool": 0,
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.4286,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.875,
+      "mean_rank_reachable": 1.25,
+      "median_rank_reachable": 1.0
+    },
+    {
+      "policy": "include_unweighted",
+      "eligible_candidate_count_total": 313,
+      "mean_candidates_per_case": 14.9048,
+      "labels_removed_from_candidate_pool_cases": 0,
+      "verified_labels_removed_from_candidate_pool": 0,
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.4286,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.875,
+      "mean_rank_reachable": 1.25,
+      "median_rank_reachable": 1.0
+    }
+  ],
+  "stratified_analysis": {
+    "candidate_count:2-5": {
+      "cases": 11,
+      "candidate_coverage_cases": 7,
+      "candidate_coverage_rate": 0.6364,
+      "unreachable_label_count": 4,
+      "label_count": 11,
+      "top1_correct": 5,
+      "top1_rate_all_labeled": 0.4545,
+      "top1_correct_reachable": 5,
+      "reachable_cases": 7,
+      "recall": {
+        "recall_at_3": {
+          "hits": 7,
+          "denominator": 11,
+          "rate": 0.6364
+        },
+        "recall_at_5": {
+          "hits": 7,
+          "denominator": 11,
+          "rate": 0.6364
+        }
+      },
+      "mrr_reachable": 0.8571,
+      "mean_rank_reachable": 1.2857,
+      "median_rank_reachable": 1
+    },
+    "candidate_count:6-20": {
+      "cases": 6,
+      "candidate_coverage_cases": 5,
+      "candidate_coverage_rate": 0.8333,
+      "unreachable_label_count": 1,
+      "label_count": 6,
+      "top1_correct": 4,
+      "top1_rate_all_labeled": 0.6667,
+      "top1_correct_reachable": 4,
+      "reachable_cases": 5,
+      "recall": {
+        "recall_at_3": {
+          "hits": 5,
+          "denominator": 6,
+          "rate": 0.8333
+        },
+        "recall_at_5": {
+          "hits": 5,
+          "denominator": 6,
+          "rate": 0.8333
+        }
+      },
+      "mrr_reachable": 0.9,
+      "mean_rank_reachable": 1.2,
+      "median_rank_reachable": 1
+    },
+    "candidate_count:>20": {
+      "cases": 4,
+      "candidate_coverage_cases": 0,
+      "candidate_coverage_rate": 0.0,
+      "unreachable_label_count": 4,
+      "label_count": 4,
+      "top1_correct": 0,
+      "top1_rate_all_labeled": 0.0,
+      "top1_correct_reachable": 0,
+      "reachable_cases": 0,
+      "recall": {
+        "recall_at_3": {
+          "hits": 0,
+          "denominator": 4,
+          "rate": 0.0
+        },
+        "recall_at_5": {
+          "hits": 0,
+          "denominator": 4,
+          "rate": 0.0
+        }
+      },
+      "mrr_reachable": null,
+      "mean_rank_reachable": null,
+      "median_rank_reachable": null
+    },
+    "label_other_status": {
+      "cases": 21,
+      "candidate_coverage_cases": 12,
+      "candidate_coverage_rate": 0.5714,
+      "unreachable_label_count": 9,
+      "label_count": 21,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.4286,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 12,
+      "recall": {
+        "recall_at_3": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        },
+        "recall_at_5": {
+          "hits": 12,
+          "denominator": 21,
+          "rate": 0.5714
+        }
+      },
+      "mrr_reachable": 0.875,
+      "mean_rank_reachable": 1.25,
+      "median_rank_reachable": 1.0
+    },
+    "multiple_cwes": {
+      "cases": 4,
+      "candidate_coverage_cases": 1,
+      "candidate_coverage_rate": 0.25,
+      "unreachable_label_count": 3,
+      "label_count": 4,
+      "top1_correct": 0,
+      "top1_rate_all_labeled": 0.0,
+      "top1_correct_reachable": 0,
+      "reachable_cases": 1,
+      "recall": {
+        "recall_at_3": {
+          "hits": 1,
+          "denominator": 4,
+          "rate": 0.25
+        },
+        "recall_at_5": {
+          "hits": 1,
+          "denominator": 4,
+          "rate": 0.25
+        }
+      },
+      "mrr_reachable": 0.5,
+      "mean_rank_reachable": 2,
+      "median_rank_reachable": 2
+    },
+    "one_cwe": {
+      "cases": 17,
+      "candidate_coverage_cases": 11,
+      "candidate_coverage_rate": 0.6471,
+      "unreachable_label_count": 6,
+      "label_count": 17,
+      "top1_correct": 9,
+      "top1_rate_all_labeled": 0.5294,
+      "top1_correct_reachable": 9,
+      "reachable_cases": 11,
+      "recall": {
+        "recall_at_3": {
+          "hits": 11,
+          "denominator": 17,
+          "rate": 0.6471
+        },
+        "recall_at_5": {
+          "hits": 11,
+          "denominator": 17,
+          "rate": 0.6471
+        }
+      },
+      "mrr_reachable": 0.9091,
+      "mean_rank_reachable": 1.1818,
+      "median_rank_reachable": 1
+    }
+  },
+  "stability": {
+    "flask_tfidf": {
+      "three_runs_identical": true,
+      "candidate_and_cwe_order_invariant": true,
+      "duplicate_candidate_and_cwe_invariant": true,
+      "empty_candidate_result": true,
+      "invalid_and_unknown_cwe_result": true
+    },
+    "fastapi_tfidf": {
+      "three_runs_identical": true,
+      "candidate_and_cwe_order_invariant": true,
+      "duplicate_candidate_and_cwe_invariant": true,
+      "empty_candidate_result": true,
+      "invalid_and_unknown_cwe_result": true
+    },
+    "direct_relation": {
+      "three_runs_identical": true,
+      "candidate_and_cwe_order_invariant": true,
+      "duplicate_candidate_and_cwe_invariant": true,
+      "empty_candidate_result": true,
+      "invalid_and_unknown_cwe_result": true
+    },
+    "unified_tfidf": {
+      "three_runs_identical": true,
+      "candidate_and_cwe_order_invariant": true,
+      "duplicate_candidate_and_cwe_invariant": true,
+      "empty_candidate_result": true,
+      "invalid_and_unknown_cwe_result": true
+    }
+  },
+  "leakage_audit": {
+    "label_source": "MITRE CAPEC catalog Example_Instances (patterns that name a CVE)",
+    "labels_generated_from_candidate_relations": false,
+    "query_contains_capec_id_cases": 0,
+    "query_contains_capec_name_phrase_cases": [
+      "IND-007",
+      "IND-009",
+      "IND-011",
+      "IND-012",
+      "IND-013",
+      "IND-021"
+    ],
+    "query_name_overlap_note": "Phrase overlap can occur naturally; no CAPEC IDs were found in these queries. Name overlap is reported as a lexical-overlap risk, not proof of label leakage.",
+    "label_evidence_checked_against_local_xml_examples": true
+  },
+  "circular_benchmark_diagnostic": {
+    "path": "evaluation\\datasets\\capec_benchmark.json",
+    "cases": 120,
+    "labels_equal_label_source_cwe_closure": 120,
+    "cases_checked": 120,
+    "classification": "RELATIONSHIP_DERIVED_CIRCULAR; diagnostic only, excluded from primary ranking metrics"
+  },
+  "case_rows": [
+    {
+      "case_id": "IND-001",
+      "cve_id": "CVE-1999-0046",
+      "cwe_ids": [
+        "CWE-120"
+      ],
+      "query": "Buffer overflow of rlogin program using TERM environmental variable.",
+      "candidates": [
+        "CAPEC-8",
+        "CAPEC-9",
+        "CAPEC-10",
+        "CAPEC-14",
+        "CAPEC-24",
+        "CAPEC-42",
+        "CAPEC-44",
+        "CAPEC-45",
+        "CAPEC-46",
+        "CAPEC-47",
+        "CAPEC-67",
+        "CAPEC-92",
+        "CAPEC-100"
+      ],
+      "labels": [
+        "CAPEC-10"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": true,
+      "unreachable_label_count": 0,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-10",
+          "CAPEC-24",
+          "CAPEC-100",
+          "CAPEC-47",
+          "CAPEC-46",
+          "CAPEC-14",
+          "CAPEC-8",
+          "CAPEC-45",
+          "CAPEC-9",
+          "CAPEC-44",
+          "CAPEC-92",
+          "CAPEC-67",
+          "CAPEC-42"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-10",
+          "CAPEC-24",
+          "CAPEC-100",
+          "CAPEC-92",
+          "CAPEC-47",
+          "CAPEC-45",
+          "CAPEC-9",
+          "CAPEC-8",
+          "CAPEC-14",
+          "CAPEC-46",
+          "CAPEC-44",
+          "CAPEC-67",
+          "CAPEC-42"
+        ],
+        "direct_relation": [
+          "CAPEC-8",
+          "CAPEC-9",
+          "CAPEC-10",
+          "CAPEC-14",
+          "CAPEC-24",
+          "CAPEC-42",
+          "CAPEC-44",
+          "CAPEC-45",
+          "CAPEC-46",
+          "CAPEC-47",
+          "CAPEC-67",
+          "CAPEC-92",
+          "CAPEC-100"
+        ],
+        "unified_tfidf": [
+          "CAPEC-10",
+          "CAPEC-24",
+          "CAPEC-100",
+          "CAPEC-47",
+          "CAPEC-14",
+          "CAPEC-46",
+          "CAPEC-8",
+          "CAPEC-45",
+          "CAPEC-9",
+          "CAPEC-44",
+          "CAPEC-92",
+          "CAPEC-67",
+          "CAPEC-42"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-002",
+      "cve_id": "CVE-1999-0073",
+      "cwe_ids": [
+        "CWE-642"
+      ],
+      "query": "Telnet allows a remote client to specify environment variables including LD_LIBRARY_PATH, allowing an attacker to bypass the normal system libraries and gain root access.",
+      "candidates": [
+        "CAPEC-21",
+        "CAPEC-31"
+      ],
+      "labels": [
+        "CAPEC-13"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Stable"
+      ],
+      "label_reachable": false,
+      "unreachable_label_count": 1,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-31"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-31"
+        ],
+        "direct_relation": [
+          "CAPEC-21",
+          "CAPEC-31"
+        ],
+        "unified_tfidf": [
+          "CAPEC-31"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-003",
+      "cve_id": "CVE-1999-0428",
+      "cwe_ids": [
+        "CWE-384"
+      ],
+      "query": "OpenSSL and SSLeay allow remote attackers to reuse SSL sessions and bypass access controls.",
+      "candidates": [
+        "CAPEC-21",
+        "CAPEC-31",
+        "CAPEC-39",
+        "CAPEC-59",
+        "CAPEC-60",
+        "CAPEC-61",
+        "CAPEC-196"
+      ],
+      "labels": [
+        "CAPEC-60"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": true,
+      "unreachable_label_count": 0,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-60",
+          "CAPEC-196",
+          "CAPEC-31"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-196",
+          "CAPEC-60",
+          "CAPEC-31"
+        ],
+        "direct_relation": [
+          "CAPEC-21",
+          "CAPEC-31",
+          "CAPEC-39",
+          "CAPEC-59",
+          "CAPEC-60",
+          "CAPEC-61",
+          "CAPEC-196"
+        ],
+        "unified_tfidf": [
+          "CAPEC-60",
+          "CAPEC-196",
+          "CAPEC-31"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-004",
+      "cve_id": "CVE-2000-0972",
+      "cwe_ids": [
+        "CWE-59"
+      ],
+      "query": "HP-UX 11.00 crontab allows local users to read arbitrary files via the -e option by creating a symlink to the target file during the crontab session, quitting the session, and reading the error messages that crontab generates.",
+      "candidates": [
+        "CAPEC-17",
+        "CAPEC-35",
+        "CAPEC-76",
+        "CAPEC-132"
+      ],
+      "labels": [
+        "CAPEC-27"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": false,
+      "unreachable_label_count": 1,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-35",
+          "CAPEC-132",
+          "CAPEC-17",
+          "CAPEC-76"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-35",
+          "CAPEC-17",
+          "CAPEC-132",
+          "CAPEC-76"
+        ],
+        "direct_relation": [
+          "CAPEC-17",
+          "CAPEC-35",
+          "CAPEC-76",
+          "CAPEC-132"
+        ],
+        "unified_tfidf": [
+          "CAPEC-35",
+          "CAPEC-132",
+          "CAPEC-17",
+          "CAPEC-76"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-005",
+      "cve_id": "CVE-2001-0249",
+      "cwe_ids": [
+        "CWE-131"
+      ],
+      "query": "Heap overflow in FTP daemon in Solaris 8 allows remote attackers to execute arbitrary commands by creating a long pathname and calling the LIST command, which uses glob to generate long strings.",
+      "candidates": [
+        "CAPEC-47",
+        "CAPEC-100"
+      ],
+      "labels": [
+        "CAPEC-47"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": true,
+      "unreachable_label_count": 0,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-47",
+          "CAPEC-100"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-47",
+          "CAPEC-100"
+        ],
+        "direct_relation": [
+          "CAPEC-47",
+          "CAPEC-100"
+        ],
+        "unified_tfidf": [
+          "CAPEC-47",
+          "CAPEC-100"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-006",
+      "cve_id": "CVE-2001-1534",
+      "cwe_ids": [
+        "CWE-384"
+      ],
+      "query": "mod_usertrack in Apache 1.3.11 through 1.3.20 generates session ID's using predictable information including host IP address, system time and server process ID, which allows local users to obtain session ID's and bypass authentication when these session ID's are used for authentication.",
+      "candidates": [
+        "CAPEC-21",
+        "CAPEC-31",
+        "CAPEC-39",
+        "CAPEC-59",
+        "CAPEC-60",
+        "CAPEC-61",
+        "CAPEC-196"
+      ],
+      "labels": [
+        "CAPEC-59"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": true,
+      "unreachable_label_count": 0,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-59",
+          "CAPEC-60",
+          "CAPEC-196",
+          "CAPEC-61",
+          "CAPEC-31",
+          "CAPEC-39"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-59",
+          "CAPEC-60",
+          "CAPEC-196",
+          "CAPEC-31",
+          "CAPEC-61",
+          "CAPEC-39"
+        ],
+        "direct_relation": [
+          "CAPEC-21",
+          "CAPEC-31",
+          "CAPEC-39",
+          "CAPEC-59",
+          "CAPEC-60",
+          "CAPEC-61",
+          "CAPEC-196"
+        ],
+        "unified_tfidf": [
+          "CAPEC-59",
+          "CAPEC-60",
+          "CAPEC-196",
+          "CAPEC-61",
+          "CAPEC-31",
+          "CAPEC-39"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-007",
+      "cve_id": "CVE-2004-2182",
+      "cwe_ids": [
+        "CWE-287"
+      ],
+      "query": "Session fixation vulnerability in Macromedia JRun 4.0 allows remote attackers to hijack user sessions by pre-setting the user session ID information used by the session server.",
+      "candidates": [
+        "CAPEC-22",
+        "CAPEC-57",
+        "CAPEC-94",
+        "CAPEC-114",
+        "CAPEC-115",
+        "CAPEC-151",
+        "CAPEC-194",
+        "CAPEC-593",
+        "CAPEC-633",
+        "CAPEC-650"
+      ],
+      "labels": [
+        "CAPEC-61"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": false,
+      "unreachable_label_count": 1,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-593",
+          "CAPEC-22",
+          "CAPEC-650",
+          "CAPEC-115",
+          "CAPEC-633"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-593",
+          "CAPEC-22",
+          "CAPEC-650",
+          "CAPEC-115",
+          "CAPEC-633"
+        ],
+        "direct_relation": [
+          "CAPEC-22",
+          "CAPEC-57",
+          "CAPEC-94",
+          "CAPEC-114",
+          "CAPEC-115",
+          "CAPEC-151",
+          "CAPEC-194",
+          "CAPEC-593",
+          "CAPEC-633",
+          "CAPEC-650"
+        ],
+        "unified_tfidf": [
+          "CAPEC-593",
+          "CAPEC-22",
+          "CAPEC-650",
+          "CAPEC-115",
+          "CAPEC-633"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-008",
+      "cve_id": "CVE-2004-2761",
+      "cwe_ids": [
+        "CWE-310",
+        "CWE-328"
+      ],
+      "query": "The MD5 Message-Digest Algorithm is not collision resistant, which makes it easier for context-dependent attackers to conduct spoofing attacks, as demonstrated by attacks on the use of MD5 in the signature algorithm of an X.509 certificate.",
+      "candidates": [
+        "CAPEC-68",
+        "CAPEC-461"
+      ],
+      "labels": [
+        "CAPEC-459"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": false,
+      "unreachable_label_count": 1,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-461",
+          "CAPEC-68"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-461",
+          "CAPEC-68"
+        ],
+        "direct_relation": [
+          "CAPEC-68",
+          "CAPEC-461"
+        ],
+        "unified_tfidf": [
+          "CAPEC-461",
+          "CAPEC-68"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-009",
+      "cve_id": "CVE-2005-2088",
+      "cwe_ids": [
+        "CWE-444"
+      ],
+      "query": "The Apache HTTP server before 1.3.34, and 2.0.x before 2.0.55, when acting as an HTTP proxy, allows remote attackers to poison the web cache, bypass web application firewall protection, and conduct XSS attacks via an HTTP request with both a \"Transfer-Encoding: chunked\" header and a Content-Length header, which causes Apache to incorrectly handle and forward the body of the request in a way that causes the receiving server to process it as a separate HTTP request, aka \"HTTP Request Smuggling.\"",
+      "candidates": [
+        "CAPEC-33",
+        "CAPEC-273"
+      ],
+      "labels": [
+        "CAPEC-33"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Stable"
+      ],
+      "label_reachable": true,
+      "unreachable_label_count": 0,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-33",
+          "CAPEC-273"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-33",
+          "CAPEC-273"
+        ],
+        "direct_relation": [
+          "CAPEC-33",
+          "CAPEC-273"
+        ],
+        "unified_tfidf": [
+          "CAPEC-33",
+          "CAPEC-273"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-010",
+      "cve_id": "CVE-2005-4900",
+      "cwe_ids": [
+        "CWE-326",
+        "CWE-327"
+      ],
+      "query": "SHA-1 is not collision resistant, which makes it easier for context-dependent attackers to conduct spoofing attacks, as demonstrated by attacks on the use of SHA-1 in TLS 1.2.  NOTE: this CVE exists to provide a common identifier for referencing this SHA-1 issue; the existence of an identifier is not, by itself, a technology recommendation.",
+      "candidates": [
+        "CAPEC-20",
+        "CAPEC-97",
+        "CAPEC-112",
+        "CAPEC-192",
+        "CAPEC-459",
+        "CAPEC-473",
+        "CAPEC-475",
+        "CAPEC-608",
+        "CAPEC-614"
+      ],
+      "labels": [
+        "CAPEC-459"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": true,
+      "unreachable_label_count": 0,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-608",
+          "CAPEC-459",
+          "CAPEC-475",
+          "CAPEC-97",
+          "CAPEC-614"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-608",
+          "CAPEC-475",
+          "CAPEC-459",
+          "CAPEC-97",
+          "CAPEC-614"
+        ],
+        "direct_relation": [
+          "CAPEC-20",
+          "CAPEC-97",
+          "CAPEC-112",
+          "CAPEC-192",
+          "CAPEC-459",
+          "CAPEC-473",
+          "CAPEC-475",
+          "CAPEC-608",
+          "CAPEC-614"
+        ],
+        "unified_tfidf": [
+          "CAPEC-608",
+          "CAPEC-459",
+          "CAPEC-475",
+          "CAPEC-97",
+          "CAPEC-614"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-011",
+      "cve_id": "CVE-2006-0207",
+      "cwe_ids": [
+        "CWE-94"
+      ],
+      "query": "Multiple HTTP response splitting vulnerabilities in PHP 5.1.1 allow remote attackers to inject arbitrary HTTP headers via a crafted Set-Cookie header, related to the (1) session extension (aka ext/session) and the (2) header function.",
+      "candidates": [
+        "CAPEC-35",
+        "CAPEC-77",
+        "CAPEC-242"
+      ],
+      "labels": [
+        "CAPEC-34"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Stable"
+      ],
+      "label_reachable": false,
+      "unreachable_label_count": 1,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-77",
+          "CAPEC-242",
+          "CAPEC-35"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-77",
+          "CAPEC-242",
+          "CAPEC-35"
+        ],
+        "direct_relation": [
+          "CAPEC-35",
+          "CAPEC-77",
+          "CAPEC-242"
+        ],
+        "unified_tfidf": [
+          "CAPEC-77",
+          "CAPEC-242",
+          "CAPEC-35"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-012",
+      "cve_id": "CVE-2006-5525",
+      "cwe_ids": [
+        "CWE-20"
+      ],
+      "query": "Incomplete blacklist vulnerability in mainfile.php in PHP-Nuke 7.9 and earlier allows remote attackers to conduct SQL injection attacks via (1) \"/**/UNION \" or (2) \" UNION/**/\" sequences, which are not rejected by the protection mechanism, as demonstrated by a SQL injection via the eid parameter in a search action in the Encyclopedia module in modules.php.",
+      "candidates": [
+        "CAPEC-3",
+        "CAPEC-7",
+        "CAPEC-8",
+        "CAPEC-9",
+        "CAPEC-10",
+        "CAPEC-13",
+        "CAPEC-14",
+        "CAPEC-22",
+        "CAPEC-23",
+        "CAPEC-24",
+        "CAPEC-28",
+        "CAPEC-31",
+        "CAPEC-42",
+        "CAPEC-43",
+        "CAPEC-45",
+        "CAPEC-46",
+        "CAPEC-47",
+        "CAPEC-52",
+        "CAPEC-53",
+        "CAPEC-63",
+        "CAPEC-64",
+        "CAPEC-67",
+        "CAPEC-71",
+        "CAPEC-72",
+        "CAPEC-73",
+        "CAPEC-78",
+        "CAPEC-79",
+        "CAPEC-80",
+        "CAPEC-81",
+        "CAPEC-83",
+        "CAPEC-85",
+        "CAPEC-88",
+        "CAPEC-101",
+        "CAPEC-104",
+        "CAPEC-108",
+        "CAPEC-109",
+        "CAPEC-110",
+        "CAPEC-120",
+        "CAPEC-135",
+        "CAPEC-136",
+        "CAPEC-153",
+        "CAPEC-182",
+        "CAPEC-209",
+        "CAPEC-230",
+        "CAPEC-231",
+        "CAPEC-250",
+        "CAPEC-261",
+        "CAPEC-267",
+        "CAPEC-473",
+        "CAPEC-588",
+        "CAPEC-664"
+      ],
+      "labels": [
+        "CAPEC-66"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": false,
+      "unreachable_label_count": 1,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-110",
+          "CAPEC-7",
+          "CAPEC-109",
+          "CAPEC-108",
+          "CAPEC-250",
+          "CAPEC-136",
+          "CAPEC-14",
+          "CAPEC-43",
+          "CAPEC-182",
+          "CAPEC-67",
+          "CAPEC-120",
+          "CAPEC-8",
+          "CAPEC-88",
+          "CAPEC-83",
+          "CAPEC-9",
+          "CAPEC-23",
+          "CAPEC-101",
+          "CAPEC-63",
+          "CAPEC-81",
+          "CAPEC-47",
+          "CAPEC-3",
+          "CAPEC-71",
+          "CAPEC-80",
+          "CAPEC-135",
+          "CAPEC-588",
+          "CAPEC-53",
+          "CAPEC-85",
+          "CAPEC-31"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-110",
+          "CAPEC-7",
+          "CAPEC-108",
+          "CAPEC-109",
+          "CAPEC-250",
+          "CAPEC-136",
+          "CAPEC-9",
+          "CAPEC-182",
+          "CAPEC-14",
+          "CAPEC-120",
+          "CAPEC-23",
+          "CAPEC-47",
+          "CAPEC-63",
+          "CAPEC-8",
+          "CAPEC-67",
+          "CAPEC-43",
+          "CAPEC-3",
+          "CAPEC-88",
+          "CAPEC-83",
+          "CAPEC-53",
+          "CAPEC-101",
+          "CAPEC-71",
+          "CAPEC-81",
+          "CAPEC-588",
+          "CAPEC-85",
+          "CAPEC-135",
+          "CAPEC-31",
+          "CAPEC-80"
+        ],
+        "direct_relation": [
+          "CAPEC-3",
+          "CAPEC-7",
+          "CAPEC-8",
+          "CAPEC-9",
+          "CAPEC-10",
+          "CAPEC-13",
+          "CAPEC-14",
+          "CAPEC-22",
+          "CAPEC-23",
+          "CAPEC-24",
+          "CAPEC-28",
+          "CAPEC-31",
+          "CAPEC-42",
+          "CAPEC-43",
+          "CAPEC-45",
+          "CAPEC-46",
+          "CAPEC-47",
+          "CAPEC-52",
+          "CAPEC-53",
+          "CAPEC-63",
+          "CAPEC-64",
+          "CAPEC-67",
+          "CAPEC-71",
+          "CAPEC-72",
+          "CAPEC-73",
+          "CAPEC-78",
+          "CAPEC-79",
+          "CAPEC-80",
+          "CAPEC-81",
+          "CAPEC-83",
+          "CAPEC-85",
+          "CAPEC-88",
+          "CAPEC-101",
+          "CAPEC-104",
+          "CAPEC-108",
+          "CAPEC-109",
+          "CAPEC-110",
+          "CAPEC-120",
+          "CAPEC-135",
+          "CAPEC-136",
+          "CAPEC-153",
+          "CAPEC-182",
+          "CAPEC-209",
+          "CAPEC-230",
+          "CAPEC-231",
+          "CAPEC-250",
+          "CAPEC-261",
+          "CAPEC-267",
+          "CAPEC-473",
+          "CAPEC-588",
+          "CAPEC-664"
+        ],
+        "unified_tfidf": [
+          "CAPEC-7",
+          "CAPEC-110",
+          "CAPEC-109",
+          "CAPEC-108",
+          "CAPEC-250",
+          "CAPEC-136",
+          "CAPEC-9",
+          "CAPEC-120",
+          "CAPEC-14",
+          "CAPEC-43",
+          "CAPEC-67",
+          "CAPEC-182",
+          "CAPEC-8",
+          "CAPEC-88",
+          "CAPEC-83",
+          "CAPEC-23",
+          "CAPEC-101",
+          "CAPEC-63",
+          "CAPEC-81",
+          "CAPEC-47",
+          "CAPEC-3",
+          "CAPEC-71",
+          "CAPEC-80",
+          "CAPEC-135",
+          "CAPEC-588",
+          "CAPEC-53",
+          "CAPEC-85",
+          "CAPEC-31"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-013",
+      "cve_id": "CVE-2006-6276",
+      "cwe_ids": [
+        "CWE-444"
+      ],
+      "query": "HTTP request smuggling vulnerability in Sun Java System Proxy Server before 20061130, when used with Sun Java System Application Server or Sun Java System Web Server, allows remote attackers to bypass HTTP request filtering, hijack web sessions, perform cross-site scripting (XSS), and poison web caches via unspecified attack vectors.",
+      "candidates": [
+        "CAPEC-33",
+        "CAPEC-273"
+      ],
+      "labels": [
+        "CAPEC-33"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Stable"
+      ],
+      "label_reachable": true,
+      "unreachable_label_count": 0,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-33",
+          "CAPEC-273"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-33",
+          "CAPEC-273"
+        ],
+        "direct_relation": [
+          "CAPEC-33",
+          "CAPEC-273"
+        ],
+        "unified_tfidf": [
+          "CAPEC-33",
+          "CAPEC-273"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-014",
+      "cve_id": "CVE-2006-6652",
+      "cwe_ids": [
+        "CWE-119"
+      ],
+      "query": "Buffer overflow in the glob implementation (glob.c) in libc in NetBSD-current before 20050914, NetBSD 2.* and 3.* before 20061203, and Apple Mac OS X before 2007-004, as used by the FTP daemon and tnftpd, allows remote authenticated users to execute arbitrary code via a long pathname that results from path expansion.",
+      "candidates": [
+        "CAPEC-8",
+        "CAPEC-9",
+        "CAPEC-10",
+        "CAPEC-14",
+        "CAPEC-24",
+        "CAPEC-42",
+        "CAPEC-44",
+        "CAPEC-45",
+        "CAPEC-46",
+        "CAPEC-47",
+        "CAPEC-100",
+        "CAPEC-123"
+      ],
+      "labels": [
+        "CAPEC-47"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": true,
+      "unreachable_label_count": 0,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-47",
+          "CAPEC-44",
+          "CAPEC-24",
+          "CAPEC-10",
+          "CAPEC-8",
+          "CAPEC-46",
+          "CAPEC-14",
+          "CAPEC-100",
+          "CAPEC-45",
+          "CAPEC-9",
+          "CAPEC-123",
+          "CAPEC-42"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-44",
+          "CAPEC-47",
+          "CAPEC-24",
+          "CAPEC-8",
+          "CAPEC-10",
+          "CAPEC-45",
+          "CAPEC-123",
+          "CAPEC-9",
+          "CAPEC-14",
+          "CAPEC-100",
+          "CAPEC-46",
+          "CAPEC-42"
+        ],
+        "direct_relation": [
+          "CAPEC-8",
+          "CAPEC-9",
+          "CAPEC-10",
+          "CAPEC-14",
+          "CAPEC-24",
+          "CAPEC-42",
+          "CAPEC-44",
+          "CAPEC-45",
+          "CAPEC-46",
+          "CAPEC-47",
+          "CAPEC-100",
+          "CAPEC-123"
+        ],
+        "unified_tfidf": [
+          "CAPEC-47",
+          "CAPEC-44",
+          "CAPEC-24",
+          "CAPEC-10",
+          "CAPEC-8",
+          "CAPEC-14",
+          "CAPEC-46",
+          "CAPEC-100",
+          "CAPEC-45",
+          "CAPEC-9",
+          "CAPEC-123",
+          "CAPEC-42"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-015",
+      "cve_id": "CVE-2007-2027",
+      "cwe_ids": [
+        "CWE-134"
+      ],
+      "query": "Untrusted search path vulnerability in the add_filename_to_string function in intl/gettext/loadmsgcat.c for Elinks 0.11.1 allows local users to cause Elinks to use an untrusted gettext message catalog (.po file) in a \"../po\" directory, which can be leveraged to conduct format string attacks.",
+      "candidates": [
+        "CAPEC-67",
+        "CAPEC-135"
+      ],
+      "labels": [
+        "CAPEC-135"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": true,
+      "unreachable_label_count": 0,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-67",
+          "CAPEC-135"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-67",
+          "CAPEC-135"
+        ],
+        "direct_relation": [
+          "CAPEC-67",
+          "CAPEC-135"
+        ],
+        "unified_tfidf": [
+          "CAPEC-67",
+          "CAPEC-135"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-016",
+      "cve_id": "CVE-2010-0488",
+      "cwe_ids": [
+        "CWE-200",
+        "CWE-732"
+      ],
+      "query": "Microsoft Internet Explorer 5.01 SP4, 6, 6 SP1, and 7 does not properly handle unspecified \"encoding strings,\" which allows remote attackers to bypass the Same Origin Policy and obtain sensitive information via a crafted web site, aka \"Post Encoding Information Disclosure Vulnerability.\"",
+      "candidates": [
+        "CAPEC-1",
+        "CAPEC-13",
+        "CAPEC-17",
+        "CAPEC-22",
+        "CAPEC-59",
+        "CAPEC-60",
+        "CAPEC-61",
+        "CAPEC-62",
+        "CAPEC-79",
+        "CAPEC-116",
+        "CAPEC-122",
+        "CAPEC-127",
+        "CAPEC-169",
+        "CAPEC-180",
+        "CAPEC-206",
+        "CAPEC-224",
+        "CAPEC-234",
+        "CAPEC-285",
+        "CAPEC-287",
+        "CAPEC-290",
+        "CAPEC-291",
+        "CAPEC-292",
+        "CAPEC-293",
+        "CAPEC-294",
+        "CAPEC-295",
+        "CAPEC-296",
+        "CAPEC-297",
+        "CAPEC-298",
+        "CAPEC-299",
+        "CAPEC-300",
+        "CAPEC-301",
+        "CAPEC-302",
+        "CAPEC-303",
+        "CAPEC-304",
+        "CAPEC-305",
+        "CAPEC-306",
+        "CAPEC-307",
+        "CAPEC-308",
+        "CAPEC-309",
+        "CAPEC-310",
+        "CAPEC-312",
+        "CAPEC-313",
+        "CAPEC-317",
+        "CAPEC-318",
+        "CAPEC-319",
+        "CAPEC-320",
+        "CAPEC-321",
+        "CAPEC-322",
+        "CAPEC-323",
+        "CAPEC-324",
+        "CAPEC-325",
+        "CAPEC-326",
+        "CAPEC-327",
+        "CAPEC-328",
+        "CAPEC-329",
+        "CAPEC-330",
+        "CAPEC-472",
+        "CAPEC-497",
+        "CAPEC-508",
+        "CAPEC-573",
+        "CAPEC-574",
+        "CAPEC-575",
+        "CAPEC-576",
+        "CAPEC-577",
+        "CAPEC-616",
+        "CAPEC-642",
+        "CAPEC-643",
+        "CAPEC-646",
+        "CAPEC-651"
+      ],
+      "labels": [
+        "CAPEC-267"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": false,
+      "unreachable_label_count": 1,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-508",
+          "CAPEC-1",
+          "CAPEC-79",
+          "CAPEC-472",
+          "CAPEC-122",
+          "CAPEC-290",
+          "CAPEC-296",
+          "CAPEC-180",
+          "CAPEC-294",
+          "CAPEC-643",
+          "CAPEC-60",
+          "CAPEC-574",
+          "CAPEC-287",
+          "CAPEC-17",
+          "CAPEC-291",
+          "CAPEC-651",
+          "CAPEC-62",
+          "CAPEC-646",
+          "CAPEC-575",
+          "CAPEC-300",
+          "CAPEC-292",
+          "CAPEC-322",
+          "CAPEC-116",
+          "CAPEC-325",
+          "CAPEC-297",
+          "CAPEC-319",
+          "CAPEC-308",
+          "CAPEC-318",
+          "CAPEC-305",
+          "CAPEC-312",
+          "CAPEC-310",
+          "CAPEC-301",
+          "CAPEC-573",
+          "CAPEC-324",
+          "CAPEC-328",
+          "CAPEC-576",
+          "CAPEC-285",
+          "CAPEC-320",
+          "CAPEC-224",
+          "CAPEC-298",
+          "CAPEC-317",
+          "CAPEC-577",
+          "CAPEC-306"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-1",
+          "CAPEC-508",
+          "CAPEC-79",
+          "CAPEC-62",
+          "CAPEC-472",
+          "CAPEC-60",
+          "CAPEC-122",
+          "CAPEC-180",
+          "CAPEC-17",
+          "CAPEC-296",
+          "CAPEC-290",
+          "CAPEC-643",
+          "CAPEC-294",
+          "CAPEC-574",
+          "CAPEC-651",
+          "CAPEC-287",
+          "CAPEC-291",
+          "CAPEC-646",
+          "CAPEC-292",
+          "CAPEC-575",
+          "CAPEC-305",
+          "CAPEC-116",
+          "CAPEC-328",
+          "CAPEC-310",
+          "CAPEC-308",
+          "CAPEC-322",
+          "CAPEC-285",
+          "CAPEC-312",
+          "CAPEC-573",
+          "CAPEC-297",
+          "CAPEC-300",
+          "CAPEC-325",
+          "CAPEC-576",
+          "CAPEC-224",
+          "CAPEC-319",
+          "CAPEC-318",
+          "CAPEC-577",
+          "CAPEC-301",
+          "CAPEC-324",
+          "CAPEC-306",
+          "CAPEC-320",
+          "CAPEC-298",
+          "CAPEC-317"
+        ],
+        "direct_relation": [
+          "CAPEC-1",
+          "CAPEC-13",
+          "CAPEC-17",
+          "CAPEC-22",
+          "CAPEC-59",
+          "CAPEC-60",
+          "CAPEC-61",
+          "CAPEC-62",
+          "CAPEC-79",
+          "CAPEC-116",
+          "CAPEC-122",
+          "CAPEC-127",
+          "CAPEC-169",
+          "CAPEC-180",
+          "CAPEC-206",
+          "CAPEC-224",
+          "CAPEC-234",
+          "CAPEC-285",
+          "CAPEC-287",
+          "CAPEC-290",
+          "CAPEC-291",
+          "CAPEC-292",
+          "CAPEC-293",
+          "CAPEC-294",
+          "CAPEC-295",
+          "CAPEC-296",
+          "CAPEC-297",
+          "CAPEC-298",
+          "CAPEC-299",
+          "CAPEC-300",
+          "CAPEC-301",
+          "CAPEC-302",
+          "CAPEC-303",
+          "CAPEC-304",
+          "CAPEC-305",
+          "CAPEC-306",
+          "CAPEC-307",
+          "CAPEC-308",
+          "CAPEC-309",
+          "CAPEC-310",
+          "CAPEC-312",
+          "CAPEC-313",
+          "CAPEC-317",
+          "CAPEC-318",
+          "CAPEC-319",
+          "CAPEC-320",
+          "CAPEC-321",
+          "CAPEC-322",
+          "CAPEC-323",
+          "CAPEC-324",
+          "CAPEC-325",
+          "CAPEC-326",
+          "CAPEC-327",
+          "CAPEC-328",
+          "CAPEC-329",
+          "CAPEC-330",
+          "CAPEC-472",
+          "CAPEC-497",
+          "CAPEC-508",
+          "CAPEC-573",
+          "CAPEC-574",
+          "CAPEC-575",
+          "CAPEC-576",
+          "CAPEC-577",
+          "CAPEC-616",
+          "CAPEC-642",
+          "CAPEC-643",
+          "CAPEC-646",
+          "CAPEC-651"
+        ],
+        "unified_tfidf": [
+          "CAPEC-1",
+          "CAPEC-508",
+          "CAPEC-79",
+          "CAPEC-472",
+          "CAPEC-122",
+          "CAPEC-290",
+          "CAPEC-296",
+          "CAPEC-180",
+          "CAPEC-294",
+          "CAPEC-60",
+          "CAPEC-643",
+          "CAPEC-574",
+          "CAPEC-287",
+          "CAPEC-17",
+          "CAPEC-291",
+          "CAPEC-651",
+          "CAPEC-62",
+          "CAPEC-646",
+          "CAPEC-292",
+          "CAPEC-575",
+          "CAPEC-300",
+          "CAPEC-322",
+          "CAPEC-325",
+          "CAPEC-297",
+          "CAPEC-319",
+          "CAPEC-308",
+          "CAPEC-116",
+          "CAPEC-318",
+          "CAPEC-305",
+          "CAPEC-312",
+          "CAPEC-310",
+          "CAPEC-301",
+          "CAPEC-324",
+          "CAPEC-573",
+          "CAPEC-328",
+          "CAPEC-576",
+          "CAPEC-285",
+          "CAPEC-320",
+          "CAPEC-224",
+          "CAPEC-298",
+          "CAPEC-317",
+          "CAPEC-577",
+          "CAPEC-306"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-017",
+      "cve_id": "CVE-2012-0584",
+      "cwe_ids": [
+        "CWE-20"
+      ],
+      "query": "The Internationalized Domain Name (IDN) feature in Apple Safari before 5.1.4 on Windows does not properly restrict the characters in URLs, which allows remote attackers to spoof a domain name via unspecified homoglyphs.",
+      "candidates": [
+        "CAPEC-3",
+        "CAPEC-7",
+        "CAPEC-8",
+        "CAPEC-9",
+        "CAPEC-10",
+        "CAPEC-13",
+        "CAPEC-14",
+        "CAPEC-22",
+        "CAPEC-23",
+        "CAPEC-24",
+        "CAPEC-28",
+        "CAPEC-31",
+        "CAPEC-42",
+        "CAPEC-43",
+        "CAPEC-45",
+        "CAPEC-46",
+        "CAPEC-47",
+        "CAPEC-52",
+        "CAPEC-53",
+        "CAPEC-63",
+        "CAPEC-64",
+        "CAPEC-67",
+        "CAPEC-71",
+        "CAPEC-72",
+        "CAPEC-73",
+        "CAPEC-78",
+        "CAPEC-79",
+        "CAPEC-80",
+        "CAPEC-81",
+        "CAPEC-83",
+        "CAPEC-85",
+        "CAPEC-88",
+        "CAPEC-101",
+        "CAPEC-104",
+        "CAPEC-108",
+        "CAPEC-109",
+        "CAPEC-110",
+        "CAPEC-120",
+        "CAPEC-135",
+        "CAPEC-136",
+        "CAPEC-153",
+        "CAPEC-182",
+        "CAPEC-209",
+        "CAPEC-230",
+        "CAPEC-231",
+        "CAPEC-250",
+        "CAPEC-261",
+        "CAPEC-267",
+        "CAPEC-473",
+        "CAPEC-588",
+        "CAPEC-664"
+      ],
+      "labels": [
+        "CAPEC-632"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": false,
+      "unreachable_label_count": 1,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-64",
+          "CAPEC-473",
+          "CAPEC-3",
+          "CAPEC-43",
+          "CAPEC-80",
+          "CAPEC-71",
+          "CAPEC-120",
+          "CAPEC-79",
+          "CAPEC-63",
+          "CAPEC-110",
+          "CAPEC-83",
+          "CAPEC-73",
+          "CAPEC-109",
+          "CAPEC-588",
+          "CAPEC-23",
+          "CAPEC-135",
+          "CAPEC-53",
+          "CAPEC-31"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-473",
+          "CAPEC-64",
+          "CAPEC-63",
+          "CAPEC-53",
+          "CAPEC-23",
+          "CAPEC-3",
+          "CAPEC-43",
+          "CAPEC-80",
+          "CAPEC-71",
+          "CAPEC-120",
+          "CAPEC-31",
+          "CAPEC-83",
+          "CAPEC-79",
+          "CAPEC-110",
+          "CAPEC-109",
+          "CAPEC-588",
+          "CAPEC-73",
+          "CAPEC-135"
+        ],
+        "direct_relation": [
+          "CAPEC-3",
+          "CAPEC-7",
+          "CAPEC-8",
+          "CAPEC-9",
+          "CAPEC-10",
+          "CAPEC-13",
+          "CAPEC-14",
+          "CAPEC-22",
+          "CAPEC-23",
+          "CAPEC-24",
+          "CAPEC-28",
+          "CAPEC-31",
+          "CAPEC-42",
+          "CAPEC-43",
+          "CAPEC-45",
+          "CAPEC-46",
+          "CAPEC-47",
+          "CAPEC-52",
+          "CAPEC-53",
+          "CAPEC-63",
+          "CAPEC-64",
+          "CAPEC-67",
+          "CAPEC-71",
+          "CAPEC-72",
+          "CAPEC-73",
+          "CAPEC-78",
+          "CAPEC-79",
+          "CAPEC-80",
+          "CAPEC-81",
+          "CAPEC-83",
+          "CAPEC-85",
+          "CAPEC-88",
+          "CAPEC-101",
+          "CAPEC-104",
+          "CAPEC-108",
+          "CAPEC-109",
+          "CAPEC-110",
+          "CAPEC-120",
+          "CAPEC-135",
+          "CAPEC-136",
+          "CAPEC-153",
+          "CAPEC-182",
+          "CAPEC-209",
+          "CAPEC-230",
+          "CAPEC-231",
+          "CAPEC-250",
+          "CAPEC-261",
+          "CAPEC-267",
+          "CAPEC-473",
+          "CAPEC-588",
+          "CAPEC-664"
+        ],
+        "unified_tfidf": [
+          "CAPEC-64",
+          "CAPEC-473",
+          "CAPEC-3",
+          "CAPEC-43",
+          "CAPEC-80",
+          "CAPEC-71",
+          "CAPEC-120",
+          "CAPEC-79",
+          "CAPEC-63",
+          "CAPEC-110",
+          "CAPEC-83",
+          "CAPEC-73",
+          "CAPEC-109",
+          "CAPEC-588",
+          "CAPEC-23",
+          "CAPEC-135",
+          "CAPEC-53",
+          "CAPEC-31"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-018",
+      "cve_id": "CVE-2016-0353",
+      "cwe_ids": [
+        "CWE-200",
+        "CWE-254"
+      ],
+      "query": "IBM Security Privileged Identity Manager 2.0 before 2.0.2 FP8, when Virtual Appliance is used, does not set the secure flag for the session cookie in an https session, which makes it easier for remote attackers to capture this cookie by intercepting its transmission within an http session.",
+      "candidates": [
+        "CAPEC-13",
+        "CAPEC-22",
+        "CAPEC-59",
+        "CAPEC-60",
+        "CAPEC-79",
+        "CAPEC-116",
+        "CAPEC-169",
+        "CAPEC-224",
+        "CAPEC-285",
+        "CAPEC-287",
+        "CAPEC-290",
+        "CAPEC-291",
+        "CAPEC-292",
+        "CAPEC-293",
+        "CAPEC-294",
+        "CAPEC-295",
+        "CAPEC-296",
+        "CAPEC-297",
+        "CAPEC-298",
+        "CAPEC-299",
+        "CAPEC-300",
+        "CAPEC-301",
+        "CAPEC-302",
+        "CAPEC-303",
+        "CAPEC-304",
+        "CAPEC-305",
+        "CAPEC-306",
+        "CAPEC-307",
+        "CAPEC-308",
+        "CAPEC-309",
+        "CAPEC-310",
+        "CAPEC-312",
+        "CAPEC-313",
+        "CAPEC-317",
+        "CAPEC-318",
+        "CAPEC-319",
+        "CAPEC-320",
+        "CAPEC-321",
+        "CAPEC-322",
+        "CAPEC-323",
+        "CAPEC-324",
+        "CAPEC-325",
+        "CAPEC-326",
+        "CAPEC-327",
+        "CAPEC-328",
+        "CAPEC-329",
+        "CAPEC-330",
+        "CAPEC-472",
+        "CAPEC-497",
+        "CAPEC-508",
+        "CAPEC-573",
+        "CAPEC-574",
+        "CAPEC-575",
+        "CAPEC-576",
+        "CAPEC-577",
+        "CAPEC-616",
+        "CAPEC-643",
+        "CAPEC-646",
+        "CAPEC-651"
+      ],
+      "labels": [
+        "CAPEC-31"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": false,
+      "unreachable_label_count": 1,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-59",
+          "CAPEC-60",
+          "CAPEC-326",
+          "CAPEC-325",
+          "CAPEC-297",
+          "CAPEC-308",
+          "CAPEC-285",
+          "CAPEC-319",
+          "CAPEC-328",
+          "CAPEC-287",
+          "CAPEC-321",
+          "CAPEC-302",
+          "CAPEC-303",
+          "CAPEC-318",
+          "CAPEC-290",
+          "CAPEC-320",
+          "CAPEC-324",
+          "CAPEC-304",
+          "CAPEC-300",
+          "CAPEC-497",
+          "CAPEC-295",
+          "CAPEC-79",
+          "CAPEC-310",
+          "CAPEC-317",
+          "CAPEC-301",
+          "CAPEC-643",
+          "CAPEC-322",
+          "CAPEC-13",
+          "CAPEC-472",
+          "CAPEC-294",
+          "CAPEC-327",
+          "CAPEC-312",
+          "CAPEC-298",
+          "CAPEC-577",
+          "CAPEC-296",
+          "CAPEC-291",
+          "CAPEC-299"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-59",
+          "CAPEC-60",
+          "CAPEC-326",
+          "CAPEC-308",
+          "CAPEC-328",
+          "CAPEC-321",
+          "CAPEC-297",
+          "CAPEC-285",
+          "CAPEC-325",
+          "CAPEC-287",
+          "CAPEC-319",
+          "CAPEC-302",
+          "CAPEC-303",
+          "CAPEC-497",
+          "CAPEC-295",
+          "CAPEC-320",
+          "CAPEC-290",
+          "CAPEC-79",
+          "CAPEC-318",
+          "CAPEC-324",
+          "CAPEC-310",
+          "CAPEC-317",
+          "CAPEC-304",
+          "CAPEC-472",
+          "CAPEC-300",
+          "CAPEC-13",
+          "CAPEC-296",
+          "CAPEC-327",
+          "CAPEC-643",
+          "CAPEC-577",
+          "CAPEC-299",
+          "CAPEC-301",
+          "CAPEC-291",
+          "CAPEC-322",
+          "CAPEC-298",
+          "CAPEC-312",
+          "CAPEC-294"
+        ],
+        "direct_relation": [
+          "CAPEC-13",
+          "CAPEC-22",
+          "CAPEC-59",
+          "CAPEC-60",
+          "CAPEC-79",
+          "CAPEC-116",
+          "CAPEC-169",
+          "CAPEC-224",
+          "CAPEC-285",
+          "CAPEC-287",
+          "CAPEC-290",
+          "CAPEC-291",
+          "CAPEC-292",
+          "CAPEC-293",
+          "CAPEC-294",
+          "CAPEC-295",
+          "CAPEC-296",
+          "CAPEC-297",
+          "CAPEC-298",
+          "CAPEC-299",
+          "CAPEC-300",
+          "CAPEC-301",
+          "CAPEC-302",
+          "CAPEC-303",
+          "CAPEC-304",
+          "CAPEC-305",
+          "CAPEC-306",
+          "CAPEC-307",
+          "CAPEC-308",
+          "CAPEC-309",
+          "CAPEC-310",
+          "CAPEC-312",
+          "CAPEC-313",
+          "CAPEC-317",
+          "CAPEC-318",
+          "CAPEC-319",
+          "CAPEC-320",
+          "CAPEC-321",
+          "CAPEC-322",
+          "CAPEC-323",
+          "CAPEC-324",
+          "CAPEC-325",
+          "CAPEC-326",
+          "CAPEC-327",
+          "CAPEC-328",
+          "CAPEC-329",
+          "CAPEC-330",
+          "CAPEC-472",
+          "CAPEC-497",
+          "CAPEC-508",
+          "CAPEC-573",
+          "CAPEC-574",
+          "CAPEC-575",
+          "CAPEC-576",
+          "CAPEC-577",
+          "CAPEC-616",
+          "CAPEC-643",
+          "CAPEC-646",
+          "CAPEC-651"
+        ],
+        "unified_tfidf": [
+          "CAPEC-59",
+          "CAPEC-60",
+          "CAPEC-326",
+          "CAPEC-325",
+          "CAPEC-297",
+          "CAPEC-308",
+          "CAPEC-285",
+          "CAPEC-319",
+          "CAPEC-328",
+          "CAPEC-287",
+          "CAPEC-302",
+          "CAPEC-303",
+          "CAPEC-321",
+          "CAPEC-318",
+          "CAPEC-290",
+          "CAPEC-320",
+          "CAPEC-304",
+          "CAPEC-324",
+          "CAPEC-300",
+          "CAPEC-497",
+          "CAPEC-295",
+          "CAPEC-79",
+          "CAPEC-310",
+          "CAPEC-317",
+          "CAPEC-301",
+          "CAPEC-643",
+          "CAPEC-322",
+          "CAPEC-13",
+          "CAPEC-472",
+          "CAPEC-294",
+          "CAPEC-327",
+          "CAPEC-312",
+          "CAPEC-298",
+          "CAPEC-577",
+          "CAPEC-291",
+          "CAPEC-296",
+          "CAPEC-299"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-019",
+      "cve_id": "CVE-2017-2666",
+      "cwe_ids": [
+        "CWE-444"
+      ],
+      "query": "It was discovered in Undertow that the code that parsed the HTTP request line permitted invalid characters. This could be exploited, in conjunction with a proxy that also permitted the invalid characters but with a different interpretation, to inject data into the HTTP response. By manipulating the HTTP response the attacker could poison a web-cache, perform an XSS attack, or obtain sensitive information from requests other than their own.",
+      "candidates": [
+        "CAPEC-33",
+        "CAPEC-273"
+      ],
+      "labels": [
+        "CAPEC-273"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Stable"
+      ],
+      "label_reachable": true,
+      "unreachable_label_count": 0,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-273",
+          "CAPEC-33"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-273",
+          "CAPEC-33"
+        ],
+        "direct_relation": [
+          "CAPEC-33",
+          "CAPEC-273"
+        ],
+        "unified_tfidf": [
+          "CAPEC-273",
+          "CAPEC-33"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-020",
+      "cve_id": "CVE-2020-0601",
+      "cwe_ids": [
+        "CWE-295"
+      ],
+      "query": "A spoofing vulnerability exists in the way Windows CryptoAPI (Crypt32.dll) validates Elliptic Curve Cryptography (ECC) certificates.An attacker could exploit the vulnerability by using a spoofed code-signing certificate to sign a malicious executable, making it appear the file was from a trusted, legitimate source, aka 'Windows CryptoAPI Spoofing Vulnerability'.",
+      "candidates": [
+        "CAPEC-459",
+        "CAPEC-475"
+      ],
+      "labels": [
+        "CAPEC-475"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Draft"
+      ],
+      "label_reachable": true,
+      "unreachable_label_count": 0,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-459",
+          "CAPEC-475"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-459",
+          "CAPEC-475"
+        ],
+        "direct_relation": [
+          "CAPEC-459",
+          "CAPEC-475"
+        ],
+        "unified_tfidf": [
+          "CAPEC-459",
+          "CAPEC-475"
+        ]
+      }
+    },
+    {
+      "case_id": "IND-021",
+      "cve_id": "CVE-2020-8287",
+      "cwe_ids": [
+        "CWE-444"
+      ],
+      "query": "Node.js versions before 10.23.1, 12.20.1, 14.15.4, 15.5.1 allow two copies of a header field in an HTTP request (for example, two Transfer-Encoding header fields). In this case, Node.js identifies the first header field and ignores the second. This can lead to HTTP Request Smuggling.",
+      "candidates": [
+        "CAPEC-33",
+        "CAPEC-273"
+      ],
+      "labels": [
+        "CAPEC-33"
+      ],
+      "label_verification": "VERIFIED_IN_LOCAL_CAPEC_SNAPSHOT",
+      "label_statuses": [
+        "Stable"
+      ],
+      "label_reachable": true,
+      "unreachable_label_count": 0,
+      "rankings": {
+        "flask_tfidf": [
+          "CAPEC-33",
+          "CAPEC-273"
+        ],
+        "fastapi_tfidf": [
+          "CAPEC-33",
+          "CAPEC-273"
+        ],
+        "direct_relation": [
+          "CAPEC-33",
+          "CAPEC-273"
+        ],
+        "unified_tfidf": [
+          "CAPEC-33",
+          "CAPEC-273"
+        ]
+      }
+    }
+  ]
+}

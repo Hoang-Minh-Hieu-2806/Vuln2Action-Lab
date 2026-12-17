@@ -247,8 +247,12 @@ python gui/app.py
 # http://127.0.0.1:5000
 ```
 
-The GUI is read-only, localhost-only, and shows CAPEC flow plus ExploitDB
-descriptions. It never executes exploit code. See `docs/gui-report-vi.md`.
+The GUI is read-only, localhost-only, and shows CVE/CWE/CAPEC metadata, two
+independent ExploitDB branches (direct CVE metadata match; precomputed semantic
+candidates), and the CAPEC reference flow. Raw PoC snippets are never rendered
+in HTML and no exploit code is executed. It runs in reference-only mode by
+default; T5 generation is enabled only with an explicit `--checkpoint` or
+`$V2A_GUI_CHECKPOINT`. See `docs/gui-report-vi.md`.
 
 ## Installation
 
@@ -643,7 +647,10 @@ python scripts/build_exploitdb_mappings.py
 
 The build command refuses to overwrite existing output files; `--force` is an
 explicit overwrite option. It does not download the CSV or any exploit source.
-The GUI shows the two branches in separate sections. Neither branch asserts
+The GUI shows the two branches in separate sections and labels each badge from
+the branch status (for example `MATCHED`, `NO_MATCH`, `METADATA_UNAVAILABLE`,
+`CAPEC_UNAVAILABLE`, `MODEL_UNAVAILABLE`, `DATA_ERROR`); it never shows a
+match/candidate label when that branch has no result. Neither branch asserts
 that an exploit works or is compatible. `data/external/**` and
 `data/processed/**` are git-ignored, so a clean checkout shows
 `METADATA_UNAVAILABLE` / `MODEL_UNAVAILABLE` until the command above is run.

@@ -1,0 +1,3 @@
+COMMAND: python -m pytest tests/unit/test_d13_remediation.py -q --tb=short --junitxml=reports/d13-remediation/evidence/00-focused.xml --basetemp=<fresh-unique-os-temp-directory>
+...............................................                          [100%]
+47 passed in 8.01s

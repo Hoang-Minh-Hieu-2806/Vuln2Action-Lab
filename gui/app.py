@@ -11,11 +11,13 @@ Bind it to 127.0.0.1 only.
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import os
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 _ROOT = Path(__file__).resolve().parents[1]
 for _entry in (_ROOT, _ROOT / "src"):
@@ -39,6 +41,57 @@ BENCHMARK_CVE_EXAMPLES = (
     "CVE-2014-6271",
     "CVE-2022-22965",
 )
+
+
+def _validated_http_url(value: object) -> str | None:
+    """Return only absolute HTTP(S) URLs safe to expose as GUI links."""
+    if not isinstance(value, str) or not value or value != value.strip():
+        return None
+    if "\\" in value or any(
+        char.isspace() or ord(char) < 0x20 or ord(char) == 0x7F for char in value
+    ):
+        return None
+    try:
+        parsed = urlsplit(value)
+        hostname = parsed.hostname
+        port = parsed.port
+    except ValueError:
+        return None
+    if (
+        parsed.scheme.lower() not in {"http", "https"}
+        or not parsed.netloc
+        or not hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or "@" in parsed.netloc
+        or "%" in parsed.netloc
+        or parsed.netloc.endswith(":")
+    ):
+        return None
+    if port is not None and not 1 <= port <= 65535:
+        return None
+    try:
+        ascii_hostname = hostname.encode("idna").decode("ascii")
+    except UnicodeError:
+        return None
+    if ":" in hostname:
+        try:
+            ipaddress.ip_address(hostname)
+        except ValueError:
+            return None
+    else:
+        domain = ascii_hostname.removesuffix(".")
+        labels = domain.split(".")
+        if len(ascii_hostname) > 253 or any(
+            not label
+            or len(label) > 63
+            or not label[0].isalnum()
+            or not label[-1].isalnum()
+            or any(not (char.isalnum() or char == "-") for char in label)
+            for label in labels
+        ):
+            return None
+    return value
 
 
 def _load_benchmark_examples(path: Path, limit: int = 4) -> list[str]:
@@ -359,6 +412,7 @@ def create_app(
                 generator_mode = "unavailable_checkpoint"
 
     app = Flask(__name__, template_folder=str(Path(__file__).parent / "templates"))
+    app.jinja_env.filters["http_url"] = _validated_http_url
     app.config["DATASET_DIR"] = str(root)
     app.config["PREDICTIONS_FILE"] = str(predictions_file)
     app.config["TECHNIQUE_MAP_FILE"] = str(technique_file)
@@ -446,16 +500,21 @@ def create_app(
         for phase in reference_flow:
             for step in phase["steps"]:
                 for item in step.get("exploit_code", []):
-                    identity = (item["exploit_id"], item["source_url"])
+                    identity = (item["exploit_id"], json.dumps(item["source_url"], sort_keys=True))
                     if identity in seen_code:
                         continue
                     seen_code.add(identity)
                     match = technique_map.get(item["technique"], {})
+                    source_url = item["source_url"]
                     code_provenance.append(
                         {
                             "exploit_id": item["exploit_id"],
                             "sha256": match.get("exploit_code_sha256", ""),
-                            "source_url": item["source_url"],
+                            "source_url": (
+                                source_url
+                                if isinstance(source_url, str)
+                                else json.dumps(source_url, sort_keys=True)
+                            ),
                             "snippet": item["snippet"],
                         }
                     )

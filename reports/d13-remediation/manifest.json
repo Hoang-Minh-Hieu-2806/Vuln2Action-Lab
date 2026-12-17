@@ -1,0 +1,121 @@
+{
+  "phase": "D.1.3",
+  "generated_at_utc": "2026-12-17T09:08:43+00:00",
+  "hash_algorithm": "SHA-256",
+  "manifest_self_hash": "omitted; a manifest cannot include a stable hash of itself",
+  "verification_output": "evidence/05-hash-verification.txt (excluded from entries to avoid recursive hashing)",
+  "files": [
+    {
+      "path": "00-preflight.md",
+      "sha256": "a1b4056f3669e87e07e415aa0ed47863bb9faa11ede0fd48f466238740bdeb9d",
+      "purpose": "D.1.3 initial repository and process snapshot",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "D.1.3 investigation, implementation, verification, or handoff record",
+      "known_limitations": "Describes targeted D.1.3 scope; historical dirty worktree preserved."
+    },
+    {
+      "path": "01-architecture-and-root-cause.md",
+      "sha256": "039e852744ea4b975597c7cbf8eadb4ae8f641757cc8abf462edfda9aa5a32ec",
+      "purpose": "Architecture/data-flow investigation and root causes",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "D.1.3 investigation, implementation, verification, or handoff record",
+      "known_limitations": "Describes targeted D.1.3 scope; historical dirty worktree preserved."
+    },
+    {
+      "path": "02-implementation.md",
+      "sha256": "66b38b1f887aaba8c848617d93d348f95d6f06de8d327cc9b70de88557410a3d",
+      "purpose": "Implementation summary and changed files",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "D.1.3 investigation, implementation, verification, or handoff record",
+      "known_limitations": "Describes targeted D.1.3 scope; historical dirty worktree preserved."
+    },
+    {
+      "path": "03-test-results.md",
+      "sha256": "9297f6b8fd8ef0bfffc4c55b4a985313ec45160b3839b06dfe78777565021c51",
+      "purpose": "Exact targeted test and static-check results",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "D.1.3 investigation, implementation, verification, or handoff record",
+      "known_limitations": "Describes targeted D.1.3 scope; historical dirty worktree preserved."
+    },
+    {
+      "path": "04-security-review.md",
+      "sha256": "df9f480e6bfdd9f998d44fbc3f729fadbbcd7e9658c105d69b1dbcc2babd6667",
+      "purpose": "Source URL security review and scope limits",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "D.1.3 investigation, implementation, verification, or handoff record",
+      "known_limitations": "Describes targeted D.1.3 scope; historical dirty worktree preserved."
+    },
+    {
+      "path": "05-independent-audit.md",
+      "sha256": "849030e26b5102817c593fd875a2e1d004b23fb6c02109c99e5643fdd65d9ca0",
+      "purpose": "Independent finding-by-finding audit",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "D.1.3 investigation, implementation, verification, or handoff record",
+      "known_limitations": "Describes targeted D.1.3 scope; historical dirty worktree preserved."
+    },
+    {
+      "path": "06-final-report.md",
+      "sha256": "87c314b0fa6cbd127753e349e8f9f5b7be3ddcf84e260417bbda4d8caabc473d",
+      "purpose": "Final verdict and handoff",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "D.1.3 investigation, implementation, verification, or handoff record",
+      "known_limitations": "Describes targeted D.1.3 scope; historical dirty worktree preserved."
+    },
+    {
+      "path": "evidence/00-focused.txt",
+      "sha256": "f21e34c2dcfc75864c5184e22260edff19e51134c58383c4bc90235022270eaf",
+      "purpose": "Focused D.1.3 pytest command and output",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "targeted D.1.3 CAPEC/CWE, Flask/FastAPI and GUI validation",
+      "known_limitations": "Targeted validation only; no full repository run or real browser."
+    },
+    {
+      "path": "evidence/00-focused.xml",
+      "sha256": "57cac6d3f04657f2736ee94829fca3af8ee1217f28810c6b1fab81e96aed06c1",
+      "purpose": "Focused D.1.3 JUnit results",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "targeted D.1.3 CAPEC/CWE, Flask/FastAPI and GUI validation",
+      "known_limitations": "Targeted validation only; no full repository run or real browser."
+    },
+    {
+      "path": "evidence/01-regression.txt",
+      "sha256": "30652af529657a8424a69e316bc5a75404015b72417d7ba8a0406d0a1fa29f26",
+      "purpose": "Targeted regression pytest command and output",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "targeted D.1.3 CAPEC/CWE, Flask/FastAPI and GUI validation",
+      "known_limitations": "Targeted validation only; no full repository run or real browser."
+    },
+    {
+      "path": "evidence/01-regression.xml",
+      "sha256": "fa73456f09d01360a28462805de7a69620634ad2fddebc1c7a447e9db3c007a3",
+      "purpose": "Targeted regression JUnit results",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "targeted D.1.3 CAPEC/CWE, Flask/FastAPI and GUI validation",
+      "known_limitations": "Targeted validation only; no full repository run or real browser."
+    },
+    {
+      "path": "evidence/02-ruff-check.txt",
+      "sha256": "a2338543110b243dc7ffff0fa369b97e08b94c43c7c07b7684b0ee21c08c7f3e",
+      "purpose": "Ruff check output",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "targeted D.1.3 CAPEC/CWE, Flask/FastAPI and GUI validation",
+      "known_limitations": "Targeted validation only; no full repository run or real browser."
+    },
+    {
+      "path": "evidence/03-diff-check.txt",
+      "sha256": "9d97d4e43538e0b60e6a7fdffe3e808cfe6ef62f00239fccb818db793e6a3bc9",
+      "purpose": "git diff --check output",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "targeted D.1.3 CAPEC/CWE, Flask/FastAPI and GUI validation",
+      "known_limitations": "Targeted validation only; no full repository run or real browser."
+    },
+    {
+      "path": "evidence/04-security-static.txt",
+      "sha256": "6bb3d1764fe4e7d55acaa84c0d576ba886b7978f6c7517e66becea989f40b26b",
+      "purpose": "Static GUI injection-pattern scan output",
+      "timestamp_utc": "2026-12-17T09:08:43+00:00",
+      "test_scope": "targeted D.1.3 CAPEC/CWE, Flask/FastAPI and GUI validation",
+      "known_limitations": "Targeted validation only; no full repository run or real browser."
+    }
+  ]
+}

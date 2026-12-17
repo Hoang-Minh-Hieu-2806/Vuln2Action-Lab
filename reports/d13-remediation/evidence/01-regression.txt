@@ -1,0 +1,8 @@
+COMMAND: python -m pytest tests/unit/test_capec_closure.py tests/unit/test_capec_data_integrity.py tests/unit/test_capec_legacy_frozen.py tests/unit/test_capec_shared_api_contract.py tests/unit/test_shared_capec_service.py tests/unit/test_cve_resolution.py tests/unit/test_exploitdb_api.py tests/unit/test_exploitdb_integration.py tests/unit/test_exploitdb_gui_integration.py tests/unit/test_gui.py tests/unit/test_gui_remediation.py tests/unit/test_capec_mapping.py tests/integration/test_capec_pipeline.py tests/unit/test_d13_remediation.py -q --tb=short --junitxml=reports/d13-remediation/evidence/01-regression.xml --basetemp=<fresh-unique-os-temp-directory>
+........................................................................ [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 55%]
+........................................................................ [ 74%]
+........................................................................ [ 92%]
+............................                                             [100%]
+388 passed in 74.50s (0:01:14)

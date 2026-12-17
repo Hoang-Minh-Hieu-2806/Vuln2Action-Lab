@@ -74,7 +74,7 @@ def _resolve_capec_full(
         source=str(selection.source_provenance.get("source_path", "")),
         capec_id=str(chosen["capec_id"]),
         score=float(chosen["score"]),
-        candidates=active_service.fastapi_index.candidates_for_cwes(cve.cwe),
+        candidates=active_service.candidates_for_cwes(cve.cwe),
         ranked=ranked,
     )
     return mapping, "", payload

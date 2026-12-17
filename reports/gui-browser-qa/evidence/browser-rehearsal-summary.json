@@ -1,0 +1,772 @@
+{
+  "browser": "Chromium via Playwright Python",
+  "browser_version": "158.0.8127.18",
+  "playwright_python": "1.65.1",
+  "headless": true,
+  "base_url": "http://127.0.0.1:5001",
+  "initial": {
+    "id": "C-01",
+    "title": "Vuln2Action local reproduction GUI",
+    "heading": "Vuln2Action local reproduction GUI",
+    "cve_label": 1,
+    "description_label": 1,
+    "analyze_button": 1,
+    "result_or_error": false,
+    "favicon_status": null,
+    "duration_seconds": 0.659,
+    "external_requests": []
+  },
+  "responsive_viewports": [
+    {
+      "viewport": "desktop-1440x900",
+      "width": 1440,
+      "height": 900,
+      "bodyWidth": 1440,
+      "horizontal_overflow": false
+    },
+    {
+      "viewport": "laptop-1280x800",
+      "width": 1280,
+      "height": 877,
+      "bodyWidth": 1280,
+      "horizontal_overflow": false
+    },
+    {
+      "viewport": "tablet-768x1024",
+      "width": 768,
+      "height": 1024,
+      "bodyWidth": 768,
+      "horizontal_overflow": false
+    },
+    {
+      "viewport": "mobile-390x844",
+      "width": 390,
+      "height": 1144,
+      "bodyWidth": 390,
+      "horizontal_overflow": false
+    }
+  ],
+  "accessibility_observations": {
+    "heading_hierarchy": [
+      {
+        "level": 1,
+        "text": "Vuln2Action local reproduction GUI"
+      }
+    ],
+    "landmarks": {
+      "main": 1,
+      "header": 1,
+      "nav": 0,
+      "skip": true,
+      "skipTarget": true,
+      "title": "Vuln2Action local reproduction GUI"
+    },
+    "accessible_names": {
+      "cve": 1,
+      "description": 1,
+      "analyze": 1
+    },
+    "first_tab_focus": {
+      "text": "Skip to main content",
+      "href": "#main-content",
+      "outline": "solid"
+    },
+    "computed_colors": [
+      {
+        "selector": "body",
+        "color": "rgb(29, 39, 51)",
+        "background": "rgb(244, 246, 248)",
+        "outline": "rgb(29, 39, 51) none 3px"
+      },
+      {
+        "selector": ".hint",
+        "color": "rgb(84, 99, 111)",
+        "background": "rgba(0, 0, 0, 0)",
+        "outline": "rgb(84, 99, 111) none 3px"
+      },
+      {
+        "selector": "#analyze-submit",
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(29, 95, 138)",
+        "outline": "rgb(255, 255, 255) none 3px"
+      },
+      {
+        "selector": ".badge-benchmark",
+        "found": false
+      }
+    ],
+    "screen_reader_used": false
+  },
+  "scenarios": [
+    {
+      "id": "C-01",
+      "pass": true,
+      "details": {
+        "id": "C-01",
+        "title": "Vuln2Action local reproduction GUI",
+        "heading": "Vuln2Action local reproduction GUI",
+        "cve_label": 1,
+        "description_label": 1,
+        "analyze_button": 1,
+        "result_or_error": false,
+        "favicon_status": null,
+        "duration_seconds": 0.659,
+        "external_requests": []
+      }
+    },
+    {
+      "id": "C-02",
+      "http_status": 200,
+      "duration_seconds": 0.098,
+      "record_kind": "LOCAL BENCHMARK RECORD",
+      "direct_exploitdb_status": "MATCHED",
+      "semantic_exploitdb_status": "AVAILABLE",
+      "error_codes": [],
+      "scores_disclaimed": true,
+      "verification_disclaimed": true,
+      "generation_section_visible": true,
+      "reference_only_text": true,
+      "generated_flow_heading": false,
+      "source_file_label_present": true,
+      "absolute_source_path_visible": false,
+      "input_cve": "CVE-2021-44228",
+      "responsive_viewports": [
+        {
+          "viewport": "desktop-1440x900",
+          "width": 1440,
+          "height": 7751,
+          "bodyWidth": 1440,
+          "horizontal_overflow": false
+        },
+        {
+          "viewport": "laptop-1280x800",
+          "width": 1280,
+          "height": 7751,
+          "bodyWidth": 1280,
+          "horizontal_overflow": false
+        },
+        {
+          "viewport": "tablet-768x1024",
+          "width": 768,
+          "height": 9032,
+          "bodyWidth": 768,
+          "horizontal_overflow": false
+        },
+        {
+          "viewport": "mobile-390x844",
+          "width": 390,
+          "height": 15918,
+          "bodyWidth": 390,
+          "horizontal_overflow": false
+        }
+      ],
+      "responsive_viewports_pass": true
+    },
+    {
+      "id": "C-08",
+      "generation_status": "Generation (T5)",
+      "reference_only_explained": true,
+      "generated_flow_claimed": false,
+      "pass": true
+    },
+    {
+      "id": "C-03",
+      "http_status": 200,
+      "duration_seconds": 0.061,
+      "record_kind": "LOCAL BENCHMARK RECORD",
+      "direct_exploitdb_status": "MATCHED",
+      "semantic_exploitdb_status": "CAPEC_UNAVAILABLE",
+      "error_codes": [],
+      "scores_disclaimed": false,
+      "verification_disclaimed": false,
+      "generation_section_visible": true,
+      "reference_only_text": true,
+      "generated_flow_heading": false,
+      "source_file_label_present": true,
+      "absolute_source_path_visible": false,
+      "input_cve": "CVE-2017-5638"
+    },
+    {
+      "id": "C-04",
+      "http_status": 200,
+      "duration_seconds": 0.077,
+      "record_kind": "LOCAL BENCHMARK RECORD",
+      "direct_exploitdb_status": "NO_MATCH",
+      "semantic_exploitdb_status": "CAPEC_UNAVAILABLE",
+      "error_codes": [],
+      "scores_disclaimed": true,
+      "verification_disclaimed": false,
+      "generation_section_visible": true,
+      "reference_only_text": true,
+      "generated_flow_heading": false,
+      "source_file_label_present": true,
+      "absolute_source_path_visible": false,
+      "input_cve": "CVE-2022-22965"
+    },
+    {
+      "id": "C-05",
+      "http_status": 200,
+      "duration_seconds": 0.062,
+      "record_kind": "none",
+      "direct_exploitdb_status": null,
+      "semantic_exploitdb_status": null,
+      "error_codes": [
+        "NOT_IN_LOCAL_DATASET"
+      ],
+      "scores_disclaimed": false,
+      "verification_disclaimed": false,
+      "generation_section_visible": false,
+      "reference_only_text": true,
+      "generated_flow_heading": false,
+      "source_file_label_present": false,
+      "absolute_source_path_visible": false,
+      "input_cve": "CVE-2099-12345",
+      "expected_error_code": "NOT_IN_LOCAL_DATASET",
+      "expected_code_found": true,
+      "pass": true
+    },
+    {
+      "id": "C-06",
+      "http_status": 200,
+      "duration_seconds": 0.062,
+      "record_kind": "none",
+      "direct_exploitdb_status": null,
+      "semantic_exploitdb_status": null,
+      "error_codes": [
+        "INVALID_CVE_ID"
+      ],
+      "scores_disclaimed": false,
+      "verification_disclaimed": false,
+      "generation_section_visible": false,
+      "reference_only_text": true,
+      "generated_flow_heading": false,
+      "source_file_label_present": false,
+      "absolute_source_path_visible": false,
+      "input_cve": "NOT-A-CVE",
+      "expected_error_code": "INVALID_CVE_ID",
+      "expected_code_found": true,
+      "pass": true
+    },
+    {
+      "id": "C-07",
+      "http_status": 200,
+      "duration_seconds": 0.083,
+      "record_kind": "UNVERIFIED DESCRIPTION",
+      "direct_exploitdb_status": "NOT_APPLICABLE",
+      "semantic_exploitdb_status": "AVAILABLE",
+      "error_codes": [],
+      "scores_disclaimed": true,
+      "verification_disclaimed": true,
+      "generation_section_visible": true,
+      "reference_only_text": true,
+      "generated_flow_heading": false,
+      "source_file_label_present": false,
+      "absolute_source_path_visible": false,
+      "input_cve": "",
+      "description_length": 683,
+      "pass": true
+    },
+    {
+      "id": "C-09",
+      "http_status": 200,
+      "duration_seconds": 0.061,
+      "record_kind": "SAMPLE / FAKE DATA",
+      "direct_exploitdb_status": "NO_MATCH",
+      "semantic_exploitdb_status": "AVAILABLE",
+      "error_codes": [],
+      "scores_disclaimed": true,
+      "verification_disclaimed": true,
+      "generation_section_visible": true,
+      "reference_only_text": true,
+      "generated_flow_heading": false,
+      "source_file_label_present": true,
+      "absolute_source_path_visible": false,
+      "input_cve": "CVE-2024-0001",
+      "pass": true,
+      "scope_note": "Local fake sample fixture, labeled as not a real CVE record."
+    },
+    {
+      "id": "C-11",
+      "http_status": 200,
+      "duration_seconds": 0.061,
+      "record_kind": "LOCAL BENCHMARK RECORD",
+      "direct_exploitdb_status": "MATCHED",
+      "semantic_exploitdb_status": "AVAILABLE",
+      "error_codes": [],
+      "scores_disclaimed": true,
+      "verification_disclaimed": true,
+      "generation_section_visible": true,
+      "reference_only_text": true,
+      "generated_flow_heading": false,
+      "source_file_label_present": true,
+      "absolute_source_path_visible": false,
+      "input_cve": "CVE-2021-44228",
+      "pending_state": {
+        "disabled": true,
+        "busy": "true",
+        "status": "Analyzing… local processing may take a while if an explicit T5 generator is enabled."
+      },
+      "duplicate_submit_status": "A request is already running. Please wait for it to finish.",
+      "first_fetch_count": 1,
+      "pass": true
+    },
+    {
+      "id": "C-12",
+      "http_status": 200,
+      "duration_seconds": 2.654,
+      "record_kind": "LOCAL BENCHMARK RECORD",
+      "direct_exploitdb_status": "MATCHED",
+      "semantic_exploitdb_status": "AVAILABLE",
+      "error_codes": [],
+      "scores_disclaimed": true,
+      "verification_disclaimed": true,
+      "generation_section_visible": true,
+      "reference_only_text": true,
+      "generated_flow_heading": false,
+      "source_file_label_present": true,
+      "absolute_source_path_visible": false,
+      "input_cve": "CVE-2021-44228",
+      "timeout_message": "Request timed out after 1 s. The local server may still be processing. Wait for it to finish, then retry; to avoid model loading, restart the GUI without --checkpoint. Your input is kept below.",
+      "after_timeout": {
+        "disabled": false,
+        "busy": "false",
+        "cve": "CVE-2021-44228"
+      },
+      "pass": true
+    },
+    {
+      "id": "C-10",
+      "fixture_rows": 6,
+      "available_reference_techniques": 6,
+      "clickable_links": 1,
+      "neutral_fallbacks": 6,
+      "unsafe_href": false,
+      "safe_http_link_present": true,
+      "raw_snippet_visible": false,
+      "unsafe_fixture_urls_absent_from_rendered_server_html": true,
+      "result": "PASS"
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "type": "fetch"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "type": "stylesheet"
+    },
+    {
+      "method": "GET",
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "type": "script"
+    }
+  ],
+  "responses": [
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 304
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/style.css",
+      "status": 200
+    },
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/static/app.js",
+      "status": 200
+    }
+  ],
+  "failed_requests": [
+    {
+      "origin": "127.0.0.1:5001",
+      "path": "/analyze",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
+  "route_interruptions": [],
+  "console_messages": [],
+  "external_request_count": 0,
+  "notes": [
+    "C-10 uses isolated Flask test-client fixture HTML rendered by the real Chromium session; source data unchanged.",
+    "C-12 shortens only a browser DOM timeout attribute and delays one loopback POST through Playwright routing; retry uses the local server.",
+    "Screenshots mask the source-file URI paragraph when present.",
+    "CSS viewport emulation, not physical device testing; no screen reader used."
+  ]
+}
