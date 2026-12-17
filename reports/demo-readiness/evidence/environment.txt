@@ -1,0 +1,11 @@
+D.3 environment summary
+OS: Windows (PowerShell; exact OS build not recorded)
+Python: 3.13.2
+Browser automation: Playwright CLI 0.1.25, real managed browser session; engine/build version not captured.
+GUI: Flask factory create_app(enable_generation=False, enable_nvd_lookup=False)
+Address: http://127.0.0.1:5000/ (local loopback only; port free before start)
+Data: local retrieval benchmark snapshot, reproduction fixtures, CAPEC/CWE catalogs, and local ExploitDB metadata available for the exercised records.
+T5: disabled by explicit factory configuration. No model load or inference.
+NVD: live lookup disabled. No external API call.
+Docker: not run locally.
+Playwright browser was closed and the local server stopped after the rehearsal.

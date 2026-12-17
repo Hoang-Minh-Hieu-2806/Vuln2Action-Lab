@@ -1,0 +1,356 @@
+{
+  "data/external/t5_stage1_resume6_output/checkpoint_manifest.json": {
+    "status": "COMPLETE",
+    "output_dir": "/kaggle/working/t5_stage1_resume6_outputs",
+    "files": {
+      "training_config.json": {
+        "bytes": 942,
+        "sha256": "9014e24422ef9b45e1f6e0db9ecea6641863975f88f14e0a5a8a346269753355"
+      },
+      "final/model.safetensors": {
+        "bytes": 891644712,
+        "sha256": "cc0619fed09cbb8b00c3f692af1d0cecd3bf7a07c46041222233682b9305dab9"
+      },
+      "final/config.json": {
+        "bytes": 1469,
+        "sha256": "6d1e6b5e18e81fe67a7553fe646fdd421e734b7cb3263c68cb6f27db3761ee5e"
+      },
+      "final/tokenizer.json": {
+        "bytes": 2422267,
+        "sha256": "681ea40876d5ffe83d0f158f123980f10439d9062b0febedf8bcc3e94a16ec0a"
+      },
+      "final/tokenizer_config.json": {
+        "bytes": 20833,
+        "sha256": "2632d1edd2266f6ca61b44dd2a5b74492fa009b9c793a294a80b724aef34ba3b"
+      }
+    },
+    "global_step": 24510,
+    "epoch": 30.0,
+    "train_rows": 52280,
+    "validation_rows": 1591
+  },
+  "data/external/t5_stage1_resume6_output/training_config.json": {
+    "dataset": "/kaggle/working/stage1_seed45_data",
+    "output_dir": "/kaggle/working/t5_stage1_resume6_outputs",
+    "model_name": "t5-base",
+    "stage": 1,
+    "target_field": "target",
+    "source_prefix": "",
+    "include_capec": false,
+    "max_input_length": 512,
+    "max_target_length": 512,
+    "per_device_batch_size": 8,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 5e-05,
+    "warmup_ratio": 0.1,
+    "warmup_steps": 4085,
+    "num_train_epochs": 50.0,
+    "stop_after_epoch": 30.0,
+    "max_steps": -1,
+    "save_steps": 500,
+    "eval_steps": 100000,
+    "logging_steps": 50,
+    "save_total_limit": 1,
+    "seed": 42,
+    "limit": null,
+    "fp16": false,
+    "abort_on_nan": true,
+    "gradient_checkpointing": true,
+    "auto_resume": false,
+    "resume_from_checkpoint": "/kaggle/input/datasets/ttalgies/v2a-stage1-resume-cp20000",
+    "load_best_model_at_end": false,
+    "dry_run": false,
+    "train_rows": 52280,
+    "validation_rows": 1591,
+    "total_steps": 40850
+  },
+  "data/external/t5_stage1_resume_output/checkpoint_manifest.json": {
+    "status": "COMPLETE",
+    "output_dir": "/kaggle/working/t5_stage1_resume_outputs",
+    "files": {
+      "training_config.json": {
+        "bytes": 946,
+        "sha256": "b49d2ed1d71f7fe6148c423f4b8c32b3b384b1fd3065ff96d646df71e04b47ee"
+      },
+      "final/model.safetensors": {
+        "bytes": 891644712,
+        "sha256": "abaeed0941b3402d39cf702fd4c7dec5000d2ce66b5f0756c537dbf1bcab826a"
+      },
+      "final/config.json": {
+        "bytes": 1556,
+        "sha256": "c6a21e2402a37f54cd025a3132e3d790234a17c16072f6c05eec3f1a770e2d68"
+      },
+      "final/tokenizer.json": {
+        "bytes": 2424167,
+        "sha256": "02fbafa0fb04d68e1f22a075bfc5af297c4313442023abeadc60c642ded89a85"
+      },
+      "final/tokenizer_config.json": {
+        "bytes": 2384,
+        "sha256": "11e8bdd0d8ea5875ef78da9bb635e6621679f4954cd4f60ab30b7e3bbe3e22fc"
+      }
+    },
+    "global_step": 7260,
+    "epoch": 10.0,
+    "train_rows": 46440,
+    "validation_rows": 3628
+  },
+  "data/external/t5_stage1_resume_output/training_config.json": {
+    "dataset": "/kaggle/working/stage1_seed44_data",
+    "output_dir": "/kaggle/working/t5_stage1_resume_outputs",
+    "model_name": "t5-base",
+    "stage": 1,
+    "target_field": "target",
+    "source_prefix": "",
+    "include_capec": false,
+    "max_input_length": 512,
+    "max_target_length": 512,
+    "per_device_batch_size": 8,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 5e-05,
+    "warmup_ratio": 0.1,
+    "warmup_steps": 3630,
+    "num_train_epochs": 50.0,
+    "stop_after_epoch": 10.0,
+    "max_steps": -1,
+    "save_steps": 1000,
+    "eval_steps": 100000,
+    "logging_steps": 50,
+    "save_total_limit": 1,
+    "seed": 42,
+    "limit": null,
+    "fp16": false,
+    "abort_on_nan": true,
+    "gradient_checkpointing": true,
+    "auto_resume": false,
+    "resume_from_checkpoint": "/kaggle/input/datasets/phamquang0606/v2a-stage1-resume-cp3000",
+    "load_best_model_at_end": false,
+    "dry_run": false,
+    "train_rows": 46440,
+    "validation_rows": 3628,
+    "total_steps": 36300
+  },
+  "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-1386/config.json": {
+    "architectures": [
+      "T5ForConditionalGeneration"
+    ],
+    "classifier_dropout": 0.0,
+    "d_ff": 3072,
+    "d_kv": 64,
+    "d_model": 768,
+    "decoder_start_token_id": 0,
+    "dense_act_fn": "relu",
+    "dropout_rate": 0.1,
+    "dtype": "float32",
+    "eos_token_id": 1,
+    "feed_forward_proj": "relu",
+    "initializer_factor": 1.0,
+    "is_decoder": false,
+    "is_encoder_decoder": true,
+    "is_gated_act": false,
+    "layer_norm_epsilon": 1e-06,
+    "model_type": "t5",
+    "n_positions": 512,
+    "num_decoder_layers": 12,
+    "num_heads": 12,
+    "num_layers": 12,
+    "output_past": true,
+    "pad_token_id": 0,
+    "relative_attention_max_distance": 128,
+    "relative_attention_num_buckets": 32,
+    "scale_decoder_outputs": true,
+    "task_specific_params": {
+      "summarization": {
+        "early_stopping": true,
+        "length_penalty": 2.0,
+        "max_length": 200,
+        "min_length": 30,
+        "no_repeat_ngram_size": 3,
+        "num_beams": 4,
+        "prefix": "summarize: "
+      },
+      "translation_en_to_de": {
+        "early_stopping": true,
+        "max_length": 300,
+        "num_beams": 4,
+        "prefix": "translate English to German: "
+      },
+      "translation_en_to_fr": {
+        "early_stopping": true,
+        "max_length": 300,
+        "num_beams": 4,
+        "prefix": "translate English to French: "
+      },
+      "translation_en_to_ro": {
+        "early_stopping": true,
+        "max_length": 300,
+        "num_beams": 4,
+        "prefix": "translate English to Romanian: "
+      }
+    },
+    "tie_word_embeddings": true,
+    "transformers_version": "5.20.2",
+    "use_cache": false,
+    "vocab_size": 32128
+  },
+  "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/config.json": {
+    "architectures": [
+      "T5ForConditionalGeneration"
+    ],
+    "classifier_dropout": 0.0,
+    "d_ff": 3072,
+    "d_kv": 64,
+    "d_model": 768,
+    "decoder_start_token_id": 0,
+    "dense_act_fn": "relu",
+    "dropout_rate": 0.1,
+    "dtype": "float32",
+    "eos_token_id": 1,
+    "feed_forward_proj": "relu",
+    "initializer_factor": 1.0,
+    "is_decoder": false,
+    "is_encoder_decoder": true,
+    "is_gated_act": false,
+    "layer_norm_epsilon": 1e-06,
+    "model_type": "t5",
+    "n_positions": 512,
+    "num_decoder_layers": 12,
+    "num_heads": 12,
+    "num_layers": 12,
+    "output_past": true,
+    "pad_token_id": 0,
+    "relative_attention_max_distance": 128,
+    "relative_attention_num_buckets": 32,
+    "scale_decoder_outputs": true,
+    "task_specific_params": {
+      "summarization": {
+        "early_stopping": true,
+        "length_penalty": 2.0,
+        "max_length": 200,
+        "min_length": 30,
+        "no_repeat_ngram_size": 3,
+        "num_beams": 4,
+        "prefix": "summarize: "
+      },
+      "translation_en_to_de": {
+        "early_stopping": true,
+        "max_length": 300,
+        "num_beams": 4,
+        "prefix": "translate English to German: "
+      },
+      "translation_en_to_fr": {
+        "early_stopping": true,
+        "max_length": 300,
+        "num_beams": 4,
+        "prefix": "translate English to French: "
+      },
+      "translation_en_to_ro": {
+        "early_stopping": true,
+        "max_length": 300,
+        "num_beams": 4,
+        "prefix": "translate English to Romanian: "
+      }
+    },
+    "tie_word_embeddings": true,
+    "transformers_version": "5.20.2",
+    "use_cache": false,
+    "vocab_size": 32128
+  },
+  "data/external/resume_cp3465/t5_stage1_resume_cp3465/training_config.json": {
+    "dataset": "/kaggle/input/datasets/dangthiet/vuln2action-p0-stage1",
+    "output_dir": "/kaggle/working/t5_stage1_resume_cp3465",
+    "model_name": "t5-base",
+    "stage": 1,
+    "target_field": "target",
+    "source_prefix": "",
+    "include_capec": false,
+    "max_input_length": 512,
+    "max_target_length": 512,
+    "per_device_batch_size": 8,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 5e-05,
+    "warmup_ratio": 0.1,
+    "warmup_steps": 3465,
+    "num_train_epochs": 50.0,
+    "stop_after_epoch": 6.0,
+    "max_steps": -1,
+    "save_steps": 693,
+    "eval_steps": 693,
+    "logging_steps": 50,
+    "save_total_limit": 6,
+    "seed": 42,
+    "limit": null,
+    "fp16": false,
+    "abort_on_nan": true,
+    "gradient_checkpointing": true,
+    "auto_resume": false,
+    "resume_from_checkpoint": "/kaggle/input/datasets/alexdannguyen/v2a-stage1-cp3465-1123",
+    "load_best_model_at_end": false,
+    "dry_run": false,
+    "train_rows": 44331,
+    "validation_rows": 11089,
+    "total_steps": 34650
+  },
+  "models/t5-capec-flows/config.json": {
+    "architectures": [
+      "T5ForConditionalGeneration"
+    ],
+    "classifier_dropout": 0.0,
+    "d_ff": 2048,
+    "d_kv": 64,
+    "d_model": 512,
+    "decoder_start_token_id": 0,
+    "dense_act_fn": "relu",
+    "dropout_rate": 0.1,
+    "dtype": "float32",
+    "eos_token_id": 1,
+    "feed_forward_proj": "relu",
+    "initializer_factor": 1.0,
+    "is_decoder": false,
+    "is_encoder_decoder": true,
+    "is_gated_act": false,
+    "layer_norm_epsilon": 1e-06,
+    "model_type": "t5",
+    "n_positions": 512,
+    "num_decoder_layers": 6,
+    "num_heads": 8,
+    "num_layers": 6,
+    "output_past": true,
+    "pad_token_id": 0,
+    "relative_attention_max_distance": 128,
+    "relative_attention_num_buckets": 32,
+    "scale_decoder_outputs": true,
+    "task_specific_params": {
+      "summarization": {
+        "early_stopping": true,
+        "length_penalty": 2.0,
+        "max_length": 200,
+        "min_length": 30,
+        "no_repeat_ngram_size": 3,
+        "num_beams": 4,
+        "prefix": "summarize: "
+      },
+      "translation_en_to_de": {
+        "early_stopping": true,
+        "max_length": 300,
+        "num_beams": 4,
+        "prefix": "translate English to German: "
+      },
+      "translation_en_to_fr": {
+        "early_stopping": true,
+        "max_length": 300,
+        "num_beams": 4,
+        "prefix": "translate English to French: "
+      },
+      "translation_en_to_ro": {
+        "early_stopping": true,
+        "max_length": 300,
+        "num_beams": 4,
+        "prefix": "translate English to Romanian: "
+      }
+    },
+    "tie_word_embeddings": true,
+    "transformers_version": "5.22.0",
+    "use_cache": true,
+    "vocab_size": 32128
+  }
+}

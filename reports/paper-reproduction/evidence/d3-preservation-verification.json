@@ -1,0 +1,270 @@
+{
+  "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+  "files": [
+    {
+      "path": "reports/demo-readiness/00-preflight.md",
+      "expected_sha256": "6edd185c69c9380e98431205c0119ac75f825834ee3a6b9dde792c2f17d0283c",
+      "actual_sha256": "6edd185c69c9380e98431205c0119ac75f825834ee3a6b9dde792c2f17d0283c",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/01-post-merge-audit.md",
+      "expected_sha256": "d74a32efdc401e52f2c6ad3d1fbcac9a69418b3cacb87a45c7a6c9ac437b54de",
+      "actual_sha256": "d74a32efdc401e52f2c6ad3d1fbcac9a69418b3cacb87a45c7a6c9ac437b54de",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/02-seed45-provenance-investigation.md",
+      "expected_sha256": "a81b8e3db24c00587c78c14b90950a8dbee07edc372710d7aaf8b70e01713ca2",
+      "actual_sha256": "a81b8e3db24c00587c78c14b90950a8dbee07edc372710d7aaf8b70e01713ca2",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/03-documentation-consistency.md",
+      "expected_sha256": "a1af915be12484faaa2686af1ef1d1f6f92005f91a245f36be5386bfd7bc08ef",
+      "actual_sha256": "a1af915be12484faaa2686af1ef1d1f6f92005f91a245f36be5386bfd7bc08ef",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/04-documentation-remediation.md",
+      "expected_sha256": "c67b0ba1723e5451a804af1f577641c2409e611bd7f4470f63769bf568758a18",
+      "actual_sha256": "c67b0ba1723e5451a804af1f577641c2409e611bd7f4470f63769bf568758a18",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/05-demo-readiness-matrix.md",
+      "expected_sha256": "36215cf21987a0872ca3d58e9b083372ee51ea663beae0faa679a49109777caf",
+      "actual_sha256": "36215cf21987a0872ca3d58e9b083372ee51ea663beae0faa679a49109777caf",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/06-demo-script-7min.md",
+      "expected_sha256": "475cfc0696c73c140a6ebe5f4fbc6884019faf655b0c5a130f06b6f1aef6a1f5",
+      "actual_sha256": "475cfc0696c73c140a6ebe5f4fbc6884019faf655b0c5a130f06b6f1aef6a1f5",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/07-demo-script-10min.md",
+      "expected_sha256": "7e40e72c60e8402870c2a46b1568941b9837676e2eb6ce40badd2b56341ec9de",
+      "actual_sha256": "7e40e72c60e8402870c2a46b1568941b9837676e2eb6ce40badd2b56341ec9de",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/08-demo-fallback-matrix.md",
+      "expected_sha256": "c94999e086fb3db80d19c3115141b546a196de8dbae392f70dbebc6c979a97c6",
+      "actual_sha256": "c94999e086fb3db80d19c3115141b546a196de8dbae392f70dbebc6c979a97c6",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/09-defense-qa-vi.md",
+      "expected_sha256": "bf2b66b5337b4c6d4cd738b596a2e565268bd83692cf5f10177d3cbbb3c01272",
+      "actual_sha256": "bf2b66b5337b4c6d4cd738b596a2e565268bd83692cf5f10177d3cbbb3c01272",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/10-final-claim-audit.md",
+      "expected_sha256": "38e585ab934e435b674fb7fddfa8926688ea4df1d9e3bfc6f84701f733dadf4d",
+      "actual_sha256": "38e585ab934e435b674fb7fddfa8926688ea4df1d9e3bfc6f84701f733dadf4d",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/11-final-report.md",
+      "expected_sha256": "aa63cba45cefaebbf66acad25c0be1a27a443cc273d096907091ed700d3465cb",
+      "actual_sha256": "aa63cba45cefaebbf66acad25c0be1a27a443cc273d096907091ed700d3465cb",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/manifest.json",
+      "expected_sha256": "e1b63f10535b3b43b974f683c9c3424c7f50e260ae211c22982fa2e3c1e517b4",
+      "actual_sha256": "e1b63f10535b3b43b974f683c9c3424c7f50e260ae211c22982fa2e3c1e517b4",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/A01-offline-gui-initial-1440x900.png",
+      "expected_sha256": "191ba04a0ca67ef8cd0a58b21ceaf8f95e138004343baf3ac09106ba28e64c1c",
+      "actual_sha256": "191ba04a0ca67ef8cd0a58b21ceaf8f95e138004343baf3ac09106ba28e64c1c",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/A02-log4shell-1440x900.png",
+      "expected_sha256": "0bcbbc97a3ca80dba1febaef582dcdf1c9521702d03c018791c308e945ee6bd1",
+      "actual_sha256": "0bcbbc97a3ca80dba1febaef582dcdf1c9521702d03c018791c308e945ee6bd1",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/A03-unknown-cve-1440x900.png",
+      "expected_sha256": "16e7c5493b4d043b302023d76904cd5a1f6a1b3e541a8523ac06f4222138022c",
+      "actual_sha256": "16e7c5493b4d043b302023d76904cd5a1f6a1b3e541a8523ac06f4222138022c",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/A04-invalid-cve-1440x900.png",
+      "expected_sha256": "ca006acccff53ab806050ea24e152905125e4a23538b3a886b7f413db44bd9e6",
+      "actual_sha256": "ca006acccff53ab806050ea24e152905125e4a23538b3a886b7f413db44bd9e6",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/A05-struts-1440x900.png",
+      "expected_sha256": "9b78b2ee2075649194a4e74f40733228c4dd22ebed80f3ea23da606b11b7d4ca",
+      "actual_sha256": "9b78b2ee2075649194a4e74f40733228c4dd22ebed80f3ea23da606b11b7d4ca",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/A06-spring4shell-1440x900.png",
+      "expected_sha256": "0689e833ebb95bca76e22dfe7be45514fe81dbf9a222fb98fb8cb111615bb3d3",
+      "actual_sha256": "0689e833ebb95bca76e22dfe7be45514fe81dbf9a222fb98fb8cb111615bb3d3",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/A07-fake-sample-1440x900.png",
+      "expected_sha256": "2ed83b2c80848a9a96ba2e0eb0a487f727c69fe06e6140d70a7adc578daccfc0",
+      "actual_sha256": "2ed83b2c80848a9a96ba2e0eb0a487f727c69fe06e6140d70a7adc578daccfc0",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/A08-fake-sample-mobile-390x844.png",
+      "expected_sha256": "8e4926fdd5b8aa92cd6fbcbba4ce8ffd7b8270af5b1b2d105d8c746fe4364e01",
+      "actual_sha256": "8e4926fdd5b8aa92cd6fbcbba4ce8ffd7b8270af5b1b2d105d8c746fe4364e01",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/A09-fake-sample-tablet-768x1024.png",
+      "expected_sha256": "4ac1642a460d4540dbb7ba11557cc4adddbddb864f7fad6a88d4d7390275035e",
+      "actual_sha256": "4ac1642a460d4540dbb7ba11557cc4adddbddb864f7fad6a88d4d7390275035e",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/A10-fake-sample-laptop-1280x800.png",
+      "expected_sha256": "d4d75686d7000b92eb679f0e0cc6291536a68f8fc714f809c86a6bbfa7b58f4f",
+      "actual_sha256": "d4d75686d7000b92eb679f0e0cc6291536a68f8fc714f809c86a6bbfa7b58f4f",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/A11-initial-desktop-1440x900.png",
+      "expected_sha256": "69014f6183b161c72dc1ac12cb4451d767af3abd93a7e949216207d90d2bbaad",
+      "actual_sha256": "69014f6183b161c72dc1ac12cb4451d767af3abd93a7e949216207d90d2bbaad",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/A12-timeout-1440x900.png",
+      "expected_sha256": "c68d0dc55fc0123caeb6cda81e45415f47b800a4983d3f3e72d86fe7f000fea2",
+      "actual_sha256": "c68d0dc55fc0123caeb6cda81e45415f47b800a4983d3f3e72d86fe7f000fea2",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/A13-description-only-1440x900.png",
+      "expected_sha256": "7c435abd0ded9cbc63dd1ce20f4487d94442555200053bcea294d4781d6eeb13",
+      "actual_sha256": "7c435abd0ded9cbc63dd1ce20f4487d94442555200053bcea294d4781d6eeb13",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/browser-accessibility-observations.txt",
+      "expected_sha256": "040544d824f0460200c69ffa7920f94d220ee02aec029ae983de91f18ae2b1e1",
+      "actual_sha256": "040544d824f0460200c69ffa7920f94d220ee02aec029ae983de91f18ae2b1e1",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/browser-network-console.txt",
+      "expected_sha256": "80ca9c498d8d4bace90bbc3fc7ed42ae570c4ba6de88e0c769ac0f72d8acaadf",
+      "actual_sha256": "80ca9c498d8d4bace90bbc3fc7ed42ae570c4ba6de88e0c769ac0f72d8acaadf",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/ci-run81-jobs.json",
+      "expected_sha256": "66eef7ad4d9e147c4da737ce5918d830b60e596325552544d088f5c8969cc47e",
+      "actual_sha256": "66eef7ad4d9e147c4da737ce5918d830b60e596325552544d088f5c8969cc47e",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/cli-list-samples.txt",
+      "expected_sha256": "23ab4980c0edebedde2d4507f787f7092e131484a721dc775b85b1c38304701e",
+      "actual_sha256": "23ab4980c0edebedde2d4507f787f7092e131484a721dc775b85b1c38304701e",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/cli-sample-output.json",
+      "expected_sha256": "87c166d2a713429fdd69d9366f6eb837bf8b1a62dbe32cba505d71905f7bf32f",
+      "actual_sha256": "87c166d2a713429fdd69d9366f6eb837bf8b1a62dbe32cba505d71905f7bf32f",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/demo-freeze-verification.txt",
+      "expected_sha256": "a42173178ab165db57742415cbe3a2593c0d9d5fbd8f07b5e3dc81243098794f",
+      "actual_sha256": "a42173178ab165db57742415cbe3a2593c0d9d5fbd8f07b5e3dc81243098794f",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/demo-test-plan.md",
+      "expected_sha256": "8e9c5ca0142f7ed316f76af35b125d46b8ce9ed38b02f70512890815f1e495b1",
+      "actual_sha256": "8e9c5ca0142f7ed316f76af35b125d46b8ce9ed38b02f70512890815f1e495b1",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/environment.txt",
+      "expected_sha256": "03c417171b584e4a75ff43c641eb194aa45e225b9065e8d60d8919e5ec1106a1",
+      "actual_sha256": "03c417171b584e4a75ff43c641eb194aa45e225b9065e8d60d8919e5ec1106a1",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/git-remote-main.txt",
+      "expected_sha256": "ef8a6e0b3a4b2113d5e7a68fc70724bcb23cbcfbdc377dc6bf684cff7d0436f5",
+      "actual_sha256": "ef8a6e0b3a4b2113d5e7a68fc70724bcb23cbcfbdc377dc6bf684cff7d0436f5",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/manifest-final-verification.txt",
+      "expected_sha256": "77924c7077949484f0624881815fbd8e314062c92a84a5f0486f365aaaf4f857",
+      "actual_sha256": "77924c7077949484f0624881815fbd8e314062c92a84a5f0486f365aaaf4f857",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/pre-manifest-hash-results.json",
+      "expected_sha256": "bf8ce2a2ac11249d45dbc9ddc5d43c46f2f0a8cb4ea37daf27fa8f6f4aa4eb12",
+      "actual_sha256": "bf8ce2a2ac11249d45dbc9ddc5d43c46f2f0a8cb4ea37daf27fa8f6f4aa4eb12",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/process-inventory.txt",
+      "expected_sha256": "333b2266d91daca1612eed0081f4fef5c83113fe84b4d6a527b2a1efbae4b766",
+      "actual_sha256": "333b2266d91daca1612eed0081f4fef5c83113fe84b4d6a527b2a1efbae4b766",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/pytest-d3-focused.txt",
+      "expected_sha256": "777834954a861c9d745a17f578651f9115299ae6faa0879b1effd23e8582d67e",
+      "actual_sha256": "777834954a861c9d745a17f578651f9115299ae6faa0879b1effd23e8582d67e",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/pytest-d3-focused.xml",
+      "expected_sha256": "a8b885374f24c9216e6e4550f3569a0957b829b0cff8ba1005f1c942c65cc0de",
+      "actual_sha256": "a8b885374f24c9216e6e4550f3569a0957b829b0cff8ba1005f1c942c65cc0de",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/report-whitespace-check.txt",
+      "expected_sha256": "5f9223755044e11d2c273ea3e56cc11164b7ed4735ddaff463288fd7e0fa6717",
+      "actual_sha256": "5f9223755044e11d2c273ea3e56cc11164b7ed4735ddaff463288fd7e0fa6717",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/ruff-d3.txt",
+      "expected_sha256": "af352a86840ad0af3d37ea0d9197f868363a6dac6b1c2ef5d2722f6b41d2d9af",
+      "actual_sha256": "af352a86840ad0af3d37ea0d9197f868363a6dac6b1c2ef5d2722f6b41d2d9af",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/seed45-artifact-audit.json",
+      "expected_sha256": "16068e33f0214973305f12112c2538967adf58135fd822c28e793a3cf619f542",
+      "actual_sha256": "16068e33f0214973305f12112c2538967adf58135fd822c28e793a3cf619f542",
+      "matches": true
+    },
+    {
+      "path": "reports/demo-readiness/evidence/seed45-evaluator-contract.txt",
+      "expected_sha256": "823b22dc5f23d7b6866141c4118f57923776deddd3ec708e1cf517289d589164",
+      "actual_sha256": "823b22dc5f23d7b6866141c4118f57923776deddd3ec708e1cf517289d589164",
+      "matches": true
+    }
+  ],
+  "all_match": true
+}

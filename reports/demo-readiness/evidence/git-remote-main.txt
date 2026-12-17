@@ -1,0 +1,5 @@
+Command: git ls-remote origin refs/heads/main
+Output:
+73cc7e6fd26a8173082ce1390f9d3850d9853f73	refs/heads/main
+
+Read-only remote check; no fetch/pull performed.

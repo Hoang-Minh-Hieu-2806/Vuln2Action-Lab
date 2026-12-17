@@ -1,0 +1,12 @@
+DEMO FREEZE VERDICT: PASS
+artifact_dir: <repo>/artifacts/demo/final-cve001-20261123T065251Z
+expected_output:
+  provider=rule_based
+  status=SIMULATED
+  execution.simulated=true
+  consistency.all_pass=true
+  sha256_entries=14 verified
+limitations:
+  - No Docker validation; SIMULATED verdict only
+  - No T5-generated flow or checkpoint in this demo
+  - GUI reference flow is CAPEC metadata, not generated output

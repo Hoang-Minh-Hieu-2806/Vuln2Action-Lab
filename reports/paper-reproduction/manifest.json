@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "repository_sha": "73cc7e6fd26a8173082ce1390f9d3850d9853f73",
+  "created_utc": "2026-12-17T16:24:32.005584+00:00",
+  "entries": [
+    {
+      "path": "00-project-charter.md",
+      "sha256": "2fa56c53f5170641906e87025b21ed1368a50ffd66b1d76fd5f31f51e1b2e298",
+      "size_bytes": 4300,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "01-paper-methodology.md",
+      "sha256": "c2aabbd9a5e1f708f0ada296320bfb32f6cd1bcb272ee2c262974a8331c63d2d",
+      "size_bytes": 8219,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "02-paper-to-code-mapping.md",
+      "sha256": "03b69e33a130b791cbcbbe2f174a9da779bd6a9e6fe1b35a3349b5871032d6de",
+      "size_bytes": 5573,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "03-current-architecture.md",
+      "sha256": "e3083718d4e5aa5ce46760d62b738ebf23839448810995ba576b749f098e8a18",
+      "size_bytes": 4964,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "04-target-architecture.md",
+      "sha256": "26128142482e8fe338373ff577b26e00818f874c53301dec1185a578d8aad4c8",
+      "size_bytes": 4830,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "05-dataset-provenance.md",
+      "sha256": "7c8d42601ffe7e93558b3cde6c9802cb2606f11ad396add7a028233187406d1e",
+      "size_bytes": 7331,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "06-model-and-training-plan.md",
+      "sha256": "037653a5795ba1e3be42cf245ae032c86011d5142e20608681ec96e7c51b1cb3",
+      "size_bytes": 6620,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "07-exploit-mapping-plan.md",
+      "sha256": "e2fa514f0be11a6c3eda4a302a463b2783336c5a301c53125958d0337e7d7d17",
+      "size_bytes": 5129,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "08-e2e-integration-plan.md",
+      "sha256": "d371aa99b8a5e71d395efe7215725f8d02cd7b2b3384d2eb9ea4e889c6b2cf43",
+      "size_bytes": 4865,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "09-lab-validation-plan.md",
+      "sha256": "4c48019ff99d2bba012a186de67c3970fd8ad3381c45729f4ffcf4f88a03c249",
+      "size_bytes": 4187,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "10-evaluation-protocol.md",
+      "sha256": "bc8bf4b70934a991084fab3ab39365dc6b9a95d8e7009a38c70af1fb0c7a863b",
+      "size_bytes": 1648,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "11-hardware-and-resource-plan.md",
+      "sha256": "3a5f7dee75a2af555735dae848354c8ad37553065f09ad43b49ccc5acac66ebb",
+      "size_bytes": 1366,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "12-risk-register.md",
+      "sha256": "57829dedc8ef22f0f5c891fa09908265fe61e0484581cdfb8ae8cf7129ca055f",
+      "size_bytes": 2107,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "13-phase-roadmap.md",
+      "sha256": "53b18e475fbdd0d7d6bd22b1ed5c1a98c5eb7df55d6d77cfa23a6059a3142a4d",
+      "size_bytes": 1967,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "14-vertical-slice-selection.md",
+      "sha256": "2a22c7680465e461d2feb666575c8ca736caa104a174a4f72b19adb6a5dbefe1",
+      "size_bytes": 1256,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "15-e0-final-handoff.md",
+      "sha256": "64e7d4e99d2609e33cd6a7571ff33f0d8b3e7019f9ad401d4adb927d4795ae71",
+      "size_bytes": 5234,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "evidence/artifact-inventory.json",
+      "sha256": "ef054b695f847a3731da20376ae1bd47c85493cda31d46afbad74f09145e75ea",
+      "size_bytes": 58737,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "evidence/catalog-and-slice.json",
+      "sha256": "dd1c5d403853e0e57faf455738fbc2f5eb5efe7a2c4b1e1e8a50629e6483be58",
+      "size_bytes": 1443,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "evidence/d3-preservation-baseline.json",
+      "sha256": "cd224e792b67ddcfb23c842ee0d0c630b25ae8d75873c1629d4c50dec3a45125",
+      "size_bytes": 5713,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "evidence/d3-preservation-verification.json",
+      "sha256": "1277b758e704dae35ae08c7a983a2c23244f5248cbc6d558f110d9dddad109ca",
+      "size_bytes": 12934,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "evidence/external-sources.json",
+      "sha256": "aea38d1e9a03ae8057717a94d1909d150bce60f906a322786dc77b2f200400cd",
+      "size_bytes": 670,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "evidence/model-config-inventory.json",
+      "sha256": "ab3c2a2528d7d6bfc94021a337984ac89db3775edf3bf2ad4f961d0b3f60dbac",
+      "size_bytes": 10965,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "evidence/paper-identity.json",
+      "sha256": "f702327f4468d20a0cb21bd65c64254f9b4f6fdb41d038bb9ab35c5b86bd2a06",
+      "size_bytes": 286,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "evidence/paper-page05-figure03.png",
+      "sha256": "27e6a3f88b6d8aeaa921fce6b7926e48aef8b8708327351b8346fd8c8985ea87",
+      "size_bytes": 186572,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "evidence/preflight.json",
+      "sha256": "5ce6dff34df1e24e7eb8f3ea221b7431f1ba33dbe04c64de3059ba3523e01a57",
+      "size_bytes": 334,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "evidence/repository-preflight.json",
+      "sha256": "b136283782a14a719e8f6a924f87d09620a5e3573e7482bd94e740e94db374a4",
+      "size_bytes": 923,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    },
+    {
+      "path": "evidence/source-audit.json",
+      "sha256": "700c41864ea5aae9ea9321428025522f2e0bf616dc566452c685c741786a3663",
+      "size_bytes": 14195,
+      "description": "E0 audit report/evidence",
+      "timestamp_utc": "2026-12-17T16:24:32.005584+00:00",
+      "verification_status": "hash computed from current bytes",
+      "limitations": "No model inference or lab execution"
+    }
+  ],
+  "manifest_self_hash": "excluded"
+}

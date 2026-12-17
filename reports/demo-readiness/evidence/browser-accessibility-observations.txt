@@ -1,0 +1,12 @@
+D.3 practical accessibility observations (not a WCAG audit)
+Timestamp: 2026-12-17 UTC; Playwright CLI browser, local GUI.
+
+- Document title: Vuln2Action local reproduction GUI.
+- Main landmark present; first Tab focused visible “Skip to main content” link.
+- Main heading is H1; content uses H2/H3 section headings.
+- CVE input and description textarea have associated labels.
+- Analyze has a visible accessible name.
+- Request status node has aria-live="polite"; submit button toggles aria-busy and is restored after forced timeout.
+- At 390x844, documentElement.scrollWidth=390 and clientWidth=390; no horizontal overflow measured.
+- Desktop/tablet/mobile screenshots are in A11, A10, A09 and A08.
+- No screen reader used; no automated accessibility scanner used; color contrast not formally measured; keyboard coverage limited to first Tab/skip-link observation.

@@ -1,0 +1,12 @@
+{
+  "head": "73cc7e6fd26a8173082ce1390f9d3850d9853f73",
+  "branch": "main",
+  "prior_status": "?? reports/demo-readiness/",
+  "current_session_processes": [
+    10096,
+    20668
+  ],
+  "parent_wrapper": 22820,
+  "other_agents_observed": false,
+  "scope": "new reports/paper-reproduction only; source/data/model read-only"
+}

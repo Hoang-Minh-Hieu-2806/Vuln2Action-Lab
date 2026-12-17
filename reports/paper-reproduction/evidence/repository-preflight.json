@@ -1,0 +1,39 @@
+{
+  "timestamp": "2026-12-17T15:57:49.265116+00:00",
+  "head": {
+    "exit_code": 0,
+    "stdout": "73cc7e6fd26a8173082ce1390f9d3850d9853f73\n",
+    "stderr": ""
+  },
+  "branch": {
+    "exit_code": 0,
+    "stdout": "main\n",
+    "stderr": ""
+  },
+  "parent": {
+    "exit_code": 0,
+    "stdout": "7ce0fe68d63d4af346bbff9374bee46e22923ba5\n",
+    "stderr": ""
+  },
+  "status": {
+    "exit_code": 0,
+    "stdout": "## main...origin/main\n?? reports/demo-readiness/\n?? reports/paper-reproduction/\n",
+    "stderr": ""
+  },
+  "tracked_diff": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "staged_diff": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "remote_tracking_main": {
+    "exit_code": 0,
+    "stdout": "73cc7e6fd26a8173082ce1390f9d3850d9853f73\n",
+    "stderr": ""
+  },
+  "remote_actual": "Not independently queried in E0; user/D3 supplied 73cc7e6f, not inferred from tracking ref"
+}

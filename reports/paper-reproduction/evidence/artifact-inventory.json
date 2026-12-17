@@ -1,0 +1,1690 @@
+[
+  {
+    "path": "data/external/.gitkeep",
+    "bytes": 0
+  },
+  {
+    "path": "data/external/t5_resource_measurement.json",
+    "bytes": 287,
+    "sha256": "0888fc0286fdc95407afc512c3c8b957926a760cbdae7a7960741da2de9813d5"
+  },
+  {
+    "path": "data/external/capec_benchmark/cve2capec-2021.jsonl.gz",
+    "bytes": 1058790
+  },
+  {
+    "path": "data/external/capec_benchmark/nvdcve-2.0-2021.json.gz",
+    "bytes": 16867264
+  },
+  {
+    "path": "data/external/capec_independent/nvd_independent.json",
+    "bytes": 79371,
+    "sha256": "d02c4ea24c17a9bea0c10df212ebd5bb89594fcaf519caca9193475286260fb1"
+  },
+  {
+    "path": "data/external/exploitdb/download.json",
+    "bytes": 422,
+    "sha256": "db04f32221bdf435c0eb7338d5dbbb49dcab7657e19859a92b5c6c226ecd9991"
+  },
+  {
+    "path": "data/external/exploitdb/files_exploits.csv",
+    "bytes": 10763271
+  },
+  {
+    "path": "data/external/exploitdb/manifest.json",
+    "bytes": 887,
+    "sha256": "109d089385082b3a069c4c628edf385c189ed950fa6e963443586cdfa4b3cb05"
+  },
+  {
+    "path": "data/external/exploitdb/metadata.jsonl",
+    "bytes": 21595406
+  },
+  {
+    "path": "data/external/resume_cp3465/v2a-stage1-resume-checkpoint-3465.log",
+    "bytes": 618782
+  },
+  {
+    "path": "data/external/stage1_ttalgies/vuln2action-paper-stage1-cve-only-target-fp32.log",
+    "bytes": 3073341
+  },
+  {
+    "path": "data/external/t5_stage1_resume6_eval_output/eval_status.json",
+    "bytes": 286,
+    "sha256": "9dcdac4f5d4c75752180851318d7d0199683f5b03c94738a99be0f19de950456"
+  },
+  {
+    "path": "data/external/t5_stage1_resume6_eval_output/metrics.json",
+    "bytes": 843,
+    "sha256": "2854cdc5d21d05c4a7dbab514c3777c09c2b31ff07393e1ed3ae6196be923e0b"
+  },
+  {
+    "path": "data/external/t5_stage1_resume6_eval_output/predictions.jsonl",
+    "bytes": 5226049
+  },
+  {
+    "path": "data/external/t5_stage1_resume6_eval_output/README.md",
+    "bytes": 1542,
+    "sha256": "4fc01697a0fc3645bbd024e8cf9614343de3d86a260b1b93378a186b35ebf7cf"
+  },
+  {
+    "path": "data/external/t5_stage1_resume6_output/checkpoint_manifest.json",
+    "bytes": 946,
+    "sha256": "6a4943c1c942558a046e5bcd5843a579797c23c9fe6146916c82252a3628bb3c"
+  },
+  {
+    "path": "data/external/t5_stage1_resume6_output/group_split_check.json",
+    "bytes": 385,
+    "sha256": "ca0a1accb0908a7df52f391e1788da619adaf63c78fbc1211cf30df1350d1b90"
+  },
+  {
+    "path": "data/external/t5_stage1_resume6_output/README.md",
+    "bytes": 1243,
+    "sha256": "f6a3aa95f48fd89eaa1cf9bd4c6a04d872eb1e9497953f11c95a533ba88fb398"
+  },
+  {
+    "path": "data/external/t5_stage1_resume6_output/training_config.json",
+    "bytes": 976,
+    "sha256": "0d9000574d56e99bf404f7606ab759d17aea802afafa9fe1f82119acae7ba439"
+  },
+  {
+    "path": "data/external/t5_stage1_resume_eval_output/README.md",
+    "bytes": 1924,
+    "sha256": "04b845f659b40ec78ac7149e7091eb22aef3bd3d757d9f6a9e871ec1942e2c9a"
+  },
+  {
+    "path": "data/external/t5_stage1_resume_output/checkpoint_manifest.json",
+    "bytes": 943,
+    "sha256": "75a9cca8d3ae0e659f5a1170fb3fbb88da6faecdda66360249aa51abba440a19"
+  },
+  {
+    "path": "data/external/t5_stage1_resume_output/group_split_check.json",
+    "bytes": 383,
+    "sha256": "b24ee0074983e0be98221edfe708f35be9b125ee7981484e1af3916bcedb5f2b"
+  },
+  {
+    "path": "data/external/t5_stage1_resume_output/leakage_report.json",
+    "bytes": 280,
+    "sha256": "983909579e3921c34a00507e6d7abda2928303e152ea38ef5137dab0fad56bf9"
+  },
+  {
+    "path": "data/external/t5_stage1_resume_output/README.md",
+    "bytes": 1571,
+    "sha256": "13c3ab082d54f2c4fb23a001d50c6a782509c85f615e18bc9a8c77657eb09054"
+  },
+  {
+    "path": "data/external/t5_stage1_resume_output/split_manifest.json",
+    "bytes": 1359972,
+    "sha256": "73818dae4f0cf8a08764d149fabd981e926afb402df374ecb86ef62d948e06f0"
+  },
+  {
+    "path": "data/external/t5_stage1_resume_output/training_config.json",
+    "bytes": 980,
+    "sha256": "7d72fbf946153afb3ffb8b3cf58f7776b16404292d9f18f781f2bb1f9a4c6bc2"
+  },
+  {
+    "path": "data/external/t5_stage2_full_eval_output/README.md",
+    "bytes": 1929,
+    "sha256": "d4d4534ec1684f1fd8611e0bd9981f7216d765551a9e178bfc8f66fca02fa257"
+  },
+  {
+    "path": "data/external/t8_dataset/all_flows_slim.jsonl",
+    "bytes": 107866531
+  },
+  {
+    "path": "data/external/t8_dataset/flow_stats.json",
+    "bytes": 660,
+    "sha256": "65ade207d0d3dd560c587a2b62560b7bcbd453951a383277d3047bc43b78b3ce"
+  },
+  {
+    "path": "data/external/t8_dataset/flow_train.jsonl",
+    "bytes": 281313726
+  },
+  {
+    "path": "data/external/t8_dataset/flow_validation.jsonl",
+    "bytes": 69998968
+  },
+  {
+    "path": "data/external/t8_full_eval_output/README.md",
+    "bytes": 1981,
+    "sha256": "4b547afcbe4ab2683bee82391171970526f913b11631bec0226370913fb1b43d"
+  },
+  {
+    "path": "data/external/t8_group_split/leakage_report.json",
+    "bytes": 280,
+    "sha256": "983909579e3921c34a00507e6d7abda2928303e152ea38ef5137dab0fad56bf9"
+  },
+  {
+    "path": "data/external/t8_group_split/split_assignments.jsonl",
+    "bytes": 107382657
+  },
+  {
+    "path": "data/external/t8_group_split/split_manifest.json",
+    "bytes": 1359956,
+    "sha256": "fa726c86192e178ad7507a39a95cae11e54b9eaf50adc854e57a5602e7d4e9db"
+  },
+  {
+    "path": "data/external/t8_full_eval_output/group_split_test_eval_data/flow_validation.jsonl",
+    "bytes": 51287580
+  },
+  {
+    "path": "data/external/t8_full_eval_output/t5_group_split_outputs/eval_manifest.json",
+    "bytes": 549,
+    "sha256": "f695fd5be5e2e68df559d7bdfceeebc42c49e5d629867d740152bdd52e0ebc37"
+  },
+  {
+    "path": "data/external/t8_full_eval_output/t5_group_split_outputs/group_split_test_metrics.json",
+    "bytes": 830,
+    "sha256": "239033c6a4a991fc66e26ffc8fce60bca2abf1cde8a94e8730411c38ebeb3033"
+  },
+  {
+    "path": "data/external/t8_full_eval_output/t5_group_split_test_eval/eval_manifest.json",
+    "bytes": 549,
+    "sha256": "f695fd5be5e2e68df559d7bdfceeebc42c49e5d629867d740152bdd52e0ebc37"
+  },
+  {
+    "path": "data/external/t8_full_eval_output/t5_group_split_test_eval/eval_status.json",
+    "bytes": 280,
+    "sha256": "694c8e3322ca66a779b5c895df60b659d9cb02a1664134de7fdb1510e9cfa42c"
+  },
+  {
+    "path": "data/external/t8_full_eval_output/t5_group_split_test_eval/metrics.json",
+    "bytes": 830,
+    "sha256": "239033c6a4a991fc66e26ffc8fce60bca2abf1cde8a94e8730411c38ebeb3033"
+  },
+  {
+    "path": "data/external/t8_full_eval_output/t5_group_split_test_eval/predictions.jsonl",
+    "bytes": 32080534
+  },
+  {
+    "path": "data/external/t5_stage2_full_eval_output/t5_stage2_outputs/eval_manifest.json",
+    "bytes": 553,
+    "sha256": "ccbd97c1f2be1bc56b7cf213561740736ff3545f1f56a08d47e47427452cae48"
+  },
+  {
+    "path": "data/external/t5_stage2_full_eval_output/t5_stage2_outputs/group_split_test_metrics.json",
+    "bytes": 845,
+    "sha256": "ea0cd8f3a2db8141857dd3874068b32f24c362576c032eb73641bec1e0dba3f6"
+  },
+  {
+    "path": "data/external/t5_stage2_full_eval_output/t5_stage2_test_eval/eval_manifest.json",
+    "bytes": 553,
+    "sha256": "ccbd97c1f2be1bc56b7cf213561740736ff3545f1f56a08d47e47427452cae48"
+  },
+  {
+    "path": "data/external/t5_stage2_full_eval_output/t5_stage2_test_eval/eval_status.json",
+    "bytes": 305,
+    "sha256": "cc84c3d37b258fb674c25bb9a0730171aeb6ebc1ecab3268deb858ba5b379d52"
+  },
+  {
+    "path": "data/external/t5_stage2_full_eval_output/t5_stage2_test_eval/metrics.json",
+    "bytes": 845,
+    "sha256": "ea0cd8f3a2db8141857dd3874068b32f24c362576c032eb73641bec1e0dba3f6"
+  },
+  {
+    "path": "data/external/t5_stage2_full_eval_output/t5_stage2_test_eval/predictions.jsonl",
+    "bytes": 10567820
+  },
+  {
+    "path": "data/external/t5_stage1_resume_eval_output/t5_stage1_resume_outputs/eval_manifest.json",
+    "bytes": 559,
+    "sha256": "88ab3f0a22da4cdd4504f9c99ed1c43239cf73034c8006dbfae5a450473537a3"
+  },
+  {
+    "path": "data/external/t5_stage1_resume_eval_output/t5_stage1_resume_outputs/group_split_test_metrics.json",
+    "bytes": 843,
+    "sha256": "59fc7954b23e8c57fe51f5adb47d08d81f478086b080553183f730a94c228864"
+  },
+  {
+    "path": "data/external/t5_stage1_resume_eval_output/t5_stage1_resume_test_eval/eval_manifest.json",
+    "bytes": 559,
+    "sha256": "88ab3f0a22da4cdd4504f9c99ed1c43239cf73034c8006dbfae5a450473537a3"
+  },
+  {
+    "path": "data/external/t5_stage1_resume_eval_output/t5_stage1_resume_test_eval/eval_status.json",
+    "bytes": 290,
+    "sha256": "35d9e0f36e416269865d23310aeccbf4b29efeae9f331c388cc1814ff8bbfa8a"
+  },
+  {
+    "path": "data/external/t5_stage1_resume_eval_output/t5_stage1_resume_test_eval/metrics.json",
+    "bytes": 843,
+    "sha256": "59fc7954b23e8c57fe51f5adb47d08d81f478086b080553183f730a94c228864"
+  },
+  {
+    "path": "data/external/t5_stage1_resume_eval_output/t5_stage1_resume_test_eval/predictions.jsonl",
+    "bytes": 20271669
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_fp32_eval_epoch1_1000/metrics.json",
+    "bytes": 813,
+    "sha256": "2d96595f9ae4e70906a7dd9031935273dc1087830050c986c64cb1c44c1ca52b"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_fp32_eval_epoch1_1000/predictions.jsonl",
+    "bytes": 4595595
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.env.example",
+    "bytes": 641
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.gitignore",
+    "bytes": 767
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docker-compose.yml",
+    "bytes": 530
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/LICENSE",
+    "bytes": 1085
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/Makefile",
+    "bytes": 567
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/pyproject.toml",
+    "bytes": 1096
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/README.md",
+    "bytes": 18494,
+    "sha256": "31275d1a7d0bfc36516f3d38d08a0d6e1b6a1b2362879f1298777cc5147db746"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/requirements.txt",
+    "bytes": 933
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/config",
+    "bytes": 324
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/description",
+    "bytes": 73
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/HEAD",
+    "bytes": 43
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/index",
+    "bytes": 27060
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/packed-refs",
+    "bytes": 455
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/api/main.py",
+    "bytes": 800
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/api/__init__.py",
+    "bytes": 50
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/config/datasets.yaml",
+    "bytes": 2150,
+    "sha256": "19d01bea2181bb92693dd9e456df0477b677f08896815fc0fe0907614a1b06d4"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/config/lab_map.example.json",
+    "bytes": 93,
+    "sha256": "9fba69c8418c3ea75e243703df05fccbbdfec34d9f16815ed600dcfdebe3351b"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/config/models.yaml",
+    "bytes": 676,
+    "sha256": "e65efdb9dac08a02a72cb6183f7a7eecf3b2f4fdb0d80d1a32b4e3a1d11c5359"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/config/settings.yaml",
+    "bytes": 483,
+    "sha256": "5750a6a6d2db5eb41ffeff0b87549f15e48d2bbdbc7a2580b98fdf38ea205fb2"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/api.md",
+    "bytes": 519,
+    "sha256": "37316c618d90a68513188751a3f20da3b243f0fb5dbf77506e065de622e35fb6"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/architecture.md",
+    "bytes": 3309,
+    "sha256": "e2adae7b50f5ac07fee4b9598242acf5da9f3876620189b61af20869a82d99a7"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/capec-selection-report-vi.md",
+    "bytes": 2648,
+    "sha256": "ad7ffed916fe775542531127203bbe089bd4812dbc27f16b07cf940064cf1638"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/expanded-flow-dataset-vi.md",
+    "bytes": 2674,
+    "sha256": "125773ac34d925b0330023803cbbe76a15651e779e2bd68428d053ad741a350d"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/flow-dataset-report-vi.md",
+    "bytes": 2414,
+    "sha256": "de3efb1de5d846efcf48fd00c4e53eaa8ecd3d9985bcba3febb2f43235859270"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/gui-report-vi.md",
+    "bytes": 1700,
+    "sha256": "fbedcdf5c75cdef47cbcab8bc2b55bccae680f315847227d9656a672852f920f"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/hybrid-eval-results.json",
+    "bytes": 2785,
+    "sha256": "0e9924420dd527ddd69ec4d611f5e3479f7f260ca1b86f31d54a28a693d741c1"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/hybrid-two-stage-vi.md",
+    "bytes": 9664,
+    "sha256": "4bfade98b656ff8f0ae7cf590d128f184fbb7bd1ccfd405a741c7b9db7f85655"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/kaggle-t5-training-vi.md",
+    "bytes": 5484,
+    "sha256": "06ae238770791c6f0932d923d57b96e76e2b82607222b6b4afc0e5fb31370b2b"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/methodology.md",
+    "bytes": 3095,
+    "sha256": "99dc42ec890040a439a67d793b550f5cadbd19d807c956e72fbcde1ae64ec4e1"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/objectives.md",
+    "bytes": 1162,
+    "sha256": "2d7904ea9992ec152de5eaca8e1c5b6a1ef3e70f488772c2f787d38b510b3fb3"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/paper-dataset-report-vi.md",
+    "bytes": 2409,
+    "sha256": "f1bf7e823cd4ae0162262ae0a71fd5588233ca6d79c1719b9b1612416eeb04c1"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/paper-explained-vi.md",
+    "bytes": 16928,
+    "sha256": "67a0e2f4f2cb269f92b46248fe74d65c938541718c85a4642f4cddd2a83d7e19"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/paper-faithful-p0-vi.md",
+    "bytes": 4498,
+    "sha256": "b67ba9528738e6471f324c935eb41e982f9befa6abb3da25830fb6c3439d8d2b"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/paper-p0-diagnostic-vi.md",
+    "bytes": 3789,
+    "sha256": "b47b99e54ac52ec6bd762d879d80f8c2e1faa741b0bb1967c571747e91f72e3a"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/paper-p0-results-vi.md",
+    "bytes": 4550,
+    "sha256": "dd0b30bb121dd9e4d322bd5ee0ba279e67ff62a7dc416e97d1cd2295b488b95f"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/paper-reproduction.md",
+    "bytes": 15154,
+    "sha256": "e5453db238b178658a7c0561115ef729d0a8d916f5a74e54d5d166f27db31131"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/problem-statement.md",
+    "bytes": 1224,
+    "sha256": "e43cfceb1ecbefeb7b10e550cd251532985538d0ede104a590197ab857e4f879"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/README.md",
+    "bytes": 478,
+    "sha256": "068eee5268fa73c3e2665320308482024276af731591fb4c9712d86a55d85a6f"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/reproduction-dataset-report-vi.md",
+    "bytes": 7493,
+    "sha256": "5daeb8a13b847fd21243fabef70f013a1b26fede2e54e34c92b027c48e96f672"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/research-paper.md",
+    "bytes": 737,
+    "sha256": "a990aa4df6cb5912f260efe5060ff8a21f264150c74cc0d33e2e4cc6799f56b4"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/research-questions.md",
+    "bytes": 924,
+    "sha256": "0335180c34424dfa6220ea0e208858005f7f2b78f034ce1b570411a3f78b8824"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/roadmap.md",
+    "bytes": 1622,
+    "sha256": "30058d3d136eaf08e4fa705ca07f101718983a7296d066723781af643249d9d7"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/scope.md",
+    "bytes": 1719,
+    "sha256": "6edc35176df7728d5acbbea450cc0d1945fc23bfcbe0988bcb0e3e6dc8406b39"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/stage2-exploit-mapping-report-vi.md",
+    "bytes": 2455,
+    "sha256": "c7dd35768864d941cfcdb9467edfdf91eab1a2e70be1a8f2073ba0d3779f7147"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/t5-stage1-eval-vi.md",
+    "bytes": 3936,
+    "sha256": "3a7d671b7933f3fab4e4c7c2f7e2eb345e65cc2c9368f5261731e37cded7f3c6"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/docs/t5-stage1-paper10-eval-vi.md",
+    "bytes": 15687,
+    "sha256": "a41441e451f7065fd3b1ba5007304779705c8dce0f9667ee84c7024e706a67cb"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/__init__.py",
+    "bytes": 66
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/gui/app.py",
+    "bytes": 7213
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/gui/__init__.py",
+    "bytes": 108
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/README.md",
+    "bytes": 1001,
+    "sha256": "702edbebf543b60b247d059160d05d4942afde2e752b471e20a874b851d0a00d"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/01_data_exploration.ipynb",
+    "bytes": 611
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/02_retrieval_experiment.ipynb",
+    "bytes": 745
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/03_generation_experiment.ipynb",
+    "bytes": 692
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/results/.gitkeep",
+    "bytes": 0
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/audit_reproduction_dataset.py",
+    "bytes": 7844
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/build_dataset.py",
+    "bytes": 3159
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/build_expanded_flow_dataset.py",
+    "bytes": 7690
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/build_flow_dataset.py",
+    "bytes": 1620
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/build_hybrid_eval.py",
+    "bytes": 14671
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/build_reproduction_dataset.py",
+    "bytes": 7287
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/build_retrieval_context.py",
+    "bytes": 3057
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/download_data.py",
+    "bytes": 6836
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/download_reproduction_data.py",
+    "bytes": 6815
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/evaluate_candidate_recall.py",
+    "bytes": 3469
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/evaluate_t5.py",
+    "bytes": 8223
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/map_techniques_exploitdb.py",
+    "bytes": 4720
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/run_evaluation.py",
+    "bytes": 1147
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/run_pipeline.py",
+    "bytes": 352
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/select_capec.py",
+    "bytes": 4279
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/summarize_hybrid_eval.py",
+    "bytes": 2835
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/scripts/train_t5.py",
+    "bytes": 14295
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/conftest.py",
+    "bytes": 81
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/__init__.py",
+    "bytes": 21
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/integration/test_docker_lab.py",
+    "bytes": 1371
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/integration/test_pipeline.py",
+    "bytes": 936
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/integration/__init__.py",
+    "bytes": 33
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_capec_selection.py",
+    "bytes": 4685
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_cli.py",
+    "bytes": 351
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_contracts.py",
+    "bytes": 707
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_dataset.py",
+    "bytes": 2991
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_dataset_scripts.py",
+    "bytes": 4180
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_evaluation_retrieval.py",
+    "bytes": 5423
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_executor.py",
+    "bytes": 2845
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_flow_dataset.py",
+    "bytes": 3831
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_generation.py",
+    "bytes": 1064
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_gui.py",
+    "bytes": 3719
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_hybrid_eval.py",
+    "bytes": 4352
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_ingestion.py",
+    "bytes": 818
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_labs.py",
+    "bytes": 972
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_mitre.py",
+    "bytes": 2154
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_nvd.py",
+    "bytes": 7524
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_reproduction.py",
+    "bytes": 1324
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_reproduction_dataset.py",
+    "bytes": 10409
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_retrieval.py",
+    "bytes": 1564
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_retrieval_backends.py",
+    "bytes": 7772
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/test_t5_scripts.py",
+    "bytes": 1163
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/tests/unit/__init__.py",
+    "bytes": 26
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/cli.py",
+    "bytes": 2679
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/config.py",
+    "bytes": 2297
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/__init__.py",
+    "bytes": 344
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action_lab.egg-info/dependency_links.txt",
+    "bytes": 1
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action_lab.egg-info/entry_points.txt",
+    "bytes": 53
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action_lab.egg-info/PKG-INFO",
+    "bytes": 19734
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action_lab.egg-info/requires.txt",
+    "bytes": 326
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action_lab.egg-info/SOURCES.txt",
+    "bytes": 2420
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action_lab.egg-info/top_level.txt",
+    "bytes": 12
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/connectors/catalog.py",
+    "bytes": 1040
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/connectors/cve2capec.py",
+    "bytes": 3377
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/connectors/dataset.py",
+    "bytes": 3934
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/connectors/exploitdb.py",
+    "bytes": 3134
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/connectors/labs.py",
+    "bytes": 747
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/connectors/mitre.py",
+    "bytes": 5341
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/connectors/nvd.py",
+    "bytes": 10411
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/connectors/references.py",
+    "bytes": 273
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/connectors/reproduction.py",
+    "bytes": 12595
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/connectors/samples.py",
+    "bytes": 928
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/connectors/__init__.py",
+    "bytes": 2265
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/cve.py",
+    "bytes": 1128
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/evidence.py",
+    "bytes": 664
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/execution.py",
+    "bytes": 732
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/knowledge.py",
+    "bytes": 3507
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/lab.py",
+    "bytes": 666
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/workflow.py",
+    "bytes": 1383
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/__init__.py",
+    "bytes": 1163
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/evidence/collector.py",
+    "bytes": 841
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/evidence/logger.py",
+    "bytes": 171
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/evidence/reporter.py",
+    "bytes": 1537
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/evidence/__init__.py",
+    "bytes": 233
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/generation/base.py",
+    "bytes": 941
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/generation/flow_dataset.py",
+    "bytes": 8962
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/generation/llm.py",
+    "bytes": 465
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/generation/parser.py",
+    "bytes": 508
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/generation/prompts.py",
+    "bytes": 562
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/generation/rule_based.py",
+    "bytes": 2142
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/generation/t5.py",
+    "bytes": 448
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/generation/__init__.py",
+    "bytes": 258
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/mapping/corpus.py",
+    "bytes": 3078
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/mapping/evaluate.py",
+    "bytes": 3508
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/mapping/exploit.py",
+    "bytes": 4581
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/mapping/ranking.py",
+    "bytes": 656
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/mapping/tfidf.py",
+    "bytes": 2409
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/mapping/word2vec.py",
+    "bytes": 3961
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/mapping/__init__.py",
+    "bytes": 1018
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/pipeline/analyze.py",
+    "bytes": 869
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/pipeline/run.py",
+    "bytes": 2732
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/pipeline/__init__.py",
+    "bytes": 250
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/reproduction/executor.py",
+    "bytes": 6327
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/reproduction/planner.py",
+    "bytes": 836
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/reproduction/validator.py",
+    "bytes": 2636
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/reproduction/__init__.py",
+    "bytes": 445
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/retrieval/base.py",
+    "bytes": 1317
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/retrieval/corpus.py",
+    "bytes": 4379
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/retrieval/embeddings.py",
+    "bytes": 444
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/retrieval/keyword.py",
+    "bytes": 1620
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/retrieval/ranker.py",
+    "bytes": 2365
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/retrieval/semantic.py",
+    "bytes": 12452
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/retrieval/text.py",
+    "bytes": 3757
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/retrieval/tfidf.py",
+    "bytes": 2048
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/retrieval/__init__.py",
+    "bytes": 1481
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/utils/filesystem.py",
+    "bytes": 1338
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/utils/logging.py",
+    "bytes": 513
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/utils/__init__.py",
+    "bytes": 36
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/__pycache__/config.cpython-313.pyc",
+    "bytes": 4646
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/__pycache__/__init__.cpython-313.pyc",
+    "bytes": 483
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/__pycache__/cve.cpython-313.pyc",
+    "bytes": 2100
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/__pycache__/evidence.cpython-313.pyc",
+    "bytes": 1619
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/__pycache__/execution.cpython-313.pyc",
+    "bytes": 1760
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/__pycache__/knowledge.cpython-313.pyc",
+    "bytes": 6410
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/__pycache__/lab.cpython-313.pyc",
+    "bytes": 1397
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/__pycache__/workflow.cpython-313.pyc",
+    "bytes": 2963
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/src/vuln2action/domain/__pycache__/__init__.cpython-313.pyc",
+    "bytes": 1166
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/kaggle_t5_smoke.ipynb",
+    "bytes": 4501
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/kernel-metadata.json",
+    "bytes": 368,
+    "sha256": "18054ee1abb2c4d6df30d7eaebf6a36a56e8886522a75b16b02cbc1988b2e18a"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/diagnostic_no_fp16/kaggle_p0_diagnostic_no_fp16.ipynb",
+    "bytes": 6875
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/diagnostic_no_fp16/kernel-metadata.json",
+    "bytes": 409,
+    "sha256": "0bd8ae36855c87ceda09a2dceced613a6af57dd5e110718eeadd0b03b02474d5"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/eval_stage1_fp32_5ep/kaggle_eval_stage1_fp32_5ep.ipynb",
+    "bytes": 4637
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/eval_stage1_fp32_5ep/kernel-metadata.json",
+    "bytes": 446,
+    "sha256": "c5e4f6b2e878fe513eca4d41f6dfe83424f03d5416912837774653b77d78bd46"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/hybrid_eval/kaggle_t5_hybrid_eval.ipynb",
+    "bytes": 6868
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/hybrid_eval/kernel-metadata.json",
+    "bytes": 488,
+    "sha256": "8fa45f7f32f5a77ea3c30bc12592941c862b3b3a6a0e4cb7b12d2b20e6a77662"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/hybrid_eval_alt/kaggle_t5_hybrid_eval.ipynb",
+    "bytes": 6740
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/hybrid_eval_alt/kernel-metadata.json",
+    "bytes": 441,
+    "sha256": "b9f37134a330bb5062f0073732fef8776ffe7fedb8a0939b389841ec7b7dcd4e"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/paper_stage1_target/kaggle_t5_paper_stage1_target.ipynb",
+    "bytes": 8122
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/paper_stage1_target/kernel-metadata.json",
+    "bytes": 424,
+    "sha256": "b3c895e95187db42a62f7ca07959209dd2f2fb1acbd710e40005608beb493adb"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/paper_stage1_target_fp32/kaggle_t5_paper_stage1_target_fp32.ipynb",
+    "bytes": 9855
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/paper_stage1_target_fp32/kernel-metadata.json",
+    "bytes": 431,
+    "sha256": "6388da4f6a142aa9dc3a33c2b0210b09418513d72110a923952b24802fa7ffa4"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/paper_stage2_target_exploit/kaggle_t5_paper_stage2_target_exploit.ipynb",
+    "bytes": 8138
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/paper_stage2_target_exploit/kernel-metadata.json",
+    "bytes": 448,
+    "sha256": "3ccd7d8b7b3d22afbe165e2440086fb626f0d7b7c8018a10169b81a9d438fec0"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_benchmark/kaggle_t5_stage1_benchmark.ipynb",
+    "bytes": 4414
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_benchmark/kernel-metadata.json",
+    "bytes": 391,
+    "sha256": "68465c83740181f52057d8a861486987367b216a8379b568f07b0fefe5eb8ea6"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_capec_conditioned/kaggle_t5_stage1_capec_conditioned.ipynb",
+    "bytes": 5882
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_capec_conditioned/kernel-metadata.json",
+    "bytes": 415,
+    "sha256": "f374002f6bbab455c80512a4af5d0377d58f99b6602b6c8f6ce28d7820206b4d"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_eval/kaggle_t5_stage1_eval.ipynb",
+    "bytes": 5381
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_eval/kernel-metadata.json",
+    "bytes": 424,
+    "sha256": "faf4e69acd41dd0c7ea1709f3f3a569ef12491d8c2d0d2292cc7faee98c3a3bc"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_expanded_target_steps_1ep/kaggle_t5_stage1_expanded_target_steps_1ep.ipynb",
+    "bytes": 7410
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_expanded_target_steps_1ep/kernel-metadata.json",
+    "bytes": 469,
+    "sha256": "56ff9306f86a70c2e8a0882fea93777b5e18889117944839015e74e1ab6fa814"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_expanded_target_steps_5ep_sched_1ep/kaggle_t5_stage1_expanded_target_steps_5ep_sched_1ep.ipynb",
+    "bytes": 7624
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_expanded_target_steps_5ep_sched_1ep/kernel-metadata.json",
+    "bytes": 491,
+    "sha256": "788f20cb187c3ad9089976a4c83c76cd586819e8dc889ceeafd2880889e4532a"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_lr2e5_3ep_eval/kaggle_t5_stage1_lr2e5_3ep_eval.ipynb",
+    "bytes": 5053
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_lr2e5_3ep_eval/kernel-metadata.json",
+    "bytes": 454,
+    "sha256": "96652467ab0836a3cb5f6ba59bd0b01cfdd0a0aa246472588a72018c7d1adbaa"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_paper/kaggle_t5_stage1_paper.ipynb",
+    "bytes": 6135
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_paper/kernel-metadata.json",
+    "bytes": 379,
+    "sha256": "a542fcb6b013e72377bc129baf90e4043fce845d2f1ed3a482fa223a502d9007"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_paper_eval10/kaggle_t5_stage1_paper_eval10.ipynb",
+    "bytes": 4561
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_paper_eval10/kernel-metadata.json",
+    "bytes": 444,
+    "sha256": "a66dcba68f82869da36ca4539eb66599cf526b76d896dc0ebcdadaeebe0d9d8a"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_target_pilot/kaggle_t5_stage1_target_pilot.ipynb",
+    "bytes": 5460
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_target_pilot/kernel-metadata.json",
+    "bytes": 400,
+    "sha256": "de8069014c148a45606ba5d5745671810444681a48d9df47725f96bb8da6b92c"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_target_steps_eval1/kaggle_t5_stage1_target_steps_eval1.ipynb",
+    "bytes": 4030
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_target_steps_eval1/kernel-metadata.json",
+    "bytes": 487,
+    "sha256": "8f2a1a2fc00e4951c33fd83314f26e6104a69cfa11f786ce5e81889fcd60ac84"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_target_steps_lr2e5_3ep/kaggle_t5_stage1_target_steps_lr2e5_3ep.ipynb",
+    "bytes": 5838
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_target_steps_lr2e5_3ep/kernel-metadata.json",
+    "bytes": 404,
+    "sha256": "48dc1c5c4df1897688872b8334853a74b687c65d64ad1cd0817d5fd8a5290868"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_target_steps_pilot/kaggle_t5_stage1_target_steps_pilot.ipynb",
+    "bytes": 5946
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/notebooks/kaggle/stage1_target_steps_pilot/kernel-metadata.json",
+    "bytes": 418,
+    "sha256": "d86b52fcd5e31bd719755b9dd6aba19dffbe274c14cef20da1236b88ff53053c"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-001/docker-compose.yml",
+    "bytes": 475
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-001/lab.yaml",
+    "bytes": 451,
+    "sha256": "1019329a4520823605f995ba3d96410774286c448c16046a3b5bed31e45b3df0"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-001/README.md",
+    "bytes": 1458,
+    "sha256": "0d4aaf2142d5a329093afd9182a83e9ea0647a5e57920ab0ee3a26a07d730a59"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-002/docker-compose.yml",
+    "bytes": 236
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-002/lab.yaml",
+    "bytes": 287,
+    "sha256": "de1328d12ecb5a14719cb325ff8b51c5ccfb7d72f5fdf2f62da06e88cd148871"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-002/README.md",
+    "bytes": 174,
+    "sha256": "e4a0c22653b6049b9edcb6ae2bc73d7c97d74c51a46ef0f4ef981de0de234d94"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-003/docker-compose.yml",
+    "bytes": 236
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-003/lab.yaml",
+    "bytes": 287,
+    "sha256": "9006c324b4dce8f7cf02fee9aefb60e05bc55026e2d04946581142900e6f1968"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-003/README.md",
+    "bytes": 178,
+    "sha256": "bf40ae639854944e04f7501b4b5eb946a604ceddaa18a96a19c6e5e23cbc92f7"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-003/target/README.md",
+    "bytes": 36,
+    "sha256": "1f11d79438d467820821c61ee3683f28ed1317e39c995b8af32b405ab964455c"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-003/validation/README.md",
+    "bytes": 49,
+    "sha256": "47f9637740d9e9b79999baf15982be7f976114ab4122fbcf22dd79c102d512ad"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-002/target/README.md",
+    "bytes": 36,
+    "sha256": "1f11d79438d467820821c61ee3683f28ed1317e39c995b8af32b405ab964455c"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-002/validation/README.md",
+    "bytes": 49,
+    "sha256": "47f9637740d9e9b79999baf15982be7f976114ab4122fbcf22dd79c102d512ad"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-001/target/app.py",
+    "bytes": 2191
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-001/target/Dockerfile",
+    "bytes": 250
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-001/target/README.md",
+    "bytes": 314,
+    "sha256": "a52c63cfd2cc79f32be26dc3b663c4738e72efb35f9f8f22b14d19cdefad3b93"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-001/validation/labctl.py",
+    "bytes": 5093
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/labs/cve-001/validation/README.md",
+    "bytes": 585,
+    "sha256": "a9c39e78de43fc5105caef9a89f73a4290e67f7ad2058e3ad81465c2a54aeb10"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/gui/static/style.css",
+    "bytes": 1937
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/gui/templates/index.html",
+    "bytes": 3525
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/datasets/benchmark.json",
+    "bytes": 360,
+    "sha256": "0f87d24f3eaac4f0b6b74682cd23f9c616677bbd84da94c82b0e03c20a974824"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/datasets/retrieval_benchmark.json",
+    "bytes": 5538,
+    "sha256": "83a67d768b88faa50598880063af0cb30cdeebe4f67b813f4c98fdb445ae9842"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/generation/evaluate_generation.py",
+    "bytes": 256
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/generation/metrics.py",
+    "bytes": 931
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/generation/__init__.py",
+    "bytes": 39
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/reproduction/evaluate_reproduction.py",
+    "bytes": 250
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/reproduction/metrics.py",
+    "bytes": 617
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/reproduction/__init__.py",
+    "bytes": 41
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/retrieval/evaluate_embeddings.py",
+    "bytes": 667
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/retrieval/evaluate_retrieval.py",
+    "bytes": 4767
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/retrieval/evaluate_tfidf.py",
+    "bytes": 554
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/retrieval/harness.py",
+    "bytes": 3997
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/retrieval/metrics.py",
+    "bytes": 1156
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/evaluation/retrieval/__init__.py",
+    "bytes": 38
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/data/external/.gitkeep",
+    "bytes": 0
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/data/processed/.gitkeep",
+    "bytes": 0
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/data/raw/.gitkeep",
+    "bytes": 0
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/data/samples/cwe_semantic_context.json",
+    "bytes": 46220,
+    "sha256": "f0fba9d84f84b8cbae42db716a486da458bd4210878045f1b5c35c702f2f8220"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/data/samples/knowledge_corpus.json",
+    "bytes": 14337,
+    "sha256": "e6dd51678a9c4f2f86a50370061f8c843946fd1afc6a838ca8acc7d8b47fb34e"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/data/samples/sample_cves.json",
+    "bytes": 1109,
+    "sha256": "b90478e70717ddca681f5676a40c510ffd36ffbf0b95658e95df1fb8273ecf28"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/api/routes/analysis.py",
+    "bytes": 655
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/api/routes/cve.py",
+    "bytes": 619
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/api/routes/reproduction.py",
+    "bytes": 626
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/api/routes/results.py",
+    "bytes": 889
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/api/routes/__init__.py",
+    "bytes": 38
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/api/schemas/cve.py",
+    "bytes": 113
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/api/schemas/reproduction.py",
+    "bytes": 79
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/api/schemas/result.py",
+    "bytes": 73
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/api/schemas/__init__.py",
+    "bytes": 30
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.github/workflows/ci.yml",
+    "bytes": 1826
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/applypatch-msg.sample",
+    "bytes": 478
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/commit-msg.sample",
+    "bytes": 896
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/fsmonitor-watchman.sample",
+    "bytes": 4726
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/post-update.sample",
+    "bytes": 189
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/pre-applypatch.sample",
+    "bytes": 424
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/pre-commit.sample",
+    "bytes": 1643
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/pre-merge-commit.sample",
+    "bytes": 416
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/pre-push.sample",
+    "bytes": 1374
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/pre-rebase.sample",
+    "bytes": 4898
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/pre-receive.sample",
+    "bytes": 544
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/prepare-commit-msg.sample",
+    "bytes": 1492
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/push-to-checkout.sample",
+    "bytes": 2783
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/sendemail-validate.sample",
+    "bytes": 2308
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/hooks/update.sample",
+    "bytes": 3650
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/info/exclude",
+    "bytes": 240
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/logs/HEAD",
+    "bytes": 203
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/refs/remotes/origin/HEAD",
+    "bytes": 30
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/refs/heads/feature/paper-reproduction",
+    "bytes": 41
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/objects/pack/pack-9f9fea8665cb0bd2882a220e799ab932caa29be9.idx",
+    "bytes": 32096
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/objects/pack/pack-9f9fea8665cb0bd2882a220e799ab932caa29be9.pack",
+    "bytes": 870072
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/objects/pack/pack-9f9fea8665cb0bd2882a220e799ab932caa29be9.rev",
+    "bytes": 4484
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/logs/refs/remotes/origin/HEAD",
+    "bytes": 203
+  },
+  {
+    "path": "data/external/stage1_ttalgies/Vuln2Action-Lab/.git/logs/refs/heads/feature/paper-reproduction",
+    "bytes": 203
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-1386/config.json",
+    "bytes": 1556,
+    "sha256": "c6a21e2402a37f54cd025a3132e3d790234a17c16072f6c05eec3f1a770e2d68"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-1386/generation_config.json",
+    "bytes": 142,
+    "sha256": "2e6e2716f1925aac8fdbee6e61a49f809b7ecedd4f74e0e94b0517b5d9504c1a"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-1386/model.safetensors",
+    "bytes": 891644712
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-1386/optimizer.pt",
+    "bytes": 1666187264
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-1386/optimizer.pt.kaggle-partial",
+    "bytes": 66
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/config.json",
+    "bytes": 1556,
+    "sha256": "c6a21e2402a37f54cd025a3132e3d790234a17c16072f6c05eec3f1a770e2d68"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/generation_config.json",
+    "bytes": 142,
+    "sha256": "2e6e2716f1925aac8fdbee6e61a49f809b7ecedd4f74e0e94b0517b5d9504c1a"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/model.safetensors",
+    "bytes": 891644712
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/optimizer.pt",
+    "bytes": 1783445259
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/rng_state_0.pth",
+    "bytes": 14917
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/rng_state_1.pth",
+    "bytes": 14917
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/scheduler.pt",
+    "bytes": 1465
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/tokenizer.json",
+    "bytes": 2424167
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/tokenizer_config.json",
+    "bytes": 2384,
+    "sha256": "11e8bdd0d8ea5875ef78da9bb635e6621679f4954cd4f60ab30b7e3bbe3e22fc"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/trainer_state.json",
+    "bytes": 14564,
+    "sha256": "127c731df17940c42bb035d6f5cac6c14c1a7cbcd2caf59c2b2ca7604dc842c6"
+  },
+  {
+    "path": "data/external/stage1_ttalgies/t5_stage1_paper_target_fp32/checkpoint-3465/training_args.bin",
+    "bytes": 5393
+  },
+  {
+    "path": "data/external/resume_cp3465/t5_stage1_resume_cp3465/training_config.json",
+    "bytes": 959,
+    "sha256": "db9a81cd5f2c0f1d2f5870109524948354757ed957ccd3a574c6a39de1fce646"
+  },
+  {
+    "path": "data/external/resume_cp3465/t5_stage1_resume_cp3465_eval_full/metrics.json",
+    "bytes": 800,
+    "sha256": "0e234ad04434e01c67c954c544fec122a3f59fe2af36fc5e3ca6d244d08f287f"
+  },
+  {
+    "path": "data/external/resume_cp3465/t5_stage1_resume_cp3465_eval_full/predictions.jsonl",
+    "bytes": 42469548
+  },
+  {
+    "path": "data/external/resume_cp3465/t5_stage1_resume_cp3465/checkpoint-4158/trainer_state.json",
+    "bytes": 17354,
+    "sha256": "a8b32cedc690b2bd35731780c79f47902d8277fafcc01a067eb5b61d0f5830d6"
+  },
+  {
+    "path": "data/processed/.gitkeep",
+    "bytes": 0
+  },
+  {
+    "path": "data/processed/t5_flows.json",
+    "bytes": 814288,
+    "sha256": "145f798f3313ec0c0c3e9d3048772244de0fc09e11cfe9d5cfb1412542181c25"
+  },
+  {
+    "path": "data/processed/exploitdb_mapping/direct_cve_edb.jsonl",
+    "bytes": 67944
+  },
+  {
+    "path": "data/processed/exploitdb_mapping/mapping_manifest.json",
+    "bytes": 1980,
+    "sha256": "a6a9fe2018fc7fc4176a46653d2f5c6388e94152a1e08db3228d12c93645ed15"
+  },
+  {
+    "path": "data/processed/exploitdb_mapping/technique_edb_word2vec.jsonl",
+    "bytes": 1869304
+  },
+  {
+    "path": "data/processed/reproduction/capec.json",
+    "bytes": 875430,
+    "sha256": "937b9e5e7d891a1e12a4874f5abb730be344edbe2ea7334d92f06ed539fa4960"
+  },
+  {
+    "path": "data/processed/reproduction/cve2capec_reference.jsonl",
+    "bytes": 0
+  },
+  {
+    "path": "data/processed/reproduction/cves.jsonl",
+    "bytes": 1004
+  },
+  {
+    "path": "data/processed/reproduction/cve_capec_candidates.jsonl",
+    "bytes": 374
+  },
+  {
+    "path": "data/processed/reproduction/DEMO_FIXTURE.md",
+    "bytes": 353,
+    "sha256": "d897c0b32d87a6b0809eb47c0baaa22f472f5f9ba8dc9810b4833e90416fc1ff"
+  },
+  {
+    "path": "data/processed/reproduction/splits.json",
+    "bytes": 232,
+    "sha256": "b1792e459f6b13756b28d0941a8e9576d4262d6e1f396e7dbc3ec20136761d00"
+  },
+  {
+    "path": "data/processed/reproduction/.exploitdb_code_smoke/exploitdb.jsonl",
+    "bytes": 447
+  },
+  {
+    "path": "data/processed/reproduction/.exploitdb_code_smoke/flow_dataset.jsonl",
+    "bytes": 4030
+  },
+  {
+    "path": "data/processed/reproduction/.exploitdb_code_smoke/output/flow_dataset.jsonl",
+    "bytes": 13198
+  },
+  {
+    "path": "data/processed/reproduction/.exploitdb_code_smoke/output/flow_stats.json",
+    "bytes": 779,
+    "sha256": "c1e3f001c7be580169e933df47b3fb452d4f725102ece5fbf08bc6f2c7a82662"
+  },
+  {
+    "path": "data/processed/reproduction/.exploitdb_code_smoke/output/flow_train.jsonl",
+    "bytes": 0
+  },
+  {
+    "path": "data/processed/reproduction/.exploitdb_code_smoke/output/flow_validation.jsonl",
+    "bytes": 13198
+  },
+  {
+    "path": "data/processed/reproduction/.exploitdb_code_smoke/output/technique_exploit_map.jsonl",
+    "bytes": 17271
+  },
+  {
+    "path": "data/raw/.gitkeep",
+    "bytes": 0
+  },
+  {
+    "path": "data/raw/capec/capec_latest.xml",
+    "bytes": 3849998
+  },
+  {
+    "path": "data/raw/cwe/cwec_latest.xml",
+    "bytes": 19105731
+  },
+  {
+    "path": "data/raw/exploitdb_code_cache/EDB-46000.txt",
+    "bytes": 1572
+  },
+  {
+    "path": "data/raw/exploitdb_code_cache/EDB-46000.txt.txt",
+    "bytes": 1604
+  },
+  {
+    "path": "models/.gitkeep",
+    "bytes": 0
+  },
+  {
+    "path": "models/t5-capec-flows/config.json",
+    "bytes": 1615,
+    "sha256": "4dc8d4e3c3efd8ee9e2e9fb16c250ae92778fd92f4b8a10806d47663fbef2487"
+  },
+  {
+    "path": "models/t5-capec-flows/generation_config.json",
+    "bytes": 149,
+    "sha256": "643f63da0101324c7514e941d8aaf942d80c875ecd19d06cf31da45c371ddbeb"
+  },
+  {
+    "path": "models/t5-capec-flows/model.safetensors",
+    "bytes": 242041896
+  },
+  {
+    "path": "models/t5-capec-flows/tokenizer.json",
+    "bytes": 2424334
+  },
+  {
+    "path": "models/t5-capec-flows/tokenizer_config.json",
+    "bytes": 2509,
+    "sha256": "691584bf657bd5bfd4df4143829cfef47b2876b5e9cc9e4df0c1ba31dba999e0"
+  },
+  {
+    "path": "models/t5-capec-flows/training_summary.json",
+    "bytes": 1113,
+    "sha256": "af7059da0fb6a6d65901593be9378c33d7756f8a34ce5f9bf9b48856f011b072"
+  }
+]

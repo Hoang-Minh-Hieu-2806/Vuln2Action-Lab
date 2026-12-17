@@ -1,0 +1,20 @@
+D.3 Playwright CLI capture summary
+Timestamp (UTC): 2026-12-17, browser session d3audit
+URL: http://127.0.0.1:5000/
+Browser: Playwright CLI managed browser (version/build not captured)
+
+Observed requests (all same origin):
+GET  /                         200
+GET  /static/style.css         200, later 304
+GET  /static/app.js            200, later 304
+GET  /static/favicon.svg       200
+POST /analyze                  200 (six local analysis scenarios)
+POST /analyze                  net::ERR_ABORTED (one request intentionally aborted by 5 ms client timeout)
+POST /analyze                  200 (benign description retry)
+GET  /health                   200
+
+No external-origin requests appeared in the Playwright request list. No source links were clicked. No dangerous URL was navigated. No cookies or credentials were read.
+
+Console: Total messages 0; Errors 0; Warnings 0.
+
+The timeout was forced by changing the in-page form data-timeout-ms to 5 ms for a single request, then restoring 120000 ms before retry. The local server later logged that it completed the aborted request; client abort does not establish server-side cancellation.

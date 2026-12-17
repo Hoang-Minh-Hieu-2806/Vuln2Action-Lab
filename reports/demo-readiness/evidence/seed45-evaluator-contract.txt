@@ -1,0 +1,16 @@
+Read-only source excerpts; evaluation code/notebook was not executed.
+
+notebooks/kaggle/t5_stage1_resume6_eval/kaggle_t5_stage1_resume6_eval.ipynb:
+- Dataset search: /kaggle/input/**/flow_test.jsonl, filtered to v2a-stage1-seed45-split.
+- Copies the discovered source to TEST_DATA / "flow_validation.jsonl".
+- Calls scripts/evaluate_t5.py with --dataset TEST_DATA and --split validation.
+- Later copies the evaluator's eval_manifest.json and metrics into training output.
+
+scripts/evaluate_t5.py:
+- Parser permits split validation/train/test.
+- Split help says test uses flow_test.jsonl and must not be labeled validation.
+- main() constructs split_file = dataset_dir / f"flow_{args.split}.jsonl".
+- Evaluator loads that path and writes args.split to eval_status.json and metrics.
+- _write_eval_manifest records the selected split-file path and SHA-256.
+
+Interpretation: evaluator behavior explains why the stored metadata says validation. Notebook source demonstrates intent to evaluate test rows after renaming them, but the source file hash and generated eval_manifest are absent from checked-in artifacts, so the executed data membership is not authenticated.

@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-12-17T15:57:49.265116+00:00",
+  "sources": [
+    {
+      "url": "https://www.sciencedirect.com/science/article/pii/S2214212626000505",
+      "use": "Publisher identity independently matches local PDF; methodology read from supplied PDF, not abstract alone"
+    },
+    {
+      "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+      "use": "Primary Apache advisory supports conditional slice; 2.4.50 fix incomplete, no lab image/version/digest validated"
+    }
+  ],
+  "limitations": "Web discovery is not an immutable author dataset or supplemental code. No author contact, source archive download, or external target request."
+}

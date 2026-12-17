@@ -1,0 +1,6 @@
+Process-isolation snapshots
+Before launch: no OpenCode process, no separate repository writer identified. Codex PID 10096 with code-mode child PID 20668 belonged to this active audit session.
+Before launch: no existing GUI server and no listener on TCP 5000.
+During rehearsal: only the server started by this audit bound 127.0.0.1:5000. Playwright session d3audit was opened, used, then closed. The local server session was stopped with Ctrl-C.
+After rehearsal: TCP 5000 has no listener. Process query found only the current Codex PID 10096 and child 20668; no OpenCode, unrelated Python app, or Playwright browser session remained.
+No process was killed.

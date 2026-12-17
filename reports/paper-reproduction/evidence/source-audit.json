@@ -1,0 +1,680 @@
+{
+  "timestamp": "2026-12-17T15:57:49.265116+00:00",
+  "method": "Read-only Python AST parse and SHA-256; no source import, inference, pytest or execution of project modules",
+  "files": [
+    {
+      "path": "src/vuln2action/connectors/reproduction.py",
+      "sha256": "50b25252b0231b516b576343842559eeec16c348fc268045a61353b5a07ba8d2",
+      "symbols": [
+        {
+          "name": "_open_text",
+          "line": 62
+        },
+        {
+          "name": "load_nvd_feed",
+          "line": 69
+        },
+        {
+          "name": "load_nvd_feeds",
+          "line": 78
+        },
+        {
+          "name": "allocate_quotas",
+          "line": 98
+        },
+        {
+          "name": "sample_records_by_year",
+          "line": 118
+        },
+        {
+          "name": "select_newest_records",
+          "line": 138
+        },
+        {
+          "name": "build_cve_cwe_pairs",
+          "line": 153
+        },
+        {
+          "name": "build_cwe_capec_pairs",
+          "line": 172
+        },
+        {
+          "name": "build_candidate_rows",
+          "line": 190
+        },
+        {
+          "name": "build_reference_rows",
+          "line": 253
+        },
+        {
+          "name": "make_splits",
+          "line": 257
+        },
+        {
+          "name": "catalog_metadata",
+          "line": 295
+        },
+        {
+          "name": "parse_catalogs",
+          "line": 304
+        },
+        {
+          "name": "exploit_rows_for_selected",
+          "line": 311
+        },
+        {
+          "name": "dataset_stats",
+          "line": 323
+        }
+      ]
+    },
+    {
+      "path": "src/vuln2action/connectors/cve_resolution.py",
+      "sha256": "99084ff37735c177fb7171e101239255922697bf63ede62006d37403860e7321",
+      "symbols": [
+        {
+          "name": "CveResolution",
+          "line": 22
+        },
+        {
+          "name": "CveResolver",
+          "line": 55
+        },
+        {
+          "name": "model_dump",
+          "line": 33
+        },
+        {
+          "name": "__init__",
+          "line": 58
+        },
+        {
+          "name": "_now",
+          "line": 79
+        },
+        {
+          "name": "_benchmark",
+          "line": 82
+        },
+        {
+          "name": "resolve",
+          "line": 109
+        }
+      ]
+    },
+    {
+      "path": "src/vuln2action/mapping/shared_capec.py",
+      "sha256": "229c28982550c6b67fd40b196bfe5d9a17053d25a65ca9d43bdbf214ad84d156",
+      "symbols": [
+        {
+          "name": "normalize_capec_id",
+          "line": 41
+        },
+        {
+          "name": "CapecRelationship",
+          "line": 47
+        },
+        {
+          "name": "RelationshipCatalog",
+          "line": 56
+        },
+        {
+          "name": "CapecSelection",
+          "line": 205
+        },
+        {
+          "name": "SharedCapecService",
+          "line": 231
+        },
+        {
+          "name": "_UnifiedTfidf",
+          "line": 446
+        },
+        {
+          "name": "_capec_sort_key",
+          "line": 487
+        },
+        {
+          "name": "_safe_source_label",
+          "line": 491
+        },
+        {
+          "name": "_method_tie_key",
+          "line": 498
+        },
+        {
+          "name": "_normalize_unified",
+          "line": 504
+        },
+        {
+          "name": "load",
+          "line": 73
+        },
+        {
+          "name": "provenance",
+          "line": 189
+        },
+        {
+          "name": "model_dump",
+          "line": 218
+        },
+        {
+          "name": "__init__",
+          "line": 234
+        },
+        {
+          "name": "select_for_cwes",
+          "line": 288
+        },
+        {
+          "name": "status_for",
+          "line": 346
+        },
+        {
+          "name": "candidates_for_cwes",
+          "line": 349
+        },
+        {
+          "name": "_effective_status_policy",
+          "line": 361
+        },
+        {
+          "name": "_candidate_ids",
+          "line": 367
+        },
+        {
+          "name": "_scores",
+          "line": 387
+        },
+        {
+          "name": "_result",
+          "line": 409
+        },
+        {
+          "name": "__init__",
+          "line": 449
+        },
+        {
+          "name": "scores",
+          "line": 471
+        }
+      ]
+    },
+    {
+      "path": "src/vuln2action/mapping/word2vec.py",
+      "sha256": "f4baf78706283248d680eaec154e038522818f06fecd552cb4d7f9793db153d3",
+      "symbols": [
+        {
+          "name": "Word2VecCapecSelector",
+          "line": 21
+        },
+        {
+          "name": "__init__",
+          "line": 26
+        },
+        {
+          "name": "capec_ids",
+          "line": 77
+        },
+        {
+          "name": "_mean_vector",
+          "line": 80
+        },
+        {
+          "name": "scores",
+          "line": 83
+        },
+        {
+          "name": "select",
+          "line": 101
+        }
+      ]
+    },
+    {
+      "path": "src/vuln2action/mapping/exploit.py",
+      "sha256": "168ee20068d1aea9a2b4159bed83def732a4c17ad090943f5d6c60c6c5f5a7e8",
+      "symbols": [
+        {
+          "name": "_top_indices",
+          "line": 20
+        },
+        {
+          "name": "ExploitMatch",
+          "line": 36
+        },
+        {
+          "name": "Word2VecExploitMapper",
+          "line": 43
+        },
+        {
+          "name": "SbertExploitMapper",
+          "line": 162
+        },
+        {
+          "name": "normalize_mapping",
+          "line": 269
+        },
+        {
+          "name": "__init__",
+          "line": 46
+        },
+        {
+          "name": "_mean_vector",
+          "line": 98
+        },
+        {
+          "name": "map_many",
+          "line": 101
+        },
+        {
+          "name": "rank_many",
+          "line": 106
+        },
+        {
+          "name": "mapping_size",
+          "line": 158
+        },
+        {
+          "name": "__init__",
+          "line": 170
+        },
+        {
+          "name": "rank_many",
+          "line": 206
+        },
+        {
+          "name": "map_many",
+          "line": 235
+        },
+        {
+          "name": "mapping_size",
+          "line": 265
+        }
+      ]
+    },
+    {
+      "path": "src/vuln2action/generation/flow_dataset.py",
+      "sha256": "087401b7217aca4848093a1d5da55d906de98eafb3ee89ba6d015e3ab751d18a",
+      "symbols": [
+        {
+          "name": "_clean",
+          "line": 24
+        },
+        {
+          "name": "phase_steps",
+          "line": 28
+        },
+        {
+          "name": "_step_with_techniques",
+          "line": 38
+        },
+        {
+          "name": "flow_targets",
+          "line": 47
+        },
+        {
+          "name": "build_flow_row",
+          "line": 73
+        },
+        {
+          "name": "_truncate_words",
+          "line": 104
+        },
+        {
+          "name": "enrich_flow_row",
+          "line": 111
+        },
+        {
+          "name": "enrich_flow_row_with_code",
+          "line": 160
+        },
+        {
+          "name": "_load_predictions",
+          "line": 190
+        },
+        {
+          "name": "build_flow_dataset",
+          "line": 203
+        }
+      ]
+    },
+    {
+      "path": "src/vuln2action/generation/t5.py",
+      "sha256": "2698bace02eba1c7aaf663fc0241d4dbf281cce5d8642099f12a3ea844bd0b0d",
+      "symbols": [
+        {
+          "name": "T5UnavailableError",
+          "line": 42
+        },
+        {
+          "name": "require_t5_stack",
+          "line": 46
+        },
+        {
+          "name": "build_model_input",
+          "line": 58
+        },
+        {
+          "name": "_sha256_file",
+          "line": 69
+        },
+        {
+          "name": "checkpoint_provenance",
+          "line": 78
+        },
+        {
+          "name": "GeneratedFlow",
+          "line": 146
+        },
+        {
+          "name": "parse_flow",
+          "line": 154
+        },
+        {
+          "name": "normalise_flow_structure",
+          "line": 180
+        },
+        {
+          "name": "flow_to_workflow",
+          "line": 219
+        },
+        {
+          "name": "T5Generator",
+          "line": 282
+        },
+        {
+          "name": "__init__",
+          "line": 287
+        },
+        {
+          "name": "is_loaded",
+          "line": 302
+        },
+        {
+          "name": "_local_only",
+          "line": 305
+        },
+        {
+          "name": "_ensure_loaded",
+          "line": 308
+        },
+        {
+          "name": "_generation_kwargs",
+          "line": 332
+        },
+        {
+          "name": "generate_flow",
+          "line": 357
+        },
+        {
+          "name": "generate",
+          "line": 381
+        }
+      ]
+    },
+    {
+      "path": "src/vuln2action/pipeline/analyze.py",
+      "sha256": "d92b5b7a567bb7b33f3d75d4b5fb44773a5ade6e0d6514ce2d276eff24057163",
+      "symbols": [
+        {
+          "name": "AnalysisOutcome",
+          "line": 12
+        },
+        {
+          "name": "_resolve_capec_full",
+          "line": 23
+        },
+        {
+          "name": "resolve_capec",
+          "line": 83
+        },
+        {
+          "name": "analyze_cve",
+          "line": 93
+        }
+      ]
+    },
+    {
+      "path": "src/vuln2action/pipeline/run.py",
+      "sha256": "feb140e7db381c41a15269c9c7bcd2dff055e4cdd50e3ffe163f7005788ffd82",
+      "symbols": [
+        {
+          "name": "PipelineResult",
+          "line": 21
+        },
+        {
+          "name": "run_pipeline",
+          "line": 36
+        },
+        {
+          "name": "to_dict",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "path": "src/vuln2action/reproduction/executor.py",
+      "sha256": "579d57d4371baf443eec480cd7b05a94b0e21f0f2031d7d57b1cd06be76a5b2c",
+      "symbols": [
+        {
+          "name": "select_validation_command",
+          "line": 21
+        },
+        {
+          "name": "is_allowed_target",
+          "line": 34
+        },
+        {
+          "name": "parse_validation_output",
+          "line": 43
+        },
+        {
+          "name": "ReproductionExecutor",
+          "line": 57
+        },
+        {
+          "name": "__init__",
+          "line": 65
+        },
+        {
+          "name": "execute",
+          "line": 77
+        },
+        {
+          "name": "_execute_real",
+          "line": 95
+        },
+        {
+          "name": "_lab_dir",
+          "line": 154
+        },
+        {
+          "name": "_run",
+          "line": 163
+        }
+      ]
+    },
+    {
+      "path": "src/vuln2action/reproduction/validator.py",
+      "sha256": "5cbc27540acad532f729a5e0863ba9882150268f7d56e8a7c177d934cbc082a7",
+      "symbols": [
+        {
+          "name": "Validator",
+          "line": 6
+        },
+        {
+          "name": "validate",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "path": "scripts/map_techniques_exploitdb.py",
+      "sha256": "7dc52ce01646b8ea91aacda9a8f26985240f8ff5eebaa4960df13feec030010e",
+      "symbols": [
+        {
+          "name": "_techniques",
+          "line": 24
+        },
+        {
+          "name": "_code_snippet",
+          "line": 35
+        },
+        {
+          "name": "main",
+          "line": 45
+        }
+      ]
+    },
+    {
+      "path": "scripts/train_t5.py",
+      "sha256": "a343491bc4bf369b3805efd47de00595e1cc1e1d74dd61dc70512574bb442beb",
+      "symbols": [
+        {
+          "name": "_latest_checkpoint",
+          "line": 35
+        },
+        {
+          "name": "_sha256",
+          "line": 43
+        },
+        {
+          "name": "_write_output_manifest",
+          "line": 51
+        },
+        {
+          "name": "_require_training_deps",
+          "line": 87
+        },
+        {
+          "name": "_training_arguments",
+          "line": 116
+        },
+        {
+          "name": "main",
+          "line": 127
+        },
+        {
+          "name": "preprocess",
+          "line": 263
+        },
+        {
+          "name": "_StopAfterEpoch",
+          "line": 363
+        },
+        {
+          "name": "_AbortOnNonFinite",
+          "line": 372
+        },
+        {
+          "name": "on_epoch_end",
+          "line": 364
+        },
+        {
+          "name": "on_log",
+          "line": 373
+        }
+      ]
+    },
+    {
+      "path": "scripts/evaluate_t5.py",
+      "sha256": "d9f9cb637c14ea994227466d17d741e1358644c1fb24dd5fb3f9190a3cc36612",
+      "symbols": [
+        {
+          "name": "_resolve",
+          "line": 21
+        },
+        {
+          "name": "_resolve_checkpoint",
+          "line": 26
+        },
+        {
+          "name": "_sha256",
+          "line": 35
+        },
+        {
+          "name": "_require_eval_deps",
+          "line": 43
+        },
+        {
+          "name": "_build_eval_parser",
+          "line": 66
+        },
+        {
+          "name": "_write_eval_manifest",
+          "line": 106
+        },
+        {
+          "name": "main",
+          "line": 135
+        }
+      ]
+    },
+    {
+      "path": "gui/app.py",
+      "sha256": "de434cbf543ab96e1ddb18d86ddd50cfc61d7be316dbbe18beb6ad9322d9c801",
+      "symbols": [
+        {
+          "name": "_validated_http_url",
+          "line": 46
+        },
+        {
+          "name": "_load_benchmark_examples",
+          "line": 97
+        },
+        {
+          "name": "_load_predictions",
+          "line": 137
+        },
+        {
+          "name": "_load_technique_map",
+          "line": 151
+        },
+        {
+          "name": "_load_exploitdb_semantic",
+          "line": 164
+        },
+        {
+          "name": "build_generation_view",
+          "line": 169
+        },
+        {
+          "name": "_flow_view",
+          "line": 209
+        },
+        {
+          "name": "_generated_flow_view",
+          "line": 248
+        },
+        {
+          "name": "create_app",
+          "line": 289
+        },
+        {
+          "name": "main",
+          "line": 798
+        },
+        {
+          "name": "analyze",
+          "line": 430
+        },
+        {
+          "name": "index",
+          "line": 733
+        },
+        {
+          "name": "analyze_form",
+          "line": 744
+        },
+        {
+          "name": "analyze_api",
+          "line": 759
+        },
+        {
+          "name": "health",
+          "line": 773
+        }
+      ]
+    }
+  ]
+}

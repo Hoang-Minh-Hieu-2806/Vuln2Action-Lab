@@ -1,0 +1,28 @@
+{
+  "repo": "Hoang-Minh-Hieu-2806/Vuln2Action-Lab",
+  "commit": "73cc7e6fd26a8173082ce1390f9d3850d9853f73",
+  "run_id": 50081811873,
+  "run_number": 81,
+  "name": "CI",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "Python 3.12",
+      "conclusion": "success",
+      "successful_steps": ["Lint", "Compile modules", "Run tests", "Run CLI smoke tests", "Run retrieval evaluation", "Build distribution"]
+    },
+    {
+      "name": "Python 3.11",
+      "conclusion": "success",
+      "successful_steps": ["Lint", "Compile modules", "Run tests", "Run CLI smoke tests", "Run retrieval evaluation", "Build distribution"]
+    },
+    {
+      "name": "Docker lab integration",
+      "conclusion": "success",
+      "successful_steps": ["Run isolated Docker lab tests", "Tear down lab containers"]
+    }
+  ],
+  "source": "GitHub Actions read-only connector query for commit SHA and workflow run jobs",
+  "scope_note": "Remote CI evidence. This D.3 phase did not run Docker locally."
+}

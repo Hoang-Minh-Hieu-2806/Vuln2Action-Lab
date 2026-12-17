@@ -1,0 +1,1 @@
+PASS: checked 27 UTF-8 report/evidence files; no trailing whitespace.

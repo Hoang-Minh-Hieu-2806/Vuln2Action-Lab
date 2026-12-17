@@ -1,0 +1,51 @@
+{
+  "timestamp": "2026-12-17T15:57:49.265116+00:00",
+  "catalogs": [
+    {
+      "path": "data/raw/capec/capec_latest.xml",
+      "sha256": "70279a2dff0cb0ad79e546adb07828335a704ad5210e047e09e986172fc9e34d",
+      "bytes": 3849998,
+      "attributes": {
+        "Name": "CAPEC",
+        "Version": "3.9",
+        "Date": "2023-01-24",
+        "{http://www.w3.org/2001/XMLSchema-instance}schemaLocation": "http://capec.mitre.org/capec-3 http://capec.mitre.org/data/xsd/ap_schema_v3.5.xsd"
+      },
+      "entry_count": 615
+    },
+    {
+      "path": "data/raw/cwe/cwec_latest.xml",
+      "sha256": "47165a9593def89c69b9ef50c34d99ac68db55df8373613e85e9cc9ceecefb1d",
+      "bytes": 19105731,
+      "attributes": {
+        "Name": "CWE",
+        "Version": "5.0",
+        "Date": "2026-10-28",
+        "{http://www.w3.org/2001/XMLSchema-instance}schemaLocation": "http://cwe.mitre.org/cwe-8 http://cwe.mitre.org/data/xsd/cwe_schema_v8.0.xsd"
+      },
+      "entry_count": 984
+    }
+  ],
+  "retrieval_case_count": 9,
+  "slice_benchmark_case": {
+    "case_id": "RET-006",
+    "cve_id": "CVE-2021-41773",
+    "relevant": [
+      "CWE-22"
+    ]
+  },
+  "capec126": {
+    "attributes": {
+      "ID": "126",
+      "Name": "Path Traversal",
+      "Abstraction": "Standard",
+      "Status": "Draft"
+    },
+    "related_weaknesses": [
+      {
+        "CWE_ID": "22"
+      }
+    ]
+  },
+  "lab_status": "No compatible real-CVE lab observed; proposal only"
+}
