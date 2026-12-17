@@ -7,8 +7,10 @@ from tests.unit.test_shared_capec_service import CAPEC_XML, CWE_XML
 from vuln2action.mapping.shared_capec import SharedCapecService
 
 
-@pytest.mark.parametrize("cwe", ["", "<bad", "<wrong><Weakness ID='89'/></wrong>",
-                               CWE_XML.replace('ID="20"', 'ID="bad"')])
+@pytest.mark.parametrize(
+    "cwe",
+    ["", "<bad", "<wrong><Weakness ID='89'/></wrong>", CWE_XML.replace('ID="20"', 'ID="bad"')],
+)
 def test_invalid_cwe_catalog_is_not_silently_accepted(tmp_path, cwe):
     with pytest.raises(ValueError):
         load(tmp_path, cwe=cwe)
@@ -39,11 +41,14 @@ def test_unexpected_scorer_failure_is_not_silenced(tmp_path, monkeypatch):
 
 def test_display_metadata_cannot_change_canonical_ranking(tmp_path):
     catalog = load(tmp_path)
-    overlay = {cid: record.model_copy(update={"name": "unrelated", "description": "other"})
-               for cid, record in catalog.capec_records.items()}
+    overlay = {
+        cid: record.model_copy(update={"name": "unrelated", "description": "other"})
+        for cid, record in catalog.capec_records.items()
+    }
     canonical = SharedCapecService(catalog)
     displayed = SharedCapecService(catalog, overlay)
     from vuln2action.mapping.shared_capec import RANKING_METHODS
+
     for method in RANKING_METHODS:
         a = canonical.select_for_cwes(["CWE-89"], "SQL injection", method=method)
         b = displayed.select_for_cwes(["CWE-89"], "SQL injection", method=method)

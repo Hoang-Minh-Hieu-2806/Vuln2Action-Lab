@@ -33,7 +33,8 @@ def analyze_resolved_cve(cve_id: str, http_request: Request) -> dict[str, object
         backend=settings.retrieval.default_backend,
         capec_method=(
             http_request.app.state.capec_ranking_method
-            if http_request.app.state.capec_service is not None else ""
+            if http_request.app.state.capec_service is not None
+            else ""
         ),
         capec_service=http_request.app.state.capec_service,
     )
@@ -96,8 +97,11 @@ def analyze_resolved_cve(cve_id: str, http_request: Request) -> dict[str, object
             "cwe_ids": resolution.cve.cwe,
         },
         "capec_mapping": capec_mapping,
-        "capec_selection": outcome.capec_selection or {
-            "status": "SOURCE_UNAVAILABLE" if http_request.app.state.capec_service_error else "MAPPING_UNAVAILABLE",
+        "capec_selection": outcome.capec_selection
+        or {
+            "status": "SOURCE_UNAVAILABLE"
+            if http_request.app.state.capec_service_error
+            else "MAPPING_UNAVAILABLE",
             "message": "Canonical CAPEC XML relationship source is unavailable.",
             "ranking_method": http_request.app.state.capec_ranking_method,
             "candidate_count": 0,
@@ -122,7 +126,8 @@ def analyze(request: CveRecord, http_request: Request) -> AnalysisResponse:
         backend=settings.retrieval.default_backend,
         capec_method=(
             http_request.app.state.capec_ranking_method
-            if http_request.app.state.capec_service is not None else ""
+            if http_request.app.state.capec_service is not None
+            else ""
         ),
         capec_service=http_request.app.state.capec_service,
     )

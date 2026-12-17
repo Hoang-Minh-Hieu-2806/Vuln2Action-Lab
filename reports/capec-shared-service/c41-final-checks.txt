@@ -1,53 +1,34 @@
-$ python -m ruff check src/vuln2action/mapping/shared_capec.py src/vuln2action/pipeline/analyze.py src/vuln2action/connectors/cve_resolution.py api/main.py api/routes/analysis.py gui/app.py tests/unit/test_capec_closure.py tests/unit/test_capec_data_integrity.py tests/unit/test_capec_legacy_frozen.py tests/unit/test_capec_shared_api_contract.py tests/unit/test_shared_capec_service.py tests/unit/test_gui.py reports/capec-shared-service/c41-freeze-legacy.py reports/capec-shared-service/c41-run-regression.py reports/capec-shared-service/c41-verify-manifest.py
-All checks passed!
+﻿C.4.1 CI follow-up verification (Python 3.13.2, Windows local workspace)
 
-exit_code=0
+python -m ruff check src api scripts tests evaluation
+Result: All checks passed!
 
-$ git diff --check
+python -m ruff format --check src api scripts tests evaluation
+Result: 205 files already formatted
 
-exit_code=0
+python -m compileall -q src/vuln2action api scripts tests evaluation
+Result: exit 0
 
-$ git branch --show-current
-main
+python -m pytest -q
+Result: 717 passed, 6 skipped, 0 failed (87.32s)
 
-exit_code=0
+vuln2action --list-samples
+Result: 3 samples listed
 
-$ git rev-parse HEAD
-407dc05f692b990e7067f94cdfd6cfe00050ae36
+vuln2action --sample CVE-2024-0001 --json-only; assert result.status == SIMULATED
+Result: passed (JSON decoded in a Python subprocess to avoid PowerShell redirection encoding)
 
-exit_code=0
+python scripts/run_evaluation.py --stage retrieval --json-only
+Assertions: keyword/tfidf/semantic present; tfidf and semantic precision > 0
+Result: passed
 
-$ git status --short
- M api/main.py
- M api/routes/analysis.py
- M gui/app.py
- M src/vuln2action/connectors/cve_resolution.py
- M src/vuln2action/pipeline/analyze.py
- M tests/unit/test_gui.py
-?? .tmp/
-?? reports/capec-ranking-evaluation/results-final/
-?? reports/capec-ranking-evaluation/results-run1.json
-?? reports/capec-ranking-evaluation/results-run2.json
-?? reports/capec-ranking-evaluation/results/
-?? reports/capec-shared-service/
-?? reports/gui-ux-audit/
-?? src/vuln2action/mapping/shared_capec.py
-?? tests/fixtures/capec_c41_legacy.json
-?? tests/unit/test_capec_closure.py
-?? tests/unit/test_capec_data_integrity.py
-?? tests/unit/test_capec_legacy_frozen.py
-?? tests/unit/test_capec_shared_api_contract.py
-?? tests/unit/test_shared_capec_service.py
+python -m build --outdir .tmp/ci-followup/dist
+Result: built sdist and wheel
 
-exit_code=0
+python -X utf8 reports/capec-shared-service/c41-verify-manifest.py
+Result: 53 C.4.1 hashes, 2 dataset hashes, 887 untouched pre-existing files, 6 pinned legacy source hashes verified; 2 historical manifest drifts retained
 
-$ git diff --stat
- api/main.py                                  |  25 +++
- api/routes/analysis.py                       |  53 ++++++-
- gui/app.py                                   | 220 +++++++++++++--------------
- src/vuln2action/connectors/cve_resolution.py |   9 +-
- src/vuln2action/pipeline/analyze.py          |  90 ++++++++---
- tests/unit/test_gui.py                       |  14 +-
- 6 files changed, 263 insertions(+), 148 deletions(-)
+git diff --cached --check
+Result: passed
 
-exit_code=0
+No Docker job, exploit, PoC, external API or real model inference was run.

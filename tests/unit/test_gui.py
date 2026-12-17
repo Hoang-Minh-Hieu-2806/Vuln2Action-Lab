@@ -46,11 +46,12 @@ def _build_dataset(root: Path) -> tuple[Path, Path]:
     write_json(root / "capec.json", [capec.model_dump(mode="json")])
     # GUI flow tests need a matching canonical source, not unrelated live XML.
     (root / "capec.xml").write_text(
-        '<Attack_Pattern_Catalog><Attack_Patterns>'
+        "<Attack_Pattern_Catalog><Attack_Patterns>"
         '<Attack_Pattern ID="66" Name="SQL Injection"><Description>'
-        'An attacker manipulates SQL queries.</Description><Related_Weaknesses>'
+        "An attacker manipulates SQL queries.</Description><Related_Weaknesses>"
         '<Related_Weakness CWE_ID="89"/></Related_Weaknesses></Attack_Pattern>'
-        '</Attack_Patterns></Attack_Pattern_Catalog>', encoding="utf-8",
+        "</Attack_Patterns></Attack_Pattern_Catalog>",
+        encoding="utf-8",
     )
     write_jsonl(
         root / "cve_capec_candidates.jsonl",
@@ -210,9 +211,7 @@ def test_real_cve_capec_mapping_is_indirect_and_uses_cwe_catalog_relations(
     )
     client = app.test_client()
 
-    log4shell = client.get(
-        "/api/analyze?cve_id=CVE-2021-44228"
-    ).get_json()
+    log4shell = client.get("/api/analyze?cve_id=CVE-2021-44228").get_json()
     struts = client.get("/api/analyze?cve_id=CVE-2017-5638").get_json()
     shellshock = client.get("/api/analyze?cve_id=CVE-2014-6271").get_json()
 

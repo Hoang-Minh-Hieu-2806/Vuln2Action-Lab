@@ -27,6 +27,7 @@ def clients(tmp_path_factory, request):
         import os
         import socket
         import subprocess
+
         network = Mock(side_effect=AssertionError("External network forbidden"))
         execution = Mock(side_effect=AssertionError("Process execution forbidden"))
         original_connect = socket.socket.connect
@@ -56,11 +57,13 @@ def clients(tmp_path_factory, request):
         patch.setattr(builtins, "__import__", guarded_import)
         pipeline = importlib.import_module("vuln2action.pipeline.analyze")
         from vuln2action.generation.rule_based import RuleBasedGenerator
+
         injected_generator = RuleBasedGenerator()
         patch.setattr(pipeline, "get_generator", lambda _: injected_generator)
         patch.setattr(pipeline, "build_contexts_for_cve", lambda *a, **kw: [])
         from api.main import create_app as create_fastapi_app
         from gui.app import create_app as create_flask_app
+
         root = Path(__file__).resolve().parents[2]
         flask_app = create_flask_app(
             root / "data" / "processed" / "reproduction",
@@ -94,7 +97,9 @@ def test_flask_fastapi_share_candidates_ranking_and_source(clients, cve_id):
     fastapi_response = fastapi_client.get(f"/analysis/resolve/{cve_id}")
     assert flask_response.status_code == fastapi_response.status_code
     if flask_response.status_code != 200:
-        assert flask_response.get_json()["error_code"] == fastapi_response.json()["detail"]["status"]
+        assert (
+            flask_response.get_json()["error_code"] == fastapi_response.json()["detail"]["status"]
+        )
         return
 
     flask_payload = flask_response.get_json()
@@ -103,20 +108,38 @@ def test_flask_fastapi_share_candidates_ranking_and_source(clients, cve_id):
         assert not Path(payload["resolution"]["source_uri"]).is_absolute()
     flask_selection = flask_payload["capec_selection"]
     fastapi_selection = fastapi_payload["capec_selection"]
-    assert flask_selection["ranking_method"] == fastapi_selection["ranking_method"] == fastapi_client.app.state.capec_ranking_method
+    assert (
+        flask_selection["ranking_method"]
+        == fastapi_selection["ranking_method"]
+        == fastapi_client.app.state.capec_ranking_method
+    )
     assert flask_selection["candidate_count"] == fastapi_selection["candidate_count"]
     assert [row["capec_id"] for row in flask_selection["results"]] == [
         row["capec_id"] for row in fastapi_selection["results"]
     ]
-    assert flask_selection["source_provenance"]["source_sha256"] == fastapi_selection[
-        "source_provenance"
-    ]["source_sha256"]
+    assert (
+        flask_selection["source_provenance"]["source_sha256"]
+        == fastapi_selection["source_provenance"]["source_sha256"]
+    )
     assert flask_selection["status"] == fastapi_selection["status"]
-    required = {"status", "message", "ranking_method", "candidate_count", "results",
-                "source_provenance", "warnings", "limitations"}
+    required = {
+        "status",
+        "message",
+        "ranking_method",
+        "candidate_count",
+        "results",
+        "source_provenance",
+        "warnings",
+        "limitations",
+    }
     assert required <= flask_selection.keys()
     assert required <= fastapi_selection.keys()
-    assert {"candidates", "generation_status", "capec_mapping", "weakness_mapping"} <= flask_payload.keys()
+    assert {
+        "candidates",
+        "generation_status",
+        "capec_mapping",
+        "weakness_mapping",
+    } <= flask_payload.keys()
     assert {"workflow", "contexts", "capec_mapping", "cwe_mapping"} <= fastapi_payload.keys()
     for a, b in zip(flask_selection["results"], fastapi_selection["results"], strict=True):
         assert a["score"] == pytest.approx(b["score"], abs=1e-12)
@@ -173,8 +196,9 @@ def test_both_apis_report_unavailable_source(clients, monkeypatch, tmp_path, fai
         raise failure("private path must not reach response")
 
     monkeypatch.setattr(RelationshipCatalog, "load", fail)
-    flask = flask_factory(checkpoint_path=tmp_path / "missing", enable_nvd_lookup=False,
-                          enable_generation=False).test_client()
+    flask = flask_factory(
+        checkpoint_path=tmp_path / "missing", enable_nvd_lookup=False, enable_generation=False
+    ).test_client()
     fastapi = TestClient(fastapi_factory())
     a = flask.get("/api/analyze?cve_id=CVE-2021-44228").get_json()
     b = fastapi.get("/analysis/resolve/CVE-2021-44228").json()
@@ -184,8 +208,10 @@ def test_both_apis_report_unavailable_source(clients, monkeypatch, tmp_path, fai
     assert "private path" not in str(a["capec_selection"])
     assert "private path" not in str(b["capec_selection"])
     assert a["capec_mapping"]["status"] == b["capec_mapping"]["status"] == "SOURCE_UNAVAILABLE"
-    posted = fastapi.post("/analysis", json={"cve_id": "CVE-2024-0001",
-                                           "description": "SQL injection", "cwe": ["CWE-89"]})
+    posted = fastapi.post(
+        "/analysis",
+        json={"cve_id": "CVE-2024-0001", "description": "SQL injection", "cwe": ["CWE-89"]},
+    )
     assert posted.status_code == 200
     assert posted.json()["capec_selection"]["status"] == "SOURCE_UNAVAILABLE"
     assert posted.json()["capec"] is None
@@ -213,6 +239,7 @@ def test_different_method_ids_preserve_pool_without_requiring_equal_scores(clien
     service = flask.application.config["CAPEC_SERVICE"]
     api_service = fastapi.app.state.capec_service
     from vuln2action.mapping.shared_capec import RANKING_METHODS
+
     for method in RANKING_METHODS:
         a = service.select_for_cwes(["CWE-89"], "SQL injection", method=method)
         other = RANKING_METHODS[(RANKING_METHODS.index(method) + 1) % len(RANKING_METHODS)]
@@ -224,15 +251,27 @@ def test_different_method_ids_preserve_pool_without_requiring_equal_scores(clien
 @pytest.fixture(scope="module")
 def different_method_flask(clients):
     from gui.app import create_app
+
     method = clients[1].app.state.capec_ranking_method
     other = RANKING_METHODS[(RANKING_METHODS.index(method) + 1) % len(RANKING_METHODS)]
-    return create_app(capec_ranking_method=other, enable_generation=False,
-                      enable_nvd_lookup=False).test_client()
+    return create_app(
+        capec_ranking_method=other, enable_generation=False, enable_nvd_lookup=False
+    ).test_client()
 
 
-@pytest.mark.parametrize("cve_id", ["CVE-2021-44228", "CVE-2017-5638", "CVE-2014-6271",
-                                   "CVE-2022-22965", "CVE-2099-12345", "CVE-2024-0001",
-                                   "CVE-2024-0002", "CVE-2024-0003"])
+@pytest.mark.parametrize(
+    "cve_id",
+    [
+        "CVE-2021-44228",
+        "CVE-2017-5638",
+        "CVE-2014-6271",
+        "CVE-2022-22965",
+        "CVE-2099-12345",
+        "CVE-2024-0001",
+        "CVE-2024-0002",
+        "CVE-2024-0003",
+    ],
+)
 def test_cross_api_different_methods(clients, different_method_flask, cve_id):
     a = different_method_flask.get(f"/api/analyze?cve_id={cve_id}")
     b = clients[1].get(f"/analysis/resolve/{cve_id}")
@@ -247,12 +286,14 @@ def test_cross_api_different_methods(clients, different_method_flask, cve_id):
     assert left["source_provenance"] == right["source_provenance"]
 
 
-@pytest.mark.parametrize("cwes, description", [([], "SQL injection"), (["CWE-99999"], "odd"),
-                                               (["CWE-89"], "")])
+@pytest.mark.parametrize(
+    "cwes, description", [([], "SQL injection"), (["CWE-99999"], "odd"), (["CWE-89"], "")]
+)
 def test_post_missing_data_contract(clients, cwes, description):
     _, fastapi = clients
-    response = fastapi.post("/analysis", json={"cve_id": "CVE-2024-0001",
-                                              "description": description, "cwe": cwes})
+    response = fastapi.post(
+        "/analysis", json={"cve_id": "CVE-2024-0001", "description": description, "cwe": cwes}
+    )
     if not description:
         assert response.status_code == 422  # Preserve CveRecord's existing validation.
         return

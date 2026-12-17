@@ -6,7 +6,7 @@ Verdict: **COMPLETE within the explicit compatibility contract in report 14**. R
 
 Branch `main`; HEAD `407dc05f692b990e7067f94cdfd6cfe00050ae36`. Initial tracked changes: api/main.py, api/routes/analysis.py, gui/app.py, src/vuln2action/pipeline/analyze.py, tests/unit/test_gui.py; 227 insertions / 145 deletions. Untracked C.3 evaluation outputs, C.4 reports/service/tests and D.0 GUI audit existed before this phase. `c41-validation-baseline.json` retains exact status, diff stat/name list, untracked paths and 910 file hashes. The supplied workspace root was the repository's parent; pre-flight was then run in Vuln2Action-Lab. No branch/HEAD change, reset, clean, stash, restore, commit or push occurred.
 
-Existing C.4 manifest/audit were PARTIAL. The service and cross-API test hashes already differed from that historical manifest at pre-flight. The additive phase_c41 section records those two differences rather than rewriting old entries. Old reports 00–13 and C.2/C.3/D.0 reports remain byte-identical. Preservation verification excludes only the ten explicitly remediated pre-existing files and the additive manifest itself; ignored model/checkpoint directories are outside the 910-file inventory and were not written.
+Existing C.4 manifest/audit were PARTIAL. The service and cross-API test hashes already differed from that historical manifest at pre-flight. The additive phase_c41 section records those two differences rather than rewriting old entries. Old reports 00–13 and C.2/C.3/D.0 reports remain byte-identical. Preservation verification excludes the 20 C.4.1 or format-only files in this commit, six tracked concurrent GUI/document edits recorded by hash, and the additive manifest itself; ignored model/checkpoint directories are outside the 910-file inventory and were not written.
 
 ## Implemented
 
@@ -26,6 +26,16 @@ Existing C.4 manifest/audit were PARTIAL. The service and cross-API test hashes 
 | Total final tests | 303 | 0 | 0 | 0 | 4 | disjoint test-file scopes |
 
 The 234 tests include 100 cross-API cases (four explicit discoverable-checkpoint isolation tests), 84 frozen-reference cases, 9 shared-service cases, 33 closure cases and 8 integrity cases. Four Word2Vec tests were deselected to avoid model training/imports. Ruff on all changed Python and retained validation scripts, git diff --check, and manifest/preservation verification were actually run; terminal evidence is retained alongside these reports.
+
+## CI lint follow-up
+
+GitHub Actions run [#68](https://github.com/Hoang-Minh-Hieu-2806/Vuln2Action-Lab/actions/runs/49797884115) for the pre-C.4.1 commit already failed Ruff 0.17.3 formatting on 11 repository files. Run [#74](https://github.com/Hoang-Minh-Hieu-2806/Vuln2Action-Lab/actions/runs/49998917146) failed on 18 files: the same baseline formatting backlog plus C.4.1 files. Both Python 3.11 and 3.12 jobs stopped before tests/build. C.4.1 added 7 formatting failures.
+
+The follow-up commit applies Ruff 0.17.3 formatting to all 18 affected tracked files. Local repository-wide `ruff check src api scripts tests evaluation` and `ruff format --check src api scripts tests evaluation` both pass (205 files formatted). The workspace also contained an untracked GUI-remediation test, which was formatted locally; it is excluded from the CI-fix commit. The two tracked GUI tests had concurrent uncommitted behavioral edits, so the commit stages only their formatted HEAD versions and leaves those edits unstaged. Manifest verification hashes the index snapshot for committed files and records concurrent worktree hashes separately.
+
+The formatter changes are behavior-neutral. The full suite exposed a separate candidate contract regression: TF-IDF had placed its ranked list in `CapecMapping.candidates`, while the legacy Word2Vec path returned a method-independent candidate pool. The resolver now fills that field from the shared canonical relationship index, preserving stable pool order across rankers. The existing Word2Vec pool regression passes.
+
+Local checks after remediation: **717 passed, 6 skipped, 0 failed**; Ruff check and format passed; compileall, CLI sample smoke, retrieval evaluation smoke and package build passed. GitHub Actions will run the full CI after the follow-up push; its result will be reported separately.
 
 Commands from repository root (use a fresh basetemp directory on repeat):
 

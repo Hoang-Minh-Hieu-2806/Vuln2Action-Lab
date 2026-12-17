@@ -50,8 +50,9 @@ def _resolve_capec_full(
         if method == "word2vec":
             try:
                 index = default_capec_index()
-                mapping = map_cve_to_capec(cve.cve_id, cve.description, cve.cwe,
-                                           method=method, index=index)
+                mapping = map_cve_to_capec(
+                    cve.cve_id, cve.description, cve.cwe, method=method, index=index
+                )
             except (FileNotFoundError, RuntimeError) as exc:
                 return None, str(exc), None
             return (mapping, "", None) if mapping else (None, "no CAPEC candidates", None)
@@ -66,18 +67,14 @@ def _resolve_capec_full(
     chosen = selection.results[0]
     if selected_method != "direct_relationship" and float(chosen["score"]) <= 0.0:
         return None, "no positive description similarity was found", payload
-    old_method = (
-        "tfidf"
-        if method in {"tfidf", "fastapi_tfidf_legacy"}
-        else selected_method
-    )
+    old_method = "tfidf" if method in {"tfidf", "fastapi_tfidf_legacy"} else selected_method
     mapping = CapecMapping(
         cve_id=cve.cve_id,
         method=old_method,
         source=str(selection.source_provenance.get("source_path", "")),
         capec_id=str(chosen["capec_id"]),
         score=float(chosen["score"]),
-        candidates=[str(row["capec_id"]) for row in selection.results],
+        candidates=active_service.fastapi_index.candidates_for_cwes(cve.cwe),
         ranked=ranked,
     )
     return mapping, "", payload

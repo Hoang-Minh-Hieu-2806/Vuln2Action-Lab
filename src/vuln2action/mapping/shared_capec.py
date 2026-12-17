@@ -124,24 +124,30 @@ class RelationshipCatalog:
                     duplicates += 1
                     continue
                 seen.add(pair)
-                edges.append(CapecRelationship(
-                    cwe_id=cwe_id,
-                    capec_id=capec_id,
-                    source_record=f"Attack_Pattern:{attack.get('ID')}",
-                ))
+                edges.append(
+                    CapecRelationship(
+                        cwe_id=cwe_id,
+                        capec_id=capec_id,
+                        source_record=f"Attack_Pattern:{attack.get('ID')}",
+                    )
+                )
                 prior = records[capec_id]
                 if cwe_id not in prior.related_cwe_ids:
-                    records[capec_id] = prior.model_copy(update={
-                        "related_cwe_ids": [*prior.related_cwe_ids, cwe_id],
-                    })
+                    records[capec_id] = prior.model_copy(
+                        update={
+                            "related_cwe_ids": [*prior.related_cwe_ids, cwe_id],
+                        }
+                    )
             # Status is stored separately as dynamic metadata to preserve the
             # existing CapecRecord contract and its serialized datasets.
             statuses.setdefault(capec_id, status)
         if not records:
             raise ValueError("Empty CAPEC catalog")
         cwe_ids: set[str] = set()
-        cwe_source = Path(cwe_catalog_path) if cwe_catalog_path else repo_path(
-            "data", "raw", "cwe", "cwec_latest.xml"
+        cwe_source = (
+            Path(cwe_catalog_path)
+            if cwe_catalog_path
+            else repo_path("data", "raw", "cwe", "cwec_latest.xml")
         )
         cwe_raw = cwe_source.read_bytes() if cwe_source.is_file() else b""
         if cwe_source.is_file() and not cwe_raw:
@@ -250,23 +256,30 @@ class SharedCapecService:
             for capec_id, display in display_records.items():
                 canonical = self.records.get(capec_id)
                 if canonical:
-                    self.records[capec_id] = canonical.model_copy(update={
-                        "execution_flow": display.execution_flow,
-                    })
+                    self.records[capec_id] = canonical.model_copy(
+                        update={
+                            "execution_flow": display.execution_flow,
+                        }
+                    )
         by_cwe: dict[str, set[str]] = defaultdict(set)
         edges_by_capec: dict[str, set[str]] = defaultdict(set)
         for edge in catalog.relationships:
             by_cwe[edge.cwe_id].add(edge.capec_id)
             edges_by_capec[edge.capec_id].add(edge.cwe_id)
-        self.by_cwe = {key: tuple(sorted(value, key=_capec_sort_key)) for key, value in by_cwe.items()}
+        self.by_cwe = {
+            key: tuple(sorted(value, key=_capec_sort_key)) for key, value in by_cwe.items()
+        }
         self.edges_by_capec = edges_by_capec
         self.fastapi_index = build_capec_index(
-            [CapecDocument(
-                capec_id=key,
-                name=" ".join(record.name.split()),
-                description=record.description,
-                cwe_ids=record.related_cwe_ids,
-            ) for key, record in self.records.items()],
+            [
+                CapecDocument(
+                    capec_id=key,
+                    name=" ".join(record.name.split()),
+                    description=record.description,
+                    cwe_ids=record.related_cwe_ids,
+                )
+                for key, record in self.records.items()
+            ],
             source=catalog.source_path,
         )
         try:
@@ -303,7 +316,8 @@ class SharedCapecService:
             candidate_ids = sorted(self.records, key=_capec_sort_key)
         if policy == "exclude_deprecated_obsolete":
             candidate_ids = [
-                cid for cid in candidate_ids
+                cid
+                for cid in candidate_ids
                 if self.status_for(cid).lower() not in {"deprecated", "obsolete"}
             ]
         scores = self._scores(method, description, normalized, candidate_ids)
@@ -317,8 +331,10 @@ class SharedCapecService:
             if top_k < 0:
                 raise ValueError("top_k must be non-negative")
             ranked = ranked[:top_k]
-        results = tuple(self._result(cid, idx, scores.get(cid, 0.0), method, normalized)
-                        for idx, cid in enumerate(ranked, start=1))
+        results = tuple(
+            self._result(cid, idx, scores.get(cid, 0.0), method, normalized)
+            for idx, cid in enumerate(ranked, start=1)
+        )
         warnings = []
         if nonfinite:
             warnings.append(f"Nonfinite ranking scores replaced with zero: {sorted(nonfinite)}")
@@ -333,8 +349,11 @@ class SharedCapecService:
             warnings.append(f"CAPEC status policy applied: {policy}")
         return CapecSelection(
             status="AVAILABLE" if candidate_ids else "MAPPING_UNAVAILABLE",
-            message=("CWE-linked CAPEC candidates ranked." if candidate_ids
-                     else "No CWE-to-CAPEC relationship candidates are available."),
+            message=(
+                "CWE-linked CAPEC candidates ranked."
+                if candidate_ids
+                else "No CWE-to-CAPEC relationship candidates are available."
+            ),
             ranking_method=method,
             candidate_count=len(candidate_ids),
             results=results,
@@ -345,7 +364,9 @@ class SharedCapecService:
     def status_for(self, capec_id: str) -> str:
         return self.catalog.capec_statuses.get(capec_id, "UNKNOWN")
 
-    def _scores(self, method: str, description: str, cwes: list[str], ids: list[str]) -> dict[str, float]:
+    def _scores(
+        self, method: str, description: str, cwes: list[str], ids: list[str]
+    ) -> dict[str, float]:
         if method == "direct_relationship":
             return {cid: 0.0 for cid in ids}
         if not ids:
@@ -354,7 +375,9 @@ class SharedCapecService:
             if method == "flask_tfidf_legacy":
                 return self.flask_selector.scores(description, ids) if self.flask_selector else {}
             if method == "fastapi_tfidf_legacy":
-                return dict(rank_candidates(description, cwes, method="tfidf", index=self.fastapi_index))
+                return dict(
+                    rank_candidates(description, cwes, method="tfidf", index=self.fastapi_index)
+                )
             return self._unified.scores(description, ids)
         except ValueError as exc:
             if "empty vocabulary" not in str(exc):
@@ -363,7 +386,9 @@ class SharedCapecService:
             # candidates deterministically with neutral scores.
             return {cid: 0.0 for cid in ids}
 
-    def _result(self, capec_id: str, rank: int, score: float, method: str, cwes: list[str]) -> dict[str, Any]:
+    def _result(
+        self, capec_id: str, rank: int, score: float, method: str, cwes: list[str]
+    ) -> dict[str, Any]:
         record = self.records[capec_id]
         related = sorted(self.edges_by_capec[capec_id] & set(cwes))
         safe_score = float(score) if math.isfinite(float(score)) else 0.0
@@ -407,17 +432,32 @@ class _UnifiedTfidf:
         self.matrix = None
         try:
             from sklearn.feature_extraction.text import TfidfVectorizer
-            docs = [_normalize_unified(f"{cid} {records[cid].name} {records[cid].description}") for cid in self.ids]
-            vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, stop_words=sorted(STOPWORDS), token_pattern=r"(?u)\b\w+\b")
+
+            docs = [
+                _normalize_unified(f"{cid} {records[cid].name} {records[cid].description}")
+                for cid in self.ids
+            ]
+            vectorizer = TfidfVectorizer(
+                ngram_range=(1, 2),
+                sublinear_tf=True,
+                stop_words=sorted(STOPWORDS),
+                token_pattern=r"(?u)\b\w+\b",
+            )
             self.matrix = vectorizer.fit_transform(docs)
             self.vectorizer = vectorizer
         except ValueError:
             pass
 
     def scores(self, query: str, candidate_ids: list[str]) -> dict[str, float]:
-        if not self.vectorizer or self.matrix is None or not candidate_ids or not tokenize(_normalize_unified(query)):
+        if (
+            not self.vectorizer
+            or self.matrix is None
+            or not candidate_ids
+            or not tokenize(_normalize_unified(query))
+        ):
             return {cid: 0.0 for cid in candidate_ids}
         from sklearn.metrics.pairwise import cosine_similarity
+
         by_id = {cid: index for index, cid in enumerate(self.ids)}
         query_vec = self.vectorizer.transform([_normalize_unified(query)])
         vals = cosine_similarity(query_vec, self.matrix[[by_id[cid] for cid in candidate_ids]])[0]
@@ -439,7 +479,6 @@ def _method_tie_key(method: str, capec_id: str) -> tuple[int, str] | str:
     # FastAPI's existing `_rank` broke equal scores lexically; the Flask
     # selector used numeric CAPEC ordering. Preserve that difference explicitly.
     return capec_id if method == "fastapi_tfidf_legacy" else _capec_sort_key(capec_id)
-
 
 
 def _normalize_unified(text: str) -> str:

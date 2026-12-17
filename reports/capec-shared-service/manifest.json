@@ -154,7 +154,7 @@
   ],
   "phase_c41": {
     "phase": "C.4.1 Shared CAPEC Service Validation Closure",
-    "generated_at": "2026-12-17T07:13:01.967028+00:00",
+    "generated_at": "2026-12-17T07:39:53.399769+00:00",
     "verdict": "COMPLETE",
     "compatibility_contract": "reports/capec-shared-service/14-legacy-ranker-equivalence.md",
     "ranking_policy": "UNDECIDED",
@@ -167,15 +167,30 @@
       "api/main.py",
       "api/routes/analysis.py",
       "gui/app.py",
+      "scripts/build_exploitdb_mappings.py",
       "src/vuln2action/connectors/cve_resolution.py",
+      "src/vuln2action/exploitdb/aggregate.py",
+      "src/vuln2action/exploitdb/direct.py",
+      "src/vuln2action/exploitdb/semantic.py",
       "src/vuln2action/mapping/shared_capec.py",
       "src/vuln2action/pipeline/analyze.py",
       "tests/unit/test_capec_closure.py",
+      "tests/unit/test_capec_data_integrity.py",
+      "tests/unit/test_capec_legacy_frozen.py",
       "tests/unit/test_capec_shared_api_contract.py",
+      "tests/unit/test_cve_resolution.py",
+      "tests/unit/test_exploitdb_api.py",
+      "tests/unit/test_exploitdb_gui_integration.py",
+      "tests/unit/test_exploitdb_integration.py",
       "tests/unit/test_gui.py",
       "tests/unit/test_shared_capec_service.py"
     ],
     "excluded_concurrent_changes": [
+      {
+        "path": "README.md",
+        "sha256_at_commit_preparation": "bfb95bfb1e19c2278f7a2a1e4d6d06c31c80d262aeea4ec9567a462cd29f7bf6",
+        "included_in_commit": false
+      },
       {
         "path": "docs/gui-report-vi.md",
         "sha256_at_commit_preparation": "9019a290b4a3e75c76a383fafe644069da70ddeee9c555ee2b9cfc8c8812792a",
@@ -188,7 +203,17 @@
       },
       {
         "path": "gui/templates/index.html",
-        "sha256_at_commit_preparation": "e63f40b9985313e8c84b6428a93d1f7f610d307da02b2fdab0240bd2835bfda6",
+        "sha256_at_commit_preparation": "9d3354bc2a1fa96e91eabd341396284d1ee548472e15605ee6ffe93af9374393",
+        "included_in_commit": false
+      },
+      {
+        "path": "tests/unit/test_gui.py",
+        "sha256_at_commit_preparation": "442d31b708a66c68d53fd8ae55cc33930fcb756db1816374ceee4a2227b46ba5",
+        "included_in_commit": false
+      },
+      {
+        "path": "tests/unit/test_exploitdb_gui_integration.py",
+        "sha256_at_commit_preparation": "a717a76474973a532c9c0eaefbc72907f1743eba97d64cf1ae91922082522ae3",
         "included_in_commit": false
       }
     ],
@@ -218,6 +243,22 @@
         "errors": 0,
         "skipped": 0,
         "deselected": 4
+      },
+      "ci_followup": {
+        "full_suite": {
+          "passed": 717,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 6,
+          "deselected": 0
+        },
+        "compileall": "passed",
+        "cli_samples": "passed (3 listed)",
+        "cli_sample_analysis": "passed",
+        "retrieval_evaluation": "passed",
+        "package_build": "passed (sdist and wheel)",
+        "ruff_check": "passed",
+        "ruff_format": "passed"
       }
     },
     "runtime_scope": "in-process Flask/FastAPI requests; offline local snapshots; explicit T5 isolation",
@@ -232,71 +273,71 @@
     "files": [
       {
         "path": "api/main.py",
-        "sha256": "29282d0f97972b7c62fb597e089789b4ec671129897dc040c90a722cd0118b44"
+        "sha256": "71fc0781ce5ec23aab86e8f29346233d5ae8cae7021714baa766f41864a73dfc"
       },
       {
         "path": "api/routes/analysis.py",
-        "sha256": "a0f5cc6be9d0feda3057368e441f9a408703e2aaaafb62d9f737d17b3fc275ab"
+        "sha256": "b8a0f46aa87105b9bf04a412faffbe3588f72021861103f25a9c92c6ebfa46d8"
       },
       {
         "path": "gui/app.py",
-        "sha256": "14b272bb29ab6891cecc175c7283847fcd744a4f194a5284b47e667f325d2cd7"
+        "sha256": "bc428fdf14c82b24f5271d5c62901a12b7a880ce0512b73aa8bd533b9482aa6a"
       },
       {
         "path": "reports/capec-shared-service/00-preflight.md",
-        "sha256": "b189955bcd511d86c86bdccf44b21a33cd02e30343ff325042a20dcee1f870bd"
+        "sha256": "bde1e41250b34a5dda075b3d3c69cdaa7c1625b8bd5e5d9548d77d4117a37557"
       },
       {
         "path": "reports/capec-shared-service/01-current-architecture.md",
-        "sha256": "2c851295e5f0dd72180ccd29ece6995ac92927eaabc6f95182c88dbeeadc8dba"
+        "sha256": "5cfdb4b798cd3579a0ead6eb0dbc249f6127cae443b4f9dab9a7fa45a24251af"
       },
       {
         "path": "reports/capec-shared-service/02-shared-service-design.md",
-        "sha256": "e33c4c551704cfbd1dd938737742fe0111122155178c24493135781b32e56567"
+        "sha256": "df060caf639bf95e04e92ef47748f011d757eb5f730e9c8339f94410e5d2d2d2"
       },
       {
         "path": "reports/capec-shared-service/03-relationship-provider.md",
-        "sha256": "d13ed64f68cb79db6bea3b72e4f0707caa0db6ba3637a2426658fe531474604f"
+        "sha256": "90f45a824f12788de5f626fea1c0ef0fe360a416c278ad21971a0218f00b910e"
       },
       {
         "path": "reports/capec-shared-service/04-candidate-generator.md",
-        "sha256": "ed7c2a02638b0a82b0345a13233ebe8cc5aaadb434e9ea0372f5177cc276653b"
+        "sha256": "2593caac8e84a4ffa5d405c0a9e653c3dba53658c057a7c08a317d7b656bab98"
       },
       {
         "path": "reports/capec-shared-service/05-ranking-strategies.md",
-        "sha256": "f1b1938cd8f457c9859885b98f348ea06f8a359dec264c3b66c2a8f21f9db5cb"
+        "sha256": "22ca7beb4f6e10807114c831af9680e5957fc7d8d710f71330dcdf53b8d7b2af"
       },
       {
         "path": "reports/capec-shared-service/06-response-contract.md",
-        "sha256": "40d6d9bfb46012d60ebce94003425a1c201d4da0c241ea2c0f62a952a93cc562"
+        "sha256": "3044c79ab03bbbe637eb9e406bc7e59a75f513848cacfa4b8b95016fa43c1174"
       },
       {
         "path": "reports/capec-shared-service/07-flask-migration.md",
-        "sha256": "39c37a666ae19b3e3fde6940a4f8e6181fa67133611446031c43e78bba9ff53f"
+        "sha256": "0c0e97f675001797441be2499db97f8825f7fc282e7170075b2a5ee4828ad90c"
       },
       {
         "path": "reports/capec-shared-service/08-fastapi-migration.md",
-        "sha256": "4f7be5d0be3f20b5f0b0d29d64d5ce267e13e322e0a0137810b7be167ff11074"
+        "sha256": "9576acd4d519c54d02d902bb7f11d6e00ce3f1496a6e826fc23018898c26ab01"
       },
       {
         "path": "reports/capec-shared-service/09-test-results.md",
-        "sha256": "9304647288e9a54b247388915c6e5fb4c53c27dd6cabbcf0a9722e47ffd5def4"
+        "sha256": "11dcfd46b776716c02d2850124317093dc04fe78239095544a94cf9967a83590"
       },
       {
         "path": "reports/capec-shared-service/10-backward-compatibility.md",
-        "sha256": "b3baaf7dbf08d55c5ab7f33da236eac64ed876413fd32d9c49466e23ec0aebdb"
+        "sha256": "1faaad5d916192d2238793d57ba627ff3e818ead1a570b0124dcfbd3f56f745d"
       },
       {
         "path": "reports/capec-shared-service/11-rollback-plan.md",
-        "sha256": "35e622856566bdb5857b207f9e79c2d6fcc21be225f0eff5a658801588871152"
+        "sha256": "f524fc61c0c4087ff3b2edebef4e6be1d7dd6a5bad2083ca64ff5a2f9c64aae1"
       },
       {
         "path": "reports/capec-shared-service/12-security-and-data-integrity.md",
-        "sha256": "857b80c27ff99e780eb8fc4effd5ed2f233b1addd29d69289fdb1e7c2fe14087"
+        "sha256": "bfc238326b0e4cbe4ff87ed5da9ee3962fa22d23c7343e8c9340dba3c1e3ef8c"
       },
       {
         "path": "reports/capec-shared-service/13-final-audit.md",
-        "sha256": "f6fea4f84443ea3cec5a030a5614125aee79939e9bc8ed8d3862c9d2e77859a8"
+        "sha256": "fa9c4f136a2eaceedd4bc4942e286634245d99bcf92e94bb097a8bc407d499e5"
       },
       {
         "path": "reports/capec-shared-service/14-legacy-ranker-equivalence.md",
@@ -316,7 +357,7 @@
       },
       {
         "path": "reports/capec-shared-service/18-phase-c4-closure.md",
-        "sha256": "887d53b18a1049f62b4ff42ce5cea4f6dd3e18a9a471d3f17d5cdf95e36b5c7b"
+        "sha256": "6914322798ab9e55237b84e7c264be6ce6c0933d5157aecb114e7ec497a557e7"
       },
       {
         "path": "reports/capec-shared-service/c41-acceptance.txt",
@@ -328,11 +369,11 @@
       },
       {
         "path": "reports/capec-shared-service/c41-corpus-comparison.json",
-        "sha256": "26c2f1e0c6733e769031a65a0ea174a1fd4d9616a2ed8432725f680e162c44ab"
+        "sha256": "e13f1e08e7520bacd68f52b7dee63d47ec97e7c67cb798386c6e09702b1f7acb"
       },
       {
         "path": "reports/capec-shared-service/c41-final-checks.txt",
-        "sha256": "71eb7540423850916dff71bc39070bbbc4ec99d14b1bd5ac8196cdee44f77d0e"
+        "sha256": "d6acac97ead79a1ee7c517894cf902e7bf80d987fa8ac97ec5a019f52ffa2b48"
       },
       {
         "path": "reports/capec-shared-service/c41-freeze-legacy.py",
@@ -340,7 +381,7 @@
       },
       {
         "path": "reports/capec-shared-service/c41-manifest-verification.txt",
-        "sha256": "eb909be3a59ea02e5305f05ad28478eed3a90e33ecb7ec7727b44e0cfc84e729"
+        "sha256": "f3d632738eaf2e0021bfeecc5f494e38d4ef7878073e7b33e7350faa16c6d584"
       },
       {
         "path": "reports/capec-shared-service/c41-negative-before.txt",
@@ -348,7 +389,7 @@
       },
       {
         "path": "reports/capec-shared-service/c41-preflight.json",
-        "sha256": "35e03f86c4f2b07ebfabbf844edd743b357ecf298fcc6dedd17e8c6c2a4ea0e6"
+        "sha256": "2d95c99920ff37c9e24384d747296727a80c8c0a3e6beed55faedb6225771b3f"
       },
       {
         "path": "reports/capec-shared-service/c41-regression-final.txt",
@@ -364,52 +405,103 @@
       },
       {
         "path": "reports/capec-shared-service/c41-validation-baseline.json",
-        "sha256": "2bbb6330c19596c542bd4686582c2edfac2ff1b522daf57b852afdadab7b6e51"
+        "sha256": "802102b8142deb64ee494dbba9bb1b2d56ff974fe42703449ec34b5d6d02b724"
       },
       {
         "path": "reports/capec-shared-service/c41-verify-manifest.py",
-        "sha256": "7a3013515cc6932764e329e434d79490241a8ae854d832fa3a3c9224510ef0fd"
+        "sha256": "203b5b43a73d827f7ad10ce29e9f9546acff86765b9163607209c7efbb3e0e38"
+      },
+      {
+        "path": "scripts/build_exploitdb_mappings.py",
+        "sha256": "53b35076501cb8b0831f7391c27f626ad8621dfe730ada06cb08e385f24118ef"
       },
       {
         "path": "src/vuln2action/connectors/cve_resolution.py",
-        "sha256": "90c7883b17385a49d1f762e23ae8748bd3635c25d79982c3034898eb8b45fc9e"
+        "sha256": "890b3c36aa41a3d4c5893297a0452f173c2d0c730b48bc2737f8d6c7ec356500"
+      },
+      {
+        "path": "src/vuln2action/exploitdb/aggregate.py",
+        "sha256": "6b3ae4fb46e43133f192cde41954710b29be7a2ee6dbd03c2b02545077bc2f8d"
+      },
+      {
+        "path": "src/vuln2action/exploitdb/direct.py",
+        "sha256": "1b41269bdabb15eec693bb037cd5393e53d3e53ad166fcc0d7731fd24ed9f5bc"
+      },
+      {
+        "path": "src/vuln2action/exploitdb/semantic.py",
+        "sha256": "5dbc1e734d577fbdc65b577874f112aa44b8ad8e0d9f673d2040abfa400f4f44"
       },
       {
         "path": "src/vuln2action/mapping/shared_capec.py",
-        "sha256": "6d5a15d3c95b5555d6a115744d580c0bd61382c9ed2f3996b2e1fb2fb0f8434a"
+        "sha256": "cecc24c1b916f320d294b6818af66c4669b392575d2dbdc8079d624f3a38fe91"
       },
       {
         "path": "src/vuln2action/pipeline/analyze.py",
-        "sha256": "894c3d2ef504f23c4619c1b7cdaa896f8e83698b3b15c7e6f10b586a4a1e60f6"
+        "sha256": "98d98477207fae9b6bebfb3ff1d341def51bc063f2fb0de1115189966dad86bb"
       },
       {
         "path": "tests/fixtures/capec_c41_legacy.json",
-        "sha256": "b99031bf0f9e932ca10abca8235c307668de74904f5bb2b16c3d4401d54d55f2"
+        "sha256": "cee6c4eed059e6549197d8c92a4f4d6eddaba0fe1a442a6aaf2277de8126fef8"
       },
       {
         "path": "tests/unit/test_capec_closure.py",
-        "sha256": "1aeaf0c7baeeb19b22c37c36a29a199ebacb7615e43a19fedd4394f3567ab80e"
+        "sha256": "d14561110a4543b212e44beec16ccd68c6b8655d6c513d51f3c9f9ab3e4cfd64"
       },
       {
         "path": "tests/unit/test_capec_data_integrity.py",
-        "sha256": "e5f753f1f6199c851d080f87df4c3ead70b7f3979cb8075b1aaf191526f07378"
+        "sha256": "6ea9ecf8e2d914ff8df1b11d722959a8bcaeb38968f279d1c97780389ef97afa"
       },
       {
         "path": "tests/unit/test_capec_legacy_frozen.py",
-        "sha256": "66b94632d80553d980161707b40de01e21da4bfb31b34989e26ddb9bb971c4e6"
+        "sha256": "35d231ca6e4d64ae05bd42c6c3b5c3822d16edcac11ef985f82e7a4ae02aa7a4"
       },
       {
         "path": "tests/unit/test_capec_shared_api_contract.py",
-        "sha256": "f71e77a6d7d90811f8fb4ca980a1f454cd07c9818df7d376dd66af7a87e03f82"
+        "sha256": "68a048373f205a8277df2cd0f4345c649628465c02d2cdab1b5f0f44b5817989"
+      },
+      {
+        "path": "tests/unit/test_cve_resolution.py",
+        "sha256": "d5ab9551638a278f91c18c3733b12c604018dfbf437c9b7dff75ad18d8868710"
+      },
+      {
+        "path": "tests/unit/test_exploitdb_api.py",
+        "sha256": "0781c40fff4587f41c1da44556fd57f17b42aa1a12db8a954e1e7fd7fee5bdb6"
+      },
+      {
+        "path": "tests/unit/test_exploitdb_gui_integration.py",
+        "sha256": "a8641f14791977c9172b51c2a0d2d2b89298949c3e334490dfafdc8228f41156"
+      },
+      {
+        "path": "tests/unit/test_exploitdb_integration.py",
+        "sha256": "c092240a7c998b4a4acacfc4f8f86bf3d0ce149e261785a998977898818167dd"
       },
       {
         "path": "tests/unit/test_gui.py",
-        "sha256": "c6074f4ffb6e55691ef0391da4b3d262c821016435cfca4ea74341ecfba3f785"
+        "sha256": "bd749206a966b4aa688d9c9f9a91087e35ca5d65cf9ffc8ed781c4c261db2ed8"
       },
       {
         "path": "tests/unit/test_shared_capec_service.py",
         "sha256": "aaec74aa900a92725789b96c3a0b4491aab139f72e49631ea70d31b4dca03e83"
       }
-    ]
+    ],
+    "excluded_untracked_concurrent_paths": [
+      "gui/static/app.js",
+      "reports/capec-ranking-evaluation/results-final/",
+      "reports/capec-ranking-evaluation/results-run1.json",
+      "reports/capec-ranking-evaluation/results-run2.json",
+      "reports/capec-ranking-evaluation/results/",
+      "reports/gui-ux-audit/",
+      "reports/gui-ux-remediation/",
+      "tests/unit/test_gui_remediation.py"
+    ],
+    "ci_lint_remediation": {
+      "prior_run": 49797884115,
+      "failed_files_before_c41": 11,
+      "latest_run": 49998917146,
+      "failed_files_after_c41": 18,
+      "files_formatted": 18,
+      "ruff_version": "0.17.3",
+      "local_repository_check": "ruff check and format --check both pass"
+    }
   }
 }
