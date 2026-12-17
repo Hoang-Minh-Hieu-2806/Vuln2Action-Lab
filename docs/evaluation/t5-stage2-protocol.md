@@ -1,5 +1,7 @@
 # T5 Stage 2 — protocol tách 2 phiên
 
+Registry holdout duy nhất: `docs/evaluation/split-registry.md` (seed 43 là holdout Stage 2, đã CLOSED).
+
 ## Phạm vi
 
 Stage 2 fine-tune T5 trên **mô tả ExploitDB đã được ánh xạ bằng SBERT** (`target_exploit_techniques`), khác với stage 1 sinh full flow (`target`). Đây là protocol riêng; không trộn số liệu với stage 1 hay hybrid.

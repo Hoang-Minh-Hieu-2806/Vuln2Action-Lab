@@ -4,6 +4,8 @@ Trạng thái: **CẬP NHẬT ĐẾN 2026-12-17**. Cập nhật SBERT descriptio
 
 Không được trình bày tài liệu này như kết quả tái tạo đầy đủ paper.
 
+**Registry holdout duy nhất:** `docs/evaluation/split-registry.md` — seed 42/43/44/45 đều **CLOSED** (test chấm đúng 1 lần), không tune/chạy lại; thí nghiệm mới phải dùng seed 46.
+
 ## Cập nhật từ evidence sprint (`origin/main`, giữ nguyên bảng số liệu của nhánh `dev` ở dưới)
 
 - **Human evaluation vẫn chưa có điểm**: `reports/execution/human-evaluation-status-20261215.md` ghi **NOT EVALUATED, N=0 reviewer**. Script ingest + fixture `synthetic` chỉ dùng cho test; không tự điền điểm.

@@ -1,5 +1,7 @@
 # Stage 1 — resume đúng từ step 3000
 
+Registry holdout duy nhất: `docs/evaluation/split-registry.md` (seed 42–45 CLOSED; không chạy lại test đã chấm).
+
 ## Điểm xuất phát
 
 Không resume từ `final/` (step 3235) vì thiếu optimizer/scheduler/RNG. Dùng
