@@ -155,6 +155,13 @@ Kernel `ttalgies/v2a-t5-stage1-resume6-only` version 1 `COMPLETE`. Artifact smal
 - Seed-45 test (1.549 rows) **chưa được chấm**; chưa có BLEU/ROUGE cho epoch 30.
 - Vẫn là 30/50 epoch — không paper-comparable.
 
+## Quyết định dừng
+
+**Chốt dừng huấn luyện tại epoch 30/50.** Không resume thêm, không tune decoding/epoch/checkpoint
+để đuổi BLEU 0,7589 của paper. Lý do: quota Kaggle và ranh giới benchmark — test seed 42/43/44
+đã tiêu, seed 45 giữ làm holdout cuối.epoch 30 là trạng thái cuối cùng được bàn giao; mọi số liệu
+sau này (nếu có) chỉ được đo trên holdout chưa dùng, không được dùng để chọn cấu hình.
+
 ## Nghiêm cấm
 
 - Không gọi đây là "resume từ epoch 6" hay "50 epoch hoàn thành".
