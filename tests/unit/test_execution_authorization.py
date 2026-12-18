@@ -4,6 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
+pytest.importorskip("fastapi")
+
 from api.routes import reproduction as reproduction_route
 from vuln2action.config import load_settings
 from vuln2action.connectors import get_sample_cve
