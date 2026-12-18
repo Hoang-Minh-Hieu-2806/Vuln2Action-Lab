@@ -537,3 +537,37 @@ def test_gui_checkpoint_from_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     assert payload["generation_status"]["status"] == "generated"
     assert "not been validated" in payload["generation_status"]["reason"]
     assert payload["generated_flow"][0]["steps"][0]["description"] == "generated survey"
+
+
+def test_gui_displays_saved_resume6_output_without_filling_missing_phase(tmp_path: Path) -> None:
+    predictions, technique_map = _build_dataset(tmp_path)
+    artifact_path = Path(__file__).resolve().parents[2] / (
+        "artifacts/model-generated/resume6-cve-2021-44228-p3.3"
+    )
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        saved_inference_path=artifact_path,
+    )
+    client = app.test_client()
+
+    home = client.get("/").get_data(as_text=True)
+    response = client.get("/saved-inference/resume6-cve-2021-44228")
+    page = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Open saved Resume6 result" in home
+    assert "SAVED MODEL-GENERATED RESULT" in page
+    assert "MODEL_GENERATED" in page
+    assert "Resume6 T5-base" in page
+    assert "Explore — PRESENT" in page
+    assert "Experiment — PRESENT" in page
+    assert "Exploit — MISSING" in page
+    assert "No model-generated step exists for this phase" in page
+    assert "NOT EVALUATED" in page
+    assert "NOT RUN" in page
+    assert "Semantic correctness:</strong> NOT EVALUATED." in page
+    assert "CVE relevance:</strong> NOT EVALUATED." in page
+    assert "14d5fac215c8786dc6075aca735585260352ef8db36c1e5cf2e7eb04f95191b6" in page
+    assert "The fuzzing adversary observes the target system" in page

@@ -117,6 +117,7 @@ def _load_benchmark_examples(path: Path, limit: int = 4) -> list[str]:
 
 from flask import Flask, jsonify, render_template, request
 
+from gui.saved_inference import SavedInferenceArtifactError, load_saved_resume6_inference
 from vuln2action.connectors.catalog import parse_cpe
 from vuln2action.connectors.cve_resolution import CveResolver
 from vuln2action.connectors.nvd import NvdClient
@@ -301,6 +302,7 @@ def create_app(
     capec_ranking_method: str | None = None,
     capec_status_policy: str | None = None,
     enable_generation: bool = True,
+    saved_inference_path: str | Path | None = None,
 ) -> Flask:
     root = Path(dataset_dir)
     try:
@@ -426,6 +428,11 @@ def create_app(
     app.config["CAPEC_SERVICE_ERROR"] = capec_service_error
     app.config["GENERATOR_MODE"] = generator_mode
     app.config["GENERATOR_ERROR"] = generator_error
+    app.config["SAVED_INFERENCE_PATH"] = str(
+        Path(saved_inference_path)
+        if saved_inference_path is not None
+        else _ROOT / "artifacts" / "model-generated" / "resume6-cve-2021-44228-p3.3"
+    )
 
     def analyze(cve_id: str, description: str) -> dict[str, Any]:
         resolution = resolver.resolve(cve_id) if cve_id else None
@@ -739,6 +746,14 @@ def create_app(
             input_cve_id="",
             input_description="",
         )
+
+    @app.get("/saved-inference/resume6-cve-2021-44228")
+    def saved_inference() -> tuple[str, int] | str:
+        try:
+            artifact = load_saved_resume6_inference(app.config["SAVED_INFERENCE_PATH"])
+        except SavedInferenceArtifactError as exc:
+            return render_template("saved_inference.html", artifact=None, error=str(exc)), 503
+        return render_template("saved_inference.html", artifact=artifact, error="")
 
     @app.post("/analyze")
     def analyze_form() -> str:

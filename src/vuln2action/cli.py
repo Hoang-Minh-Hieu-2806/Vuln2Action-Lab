@@ -11,6 +11,7 @@ from vuln2action.config import load_settings
 from vuln2action.connectors import get_sample_cve, load_sample_cves
 from vuln2action.evidence import save_report
 from vuln2action.pipeline import run_pipeline
+from vuln2action.reproduction.authorization import issue_real_execution_authorization
 from vuln2action.utils.logging import get_logger
 
 
@@ -35,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--execute",
         action="store_true",
-        help="Run the real isolated lab validator (requires Docker) instead of simulating.",
+        help="Run the real isolated lab validator (requires Docker and V2A_REAL_EXECUTION_AUTHORIZED=1).",
     )
     parser.add_argument(
         "--json-only",
@@ -51,18 +52,28 @@ def main(argv: list[str] | None = None) -> int:
     settings = load_settings()
     try:
         cve = get_sample_cve(args.sample)
+        authorization = (
+            issue_real_execution_authorization(
+                cli_opt_in=args.execute,
+                lab_id=cve.lab_id or settings.pipeline.lab_id,
+            )
+            if args.execute
+            else None
+        )
         outcome = run_pipeline(
             cve,
             settings=settings,
             provider=args.provider,
             backend=args.retrieval,
             simulate=False if args.execute else None,
+            execution_authorization=authorization,
         )
     except (
         KeyError,
         NotImplementedError,
         ValueError,
         RuntimeError,
+        PermissionError,
         FileNotFoundError,
         subprocess.SubprocessError,
     ) as exc:

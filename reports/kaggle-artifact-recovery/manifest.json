@@ -1,0 +1,78 @@
+{
+  "created_utc": "2026-12-17T16:51:20.901697+00:00",
+  "repository_head": "abc58c9ad3900490c4186a4baa57a0349530db6a",
+  "entries": [
+    {
+      "path": "01-kaggle-run-inventory.md",
+      "sha256": "9e203fc0b8a368df7ceab780c48e03a4f00f0b8d2cde92dc93954511f7b8d436",
+      "size_bytes": 1731,
+      "description": "Read-only Kaggle artifact audit",
+      "timestamp_utc": "2026-12-17T16:51:20.901697+00:00",
+      "verification_status": "computed",
+      "limitations": "No download, load, train, evaluation, or integration"
+    },
+    {
+      "path": "02-stage1-artifact-audit.md",
+      "sha256": "0540c8d51d06126a61a79eca21e28d94bb62d2a8ce337a7666e0596b12391e46",
+      "size_bytes": 2018,
+      "description": "Read-only Kaggle artifact audit",
+      "timestamp_utc": "2026-12-17T16:51:20.901697+00:00",
+      "verification_status": "computed",
+      "limitations": "No download, load, train, evaluation, or integration"
+    },
+    {
+      "path": "03-stage2-artifact-audit.md",
+      "sha256": "94114d6da7cc4b7cae1a33f6d7fcbe2b269d2d1b06e6c5c6e9c5699b5b499a61",
+      "size_bytes": 1486,
+      "description": "Read-only Kaggle artifact audit",
+      "timestamp_utc": "2026-12-17T16:51:20.901697+00:00",
+      "verification_status": "computed",
+      "limitations": "No download, load, train, evaluation, or integration"
+    },
+    {
+      "path": "04-evaluation-forensics.md",
+      "sha256": "a40d8982181f067f07787c06b18141f3cb732005498e8d67d46f667a3763ff5c",
+      "size_bytes": 1505,
+      "description": "Read-only Kaggle artifact audit",
+      "timestamp_utc": "2026-12-17T16:51:20.901697+00:00",
+      "verification_status": "computed",
+      "limitations": "No download, load, train, evaluation, or integration"
+    },
+    {
+      "path": "05-artifact-recovery-plan.md",
+      "sha256": "e9fe50ede510b033973d9a0a3844b69208f7f9aaa2688be23196fb2b789d5595",
+      "size_bytes": 1693,
+      "description": "Read-only Kaggle artifact audit",
+      "timestamp_utc": "2026-12-17T16:51:20.901697+00:00",
+      "verification_status": "computed",
+      "limitations": "No download, load, train, evaluation, or integration"
+    },
+    {
+      "path": "06-integration-readiness.md",
+      "sha256": "79b67080f4450b79cdf6ff3fc9a0f4ccdeac2fc242002f3261ee7c504ecd4413",
+      "size_bytes": 1130,
+      "description": "Read-only Kaggle artifact audit",
+      "timestamp_utc": "2026-12-17T16:51:20.901697+00:00",
+      "verification_status": "computed",
+      "limitations": "No download, load, train, evaluation, or integration"
+    },
+    {
+      "path": "07-final-handoff.md",
+      "sha256": "ab76fdbba0b0dc3fa153b26206bc4348ec6f43d7b7f9a6eadfdbbd02853f676c",
+      "size_bytes": 1560,
+      "description": "Read-only Kaggle artifact audit",
+      "timestamp_utc": "2026-12-17T16:51:20.901697+00:00",
+      "verification_status": "computed",
+      "limitations": "No download, load, train, evaluation, or integration"
+    },
+    {
+      "path": "preflight.json",
+      "sha256": "19bff0efa453a13ab057ff6f20722c37ddb22e985f27ba56dfc695ccfb4ba01e",
+      "size_bytes": 268,
+      "description": "Read-only Kaggle artifact audit",
+      "timestamp_utc": "2026-12-17T16:51:20.901697+00:00",
+      "verification_status": "computed",
+      "limitations": "No download, load, train, evaluation, or integration"
+    }
+  ]
+}

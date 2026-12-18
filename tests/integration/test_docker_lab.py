@@ -21,11 +21,17 @@ from vuln2action.domain import ReproductionStatus
 from vuln2action.generation import RuleBasedGenerator
 from vuln2action.pipeline import run_pipeline
 from vuln2action.reproduction import ReproductionExecutor, ReproductionPlanner, Validator
+from vuln2action.reproduction.authorization import issue_real_execution_authorization
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("V2A_DOCKER_TESTS") != "1",
-    reason="set V2A_DOCKER_TESTS=1 to run the isolated Docker lab test",
+    os.environ.get("V2A_DOCKER_TESTS") != "1"
+    or os.environ.get("V2A_REAL_EXECUTION_AUTHORIZED") != "1",
+    reason="set both V2A_DOCKER_TESTS=1 and V2A_REAL_EXECUTION_AUTHORIZED=1 to opt in",
 )
+
+
+def _lab_authorization():
+    return issue_real_execution_authorization(cli_opt_in=True, lab_id="cve-001")
 
 
 def test_live_lab_produces_a_real_pass():
@@ -33,6 +39,7 @@ def test_live_lab_produces_a_real_pass():
         get_sample_cve("CVE-2024-0001"),
         settings=load_settings(),
         simulate=False,
+        execution_authorization=_lab_authorization(),
     )
     assert outcome.execution.simulated is False
     assert outcome.result.status is ReproductionStatus.PASS
@@ -46,6 +53,7 @@ def test_live_lab_teardown_leaves_no_containers():
         get_sample_cve("CVE-2024-0001"),
         settings=load_settings(),
         simulate=False,
+        execution_authorization=_lab_authorization(),
     )
     assert outcome.result.status is ReproductionStatus.PASS
 
@@ -55,6 +63,7 @@ def test_live_lab_evidence_schema():
         get_sample_cve("CVE-2024-0001"),
         settings=load_settings(),
         simulate=False,
+        execution_authorization=_lab_authorization(),
     )
     evidence = outcome.evidence
     assert evidence.generation is not None
@@ -70,6 +79,7 @@ def test_live_lab_uses_allowlisted_action_only():
         get_sample_cve("CVE-2024-0001"),
         settings=load_settings(),
         simulate=False,
+        execution_authorization=_lab_authorization(),
     )
     log = outcome.execution.log
     assert any(
@@ -89,6 +99,7 @@ def test_live_lab_teardown_removes_containers():
         get_sample_cve("CVE-2024-0001"),
         settings=load_settings(),
         simulate=False,
+        execution_authorization=_lab_authorization(),
     )
     probe = subprocess.run(
         [
@@ -126,8 +137,13 @@ def test_broken_patched_counterfactual_is_not_pass(tmp_path: Path):
         allowed_hosts={"localhost", "127.0.0.1"},
         timeout_seconds=600,
     )
+    authorization = _lab_authorization()
     try:
-        execution = executor.execute(plan, manifest=load_lab_manifest("cve-001"))
+        execution = executor.execute(
+            plan,
+            manifest=load_lab_manifest("cve-001"),
+            authorization=authorization,
+        )
         result = Validator().validate(cve.cve_id, "cve-001", execution)
         assert result.status is ReproductionStatus.FAIL
         checks = result.evidence["validation"]["checks"]

@@ -34,6 +34,10 @@ def clear_generator_cache() -> None:
 
 def get_generator(name: str) -> GenerationProvider:
     key = (name or "rule_based").lower()
+    if key == "reference_workflow":
+        from vuln2action.generation.reference import ReferenceWorkflowGenerator
+
+        return ReferenceWorkflowGenerator()
     if key in {"rule_based", "rule", "baseline"}:
         from vuln2action.generation.rule_based import RuleBasedGenerator
 

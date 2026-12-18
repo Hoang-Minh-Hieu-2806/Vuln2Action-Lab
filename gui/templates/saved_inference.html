@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saved Resume6 inference — Vuln2Action</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main id="main-content">
+  <header>
+    <h1>Saved Resume6 inference</h1>
+    <p><a href="{{ url_for('index') }}">Back to CVE analysis</a></p>
+  </header>
+
+  {% if error %}
+  <section class="panel error" role="alert">
+    <h2>Saved inference artifact unavailable</h2>
+    <p>{{ error }}</p>
+    <p>No reference or generated workflow was substituted.</p>
+  </section>
+  {% else %}
+  <section class="panel result" aria-labelledby="saved-result-title">
+    <div class="badges">
+      <span class="badge badge-direct">SAVED MODEL-GENERATED RESULT</span>
+      <span class="badge badge-warn">INCOMPLETE — NEEDS REVIEW</span>
+      <span class="badge badge-neutral">NOT A VALIDATED EXPLOIT WORKFLOW</span>
+    </div>
+    <h2 id="saved-result-title">{{ artifact.cve_id }} — Resume6 T5-base</h2>
+    <p><strong>Description:</strong> {{ artifact.description }}</p>
+    <p><strong>Generation status:</strong> {{ artifact.inference_metadata.generation_status }}</p>
+    <p><strong>Workflow source:</strong> {{ artifact.inference_metadata.workflow_source }}</p>
+    <p><strong>Execution:</strong> NOT RUN. This page only displays the saved output.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="provenance-title">
+    <h2 id="provenance-title">Model and run provenance</h2>
+    <dl class="provenance">
+      <dt>Model</dt><dd>Resume6 T5-base ({{ artifact.model.class }})</dd>
+      <dt>Parameters</dt><dd>{{ "{:,.0f}".format(artifact.model.parameters) }}</dd>
+      <dt>Checkpoint SHA-256</dt><dd><code>{{ artifact.inference_metadata.checkpoint_sha256 }}</code></dd>
+      <dt>Checkpoint manifest</dt><dd>{{ artifact.run_manifest.status }}</dd>
+      <dt>Global step / epoch</dt><dd>{{ artifact.run_manifest.global_step }} / {{ artifact.run_manifest.epoch }}</dd>
+      <dt>Runtime</dt><dd>{{ artifact.environment.gpu_name_after }}; {{ artifact.model.device }}; {{ artifact.model.dtype }}</dd>
+      <dt>Generation duration</dt><dd>{{ "%.3f"|format(artifact.inference_metadata.seconds) }} seconds</dd>
+      <dt>Kaggle version</dt><dd><a href="{{ artifact.kaggle_url }}" rel="noopener noreferrer">Version 3</a></dd>
+      <dt>Input description SHA-256</dt><dd><code>{{ artifact.inference_metadata.input_sha256 }}</code></dd>
+      <dt>Generation parameters</dt><dd><code>{{ artifact.generation_config }}</code></dd>
+    </dl>
+  </section>
+
+  <section class="panel incomplete-workflow" aria-labelledby="parsed-title">
+    <h2 id="parsed-title">Parsed workflow — {{ artifact.parsed_workflow.status }}</h2>
+    <p class="warning-text"><strong>Incomplete:</strong> Exploit is missing from the model output. No phase or step has been added to fill the gap.</p>
+    <p><strong>Semantic correctness:</strong> NOT EVALUATED. <strong>CVE relevance:</strong> NOT EVALUATED. <strong>Lab execution:</strong> NOT RUN.</p>
+    <div class="phases">
+      {% for phase in ("Explore", "Experiment", "Exploit") %}
+      <article class="phase{% if phase in artifact.parsed_workflow.missing_phases %} missing-phase{% endif %}">
+        <h3>{{ phase }} — {% if phase in artifact.parsed_workflow.present_phases %}PRESENT{% else %}MISSING{% endif %}</h3>
+        {% for step in artifact.parsed_workflow.steps if step.phase == phase %}
+        <div class="step"><p>{{ step.description }}</p></div>
+        {% endfor %}
+        {% if phase in artifact.parsed_workflow.missing_phases %}
+        <p class="muted">No model-generated step exists for this phase.</p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="raw-title">
+    <h2 id="raw-title">Exact raw model output</h2>
+    <p>Displayed from the preserved <code>raw_generation.txt</code>; parsing is shown separately above.</p>
+    <pre class="raw-generation">{{ artifact.raw_generation }}</pre>
+  </section>
+
+  <section class="panel" aria-labelledby="evidence-title">
+    <h2 id="evidence-title">Artifact hashes and source evidence</h2>
+    <p><strong>Raw output SHA-256:</strong> <code>{{ artifact.raw_sha256 }}</code></p>
+    <p><strong>Parsed workflow SHA-256:</strong> <code>{{ artifact.parsed_sha256 }}</code></p>
+    <p><strong>Complete ZIP SHA-256:</strong> <code>{{ artifact.bundle_sha256 }}</code></p>
+    <details>
+      <summary>Verified output files (SHA-256SUMS)</summary>
+      <ul class="hash-list">
+        {% for name, digest in artifact.hashes.items()|sort %}
+        <li><code>{{ name }}</code><br><code>{{ digest }}</code></li>
+        {% endfor %}
+      </ul>
+    </details>
+    <details>
+      <summary>Tokenizer probe results</summary>
+      <ul>{% for item in artifact.tokenizer_tests %}<li>{{ item.case }}: input IDs, attention mask and decode parity passed ({{ item.hf_length }} tokens)</li>{% endfor %}</ul>
+    </details>
+    <p class="muted">Artifact directory: <code>{{ artifact.source_path }}</code></p>
+  </section>
+  {% endif %}
+</main>
+</body>
+</html>

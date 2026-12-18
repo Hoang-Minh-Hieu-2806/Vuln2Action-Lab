@@ -78,6 +78,12 @@
     </form>
   </section>
 
+  <section class="panel saved-inference-entry" aria-labelledby="saved-inference-heading">
+    <h2 id="saved-inference-heading">Saved model inference</h2>
+    <p><strong>MODEL_GENERATED</strong> — authentic Resume6 T5-base output for CVE-2021-44228. This opens a saved result; it does not run inference or execute workflow actions.</p>
+    <a class="saved-result-link" href="{{ url_for('saved_inference') }}">Open saved Resume6 result</a>
+  </section>
+
   {% if error %}
   <section class="panel error" role="alert" aria-live="assertive">
     <h2>Request error{% if result.error_code %} — {{ result.error_code }}{% endif %}</h2>

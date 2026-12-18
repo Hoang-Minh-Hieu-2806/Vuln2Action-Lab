@@ -377,6 +377,10 @@ validator instead:
 vuln2action --sample CVE-2024-0001 --execute
 ```
 
+Real execution is denied unless the invocation also has the explicit
+`V2A_REAL_EXECUTION_AUTHORIZED=1` environment gate. Simulation remains the
+default; setting the environment variable alone does not execute a lab.
+
 This builds `labs/cve-001` (vulnerable + patched services, bound to
 `127.0.0.1` only), runs `labs/cve-001/validation/labctl.py validate`, and
 reports a real `PASS`/`FAIL`. The lab network is created automatically and the

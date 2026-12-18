@@ -9,6 +9,10 @@ from pathlib import Path
 
 from vuln2action.config import project_root
 from vuln2action.domain import ExecutionPlan, ExecutionResult, LabManifest
+from vuln2action.reproduction.authorization import (
+    RealExecutionAuthorization,
+    require_real_execution_authorization,
+)
 
 VALIDATION_PREFIX = "V2A_VALIDATION_JSON:"
 _PYTHON_ALIASES = {"python", "python3", "py"}
@@ -78,7 +82,10 @@ class ReproductionExecutor:
         self,
         plan: ExecutionPlan,
         manifest: LabManifest | None = None,
+        authorization: RealExecutionAuthorization | None = None,
     ) -> ExecutionResult:
+        if not self.simulate:
+            require_real_execution_authorization(authorization, lab_id=plan.lab_id)
         for step in plan.steps:
             if not is_allowed_target(step.target, self.allowed_hosts):
                 raise ValueError(f"Refused non-local target: {step.target!r}. Labs only.")
@@ -90,12 +97,13 @@ class ReproductionExecutor:
                 log=log,
                 steps_executed=len(plan.steps),
             )
-        return self._execute_real(plan, manifest)
+        return self._execute_real(plan, manifest, authorization)
 
     def _execute_real(
         self,
         plan: ExecutionPlan,
         manifest: LabManifest | None,
+        authorization: RealExecutionAuthorization | None,
     ) -> ExecutionResult:
         if manifest is None:
             raise ValueError("Real execution requires a lab manifest with lab-scoped commands")
@@ -103,6 +111,7 @@ class ReproductionExecutor:
             raise ValueError(
                 f"Manifest lab_id {manifest.lab_id!r} does not match plan lab_id {plan.lab_id!r}"
             )
+        require_real_execution_authorization(authorization, lab_id=manifest.lab_id)
         if manifest.status == "placeholder":
             raise ValueError(f"Lab {manifest.lab_id!r} is still a placeholder; no commands to run")
         if manifest.status == "ready" and not manifest.has_patched_counterfactual:
@@ -123,9 +132,11 @@ class ReproductionExecutor:
 
         try:
             if manifest.setup_command:
-                self._run(manifest.setup_command, lab_dir, "setup", log)
+                self._run(manifest.setup_command, lab_dir, "setup", log, authorization, manifest.lab_id)
                 steps_executed += 1
-            result = self._run(validation_command, lab_dir, "validate", log)
+            result = self._run(
+                validation_command, lab_dir, "validate", log, authorization, manifest.lab_id
+            )
             steps_executed += 1
             validation = parse_validation_output(result.stdout)
             if validation is None:
@@ -135,7 +146,14 @@ class ReproductionExecutor:
         finally:
             if manifest.teardown_command:
                 try:
-                    self._run(manifest.teardown_command, lab_dir, "teardown", log)
+                    self._run(
+                        manifest.teardown_command,
+                        lab_dir,
+                        "teardown",
+                        log,
+                        authorization,
+                        manifest.lab_id,
+                    )
                     steps_executed += 1
                 except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
                     log.append(f"[teardown] {exc}")
@@ -166,7 +184,10 @@ class ReproductionExecutor:
         lab_dir: Path,
         label: str,
         log: list[str],
+        authorization: RealExecutionAuthorization | None,
+        lab_id: str,
     ) -> subprocess.CompletedProcess[str]:
+        require_real_execution_authorization(authorization, lab_id=lab_id)
         argv = [str(part) for part in command if str(part).strip()]
         if not argv:
             raise ValueError(f"Empty {label} command in lab manifest")
