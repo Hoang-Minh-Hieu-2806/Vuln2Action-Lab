@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,24 +12,24 @@
 <main id="main-content" class="e2e-main demo-workspace">
   <header class="e2e-hero stage-blue">
     <p class="eyebrow">VULN2ACTION · DEMO WORKSPACE</p>
-    <h1>Một CVE, một luồng demo có nguồn gốc</h1>
-    <p>Phân tích dữ liệu cục bộ → workflow tham chiếu → action gate → static preflight → evidence. Không chạy lab hoặc exploit.</p>
+    <h1>One CVE, one traceable demo flow</h1>
+    <p>Local data analysis → reference workflow → action gate → static preflight → evidence. No lab or exploit is executed.</p>
   </header>
 
   <section class="panel" aria-labelledby="demo-input-heading">
     <h2 id="demo-input-heading">1 · Vulnerability input</h2>
     <form id="demo-workspace-form" method="post" action="{{ url_for('demo_workspace') }}">
-      <label for="demo-cve-id">CVE ID trong benchmark cục bộ</label>
+      <label for="demo-cve-id">CVE ID in the local benchmark</label>
       <input id="demo-cve-id" name="cve_id" value="{{ cve_id }}" required pattern="CVE-[0-9]{4}-[0-9]{4,}" autocomplete="off">
-      <p class="hint">Ưu tiên CVE-2021-41773 để xem lab Apache và preflight. CVE khác trong benchmark có thể chỉ có phần phân tích nếu không có lab tương ứng.</p>
+      <p class="hint">Prefer CVE-2021-41773 to see the Apache lab and preflight. Other benchmark CVEs may be analysis-only when no matching lab exists.</p>
       <div class="demo-actions">
-        <button type="submit" id="demo-run-button">Chạy demo cục bộ</button>
-        {% if report %}<button type="submit" class="demo-secondary">Chạy lại pipeline</button>{% endif %}
+        <button type="submit" id="demo-run-button">Run local demo</button>
+        {% if report %}<button type="submit" class="demo-secondary">Run pipeline again</button>{% endif %}
       </div>
-      <p id="demo-loading" role="status" aria-live="polite" hidden>Đang phân tích dữ liệu cục bộ và lưu evidence…</p>
+      <p id="demo-loading" role="status" aria-live="polite" hidden>Analyzing local data and saving evidence…</p>
     </form>
     {% if error %}<p class="warning-text" role="alert">{{ error }}</p>{% endif %}
-    {% if not report and not error %}<p class="muted">Chưa có run. Nhập CVE thật rồi chọn “Chạy demo cục bộ”.</p>{% endif %}
+    {% if not report and not error %}<p class="muted">No run yet. Enter a real CVE and choose “Run local demo”.</p>{% endif %}
   </section>
 
   {% if report %}
@@ -40,49 +40,49 @@
     <h3>{{ report.cve_id }}</h3>
     <p>{{ a.description }}</p>
     <dl class="compact-facts">
-      <dt>Nguồn CVE</dt><dd><code>{{ a.resolution.source_uri }}</code> · {{ a.resolution.source_record_id }}</dd>
-      <dt>CWE từ benchmark</dt><dd>{{ a.cwe.cwe_ids|join(', ') or 'Không có' }} · {{ a.cwe.source }}</dd>
-      <dt>CAPEC candidate</dt><dd>{{ a.capec.selected_capec_id or 'Không có' }} {{ a.capec.selected_capec_name }} · {{ a.capec.status }}</dd>
-      <dt>Phương pháp / score</dt><dd>{{ a.capec.method }} · {{ a.capec.score }}</dd>
-      <dt>Nguồn quan hệ</dt><dd>{{ a.capec.source }}</dd>
+      <dt>CVE source</dt><dd><code>{{ a.resolution.source_uri }}</code> · {{ a.resolution.source_record_id }}</dd>
+      <dt>CWE from benchmark</dt><dd>{{ a.cwe.cwe_ids|join(', ') or 'None' }} · {{ a.cwe.source }}</dd>
+      <dt>CAPEC candidate</dt><dd>{{ a.capec.selected_capec_id or 'None' }} {{ a.capec.selected_capec_name }} · {{ a.capec.status }}</dd>
+      <dt>Method / score</dt><dd>{{ a.capec.method }} · {{ a.capec.score }}</dd>
+      <dt>Relationship source</dt><dd>{{ a.capec.source }}</dd>
     </dl>
-    <p class="warning-text">CWE là nhãn trong snapshot cục bộ. CAPEC là candidate xếp hạng qua CWE và mô tả; chưa phải mapping CVE→CAPEC được xác minh trực tiếp.</p>
-    {% if a.retrieval_contexts %}<details><summary>Retrieval evidence từ keyword pipeline</summary><ul>{% for item in a.retrieval_contexts %}<li>{{ item.source }} · backend {{ item.backend }} · score {{ item.score }} <span class="badge badge-warn">CANDIDATE</span></li>{% endfor %}</ul></details>{% endif %}
-    {% if a.capec.candidates %}<details><summary>{{ a.capec.candidates|length }} CAPEC candidates và điểm xếp hạng</summary><ul>{% for item in a.capec.candidates %}<li>{{ item.capec_id }} · {{ item.name }} · score {{ item.score }} · CWE {{ item.related_cwe_ids|join(', ') }} · {{ item.relationship_source }}</li>{% endfor %}</ul></details>{% endif %}
+    <p class="warning-text">CWE is a label from the local snapshot. CAPEC is a candidate ranked via CWE and description; it is not a directly verified CVE→CAPEC mapping.</p>
+    {% if a.retrieval_contexts %}<details><summary>Retrieval evidence from the keyword pipeline</summary><ul>{% for item in a.retrieval_contexts %}<li>{{ item.source }} · backend {{ item.backend }} · score {{ item.score }} <span class="badge badge-warn">CANDIDATE</span></li>{% endfor %}</ul></details>{% endif %}
+    {% if a.capec.candidates %}<details><summary>{{ a.capec.candidates|length }} CAPEC candidates and ranking scores</summary><ul>{% for item in a.capec.candidates %}<li>{{ item.capec_id }} · {{ item.name }} · score {{ item.score }} · CWE {{ item.related_cwe_ids|join(', ') }} · {{ item.relationship_source }}</li>{% endfor %}</ul></details>{% endif %}
     <h3>ExploitDB metadata</h3>
-    <p>Direct CVE association: <strong>{{ a.exploitdb.direct_status }}</strong>; semantic suggestions: <strong>{{ a.exploitdb.semantic_status }}</strong>. Các liên kết này không chứng minh exploit hoạt động.</p>
-    {% if a.exploitdb.direct_matches %}<ul>{% for item in a.exploitdb.direct_matches %}<li>{{ item.edb_id }} · {{ item.title }} <span class="badge badge-warn">METADATA ONLY</span></li>{% endfor %}</ul>{% else %}<p class="muted">Không có direct metadata match.</p>{% endif %}
+    <p>Direct CVE association: <strong>{{ a.exploitdb.direct_status }}</strong>; semantic suggestions: <strong>{{ a.exploitdb.semantic_status }}</strong>. These associations do not prove that an exploit works.</p>
+    {% if a.exploitdb.direct_matches %}<ul>{% for item in a.exploitdb.direct_matches %}<li>{{ item.edb_id }} · {{ item.title }} <span class="badge badge-warn">METADATA ONLY</span></li>{% endfor %}</ul>{% else %}<p class="muted">No direct metadata match.</p>{% endif %}
   </section>
 
   <section class="panel" aria-labelledby="demo-workflow-heading">
     <h2 id="demo-workflow-heading">3–4 · Workflow generation &amp; visualization</h2>
     <p><span class="badge badge-warn">{{ report.workflow_source }}</span> {{ report.generation_reason }}</p>
-    <p>Live T5 inference: <strong>{% if t5_available %}chỉ chạy qua thao tác riêng có cấu hình checkpoint{% else %}không cấu hình checkpoint trên GUI này{% endif %}</strong>. Saved T5 inference cho CVE-2021-44228 là artifact riêng, không phải workflow của {{ report.cve_id }}.</p>
-    {% if t5_available %}<form method="post" action="{{ url_for('e2e_live_run') }}"><input type="hidden" name="cve_id" value="{{ report.cve_id }}"><button type="submit">Chạy T5 inference cục bộ cho CVE này (tốn tài nguyên)</button><p class="hint">Chỉ chọn khi bạn chủ động cho phép load checkpoint và chạy inference. Kết quả mở ở trang run T5 riêng, giữ nguyên cổng kiểm tra E2E.</p></form>{% endif %}
+    <p>Live T5 inference: <strong>{% if t5_available %}runs only through the separate action with a configured checkpoint{% else %}no checkpoint configured on this GUI{% endif %}</strong>. Saved T5 inference for CVE-2021-44228 is a separate artifact, not the workflow of {{ report.cve_id }}.</p>
+    {% if t5_available %}<form method="post" action="{{ url_for('e2e_live_run') }}"><input type="hidden" name="cve_id" value="{{ report.cve_id }}"><button type="submit">Run local T5 inference for this CVE (resource-intensive)</button><p class="hint">Choose this only when you deliberately allow loading the checkpoint and running inference. The result opens on a separate T5 run page and keeps the E2E checks intact.</p></form>{% endif %}
     {% if report.workflow_steps %}
-      <div class="demo-steps">{% for step in report.workflow_steps %}<article class="demo-step"><h3>{{ step.number }} · {{ step.action }}</h3><dl class="compact-facts"><dt>Target</dt><dd>{{ step.target }}</dd><dt>Parameters</dt><dd>Không có tham số thực thi</dd><dt>Expected result</dt><dd>{{ step.expected_result }}</dd><dt>Evidence required</dt><dd>{{ step.evidence_requirement }}</dd><dt>Safety</dt><dd>{{ step.safety_status }}</dd></dl></article>{% endfor %}</div>
-      <details><summary>Xem workflow JSON</summary><pre class="raw-generation">{{ report.workflow|tojson(indent=2) }}</pre></details>
-      <a class="saved-result-link" href="{{ url_for('demo_workspace_download', run_id=report.run_id, kind='workflow') }}">Tải workflow JSON</a>
-    {% else %}<p class="warning-text">Không có workflow đã xác minh cho CVE này trong lab cục bộ. Phần phân tích vẫn có thể tải xuống.</p>{% endif %}
+      <div class="demo-steps">{% for step in report.workflow_steps %}<article class="demo-step"><h3>{{ step.number }} · {{ step.action }}</h3><dl class="compact-facts"><dt>Target</dt><dd>{{ step.target }}</dd><dt>Parameters</dt><dd>No executable parameters</dd><dt>Expected result</dt><dd>{{ step.expected_result }}</dd><dt>Evidence required</dt><dd>{{ step.evidence_requirement }}</dd><dt>Safety</dt><dd>{{ step.safety_status }}</dd></dl></article>{% endfor %}</div>
+      <details><summary>View workflow JSON</summary><pre class="raw-generation">{{ report.workflow|tojson(indent=2) }}</pre></details>
+      <a class="saved-result-link" href="{{ url_for('demo_workspace_download', run_id=report.run_id, kind='workflow') }}">Download workflow JSON</a>
+    {% else %}<p class="warning-text">No verified workflow for this CVE in the local lab. The analysis is still downloadable.</p>{% endif %}
   </section>
 
   <section class="panel" aria-labelledby="demo-review-heading">
     <h2 id="demo-review-heading">5 · Action Review &amp; preflight</h2>
     {% if report.action_preview %}
       <p>Typed action: <strong>{{ report.action_preview.request.action_id }}</strong> · target {{ report.action_preview.request.parameters.target }} · step {{ report.action_preview.request.step_id }}.</p>
-      <p>Registry gate: <strong>{{ report.action_preview.status }}</strong>. {% if report.action_preview.status != 'ACTION_PROPOSED' %}Workflow tham chiếu không đủ điều kiện tạo approval; không được vượt qua gate này.{% endif %}</p>
+      <p>Registry gate: <strong>{{ report.action_preview.status }}</strong>. {% if report.action_preview.status != 'ACTION_PROPOSED' %}The reference workflow is not eligible for approval; this gate cannot be bypassed.{% endif %}</p>
       <p>Request SHA-256: <code>{{ report.action_preview.request_sha256 }}</code></p>
-      <p>Approval state: <strong>{% if report.review and report.review.proposals %}{{ report.review.proposals[-1].validation.status }}{% else %}NOT_ELIGIBLE / NOT_SUBMITTED{% endif %}</strong>; reviewer và expiry: chưa có approval hợp lệ.</p>
-      <p>Current review readiness: <strong>{{ report.review.readiness }}</strong>. <a href="{{ url_for('action_reviews', run_id=report.run_id) }}">Mở persisted Action Review</a></p>
-    {% else %}<p class="muted">Không có Action Registry adapter cho CVE này.</p>{% endif %}
-    {% if report.preflight %}<p>Static lab preflight: <strong>{{ report.preflight.status }}</strong> · image lock: <strong>{{ report.preflight.image_lock.status }}</strong> · Docker invoked: {{ report.preflight.checks.docker_invoked }}.</p><p class="warning-text">Digest/platform của ba image chưa được xác minh. Approval, nếu có, cũng không có nghĩa lab đã chạy.</p>{% else %}<p>Không có lab preflight tương ứng.</p>{% endif %}
+      <p>Approval state: <strong>{% if report.review and report.review.proposals %}{{ report.review.proposals[-1].validation.status }}{% else %}NOT_ELIGIBLE / NOT_SUBMITTED{% endif %}</strong>; reviewer and expiry: no valid approval yet.</p>
+      <p>Current review readiness: <strong>{{ report.review.readiness }}</strong>. <a href="{{ url_for('action_reviews', run_id=report.run_id) }}">Open persisted Action Review</a></p>
+    {% else %}<p class="muted">No Action Registry adapter for this CVE.</p>{% endif %}
+    {% if report.preflight %}<p>Static lab preflight: <strong>{{ report.preflight.status }}</strong> · image lock: <strong>{{ report.preflight.image_lock.status }}</strong> · Docker invoked: {{ report.preflight.checks.docker_invoked }}.</p><p class="warning-text">The digest/platform of the three images is not verified. An approval, if any, still does not mean the lab ran.</p>{% else %}<p>No matching lab preflight.</p>{% endif %}
   </section>
 
   <section class="panel" aria-labelledby="demo-stage2-heading">
     <h2 id="demo-stage2-heading">5b · Stage 2 exploit-technique suggestions</h2>
     {% if report.stage2 %}
-      <p><span class="badge badge-warn">STAGE2_MODEL_OUTPUT</span> Candidate từ Stage-2 T5 checkpoint · <strong>chưa xác minh</strong> · checkpoint <code>{{ report.stage2.checkpoint_sha256 or 'unavailable' }}</code> · tạo lúc {{ report.stage2.created_at }}</p>
-      <p class="warning-text">Đây là gợi ý candidate do model sinh, không phải mapping CVE→CAPEC/ExploitDB đã xác minh.</p>
+      <p><span class="badge badge-warn">STAGE2_MODEL_OUTPUT</span> Candidate from the Stage-2 T5 checkpoint · <strong>not verified</strong> · checkpoint <code>{{ report.stage2.checkpoint_sha256 or 'unavailable' }}</code> · created at {{ report.stage2.created_at }}</p>
+      <p class="warning-text">This is a model-generated candidate suggestion, not a verified CVE→CAPEC/ExploitDB mapping.</p>
       <ul>
       {% for phase, items in report.stage2.phases.items() %}
         {% if items %}<li><strong>{{ phase }}</strong><ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul></li>{% endif %}
@@ -91,31 +91,31 @@
       <details><summary>Raw Stage 2 output</summary><pre class="raw-generation">{{ report.stage2.raw_text }}</pre></details>
     {% elif stage2_available %}
       <form method="post" action="{{ url_for('demo_workspace_stage2', run_id=report.run_id) }}">
-        <button type="submit">Chạy Stage 2 mapping suggestions (T5)</button>
-        <p class="hint">Chạy Stage-2 checkpoint cục bộ. Kết quả là candidate được lưu lại, không phải mapping đã xác minh.</p>
+        <button type="submit">Run Stage 2 mapping suggestions (T5)</button>
+        <p class="hint">Runs the local Stage-2 checkpoint. Results are saved as candidates, not verified mappings.</p>
       </form>
     {% else %}
-      <p class="muted">Stage 2 checkpoint chưa được cấu hình trên GUI này (--stage2-checkpoint).</p>
+      <p class="muted">Stage 2 checkpoint is not configured on this GUI (--stage2-checkpoint).</p>
     {% endif %}
     {% if stage2_error %}<p class="warning-text" role="alert">{{ stage2_error }}</p>{% endif %}
   </section>
 
   <section class="panel" aria-labelledby="demo-evidence-heading">
     <h2 id="demo-evidence-heading">6 · Evidence</h2>
-    <p>Run ID: <code>{{ report.run_id }}</code> · tạo lúc {{ report.created_at }} · nguồn {{ report.evidence_source }}.</p>
+    <p>Run ID: <code>{{ report.run_id }}</code> · created at {{ report.created_at }} · source {{ report.evidence_source }}.</p>
     <div class="demo-table-wrap"><table class="demo-table"><thead><tr><th>Artifact</th><th>SHA-256</th><th>Integrity</th></tr></thead><tbody>{% for item in report.evidence %}<tr><td>{{ item.file }}</td><td><code>{{ item.sha256 }}</code></td><td>{{ item.integrity }}</td></tr>{% endfor %}</tbody></table></div>
-    <p class="muted">Các hash xác nhận file run được đọc lại khớp manifest cục bộ. Đây là static analysis và demo evidence, không phải runtime evidence.</p>
+    <p class="muted">The hashes confirm that run files were re-read and match the local manifest. This is static analysis and demo evidence, not runtime evidence.</p>
   </section>
 
   <section class="panel" aria-labelledby="demo-final-heading">
     <h2 id="demo-final-heading">7 · Final result</h2>
     <div class="badges"><span class="badge badge-warn">{{ report.execution_status }}</span><span class="badge badge-neutral">LAB {{ report.lab_execution }}</span><span class="badge badge-neutral">CVE {{ report.reproduction_verdict }}</span></div>
-    <p>Demo đã đi qua CVE input, mapping, workflow tham chiếu, action gate, preflight và evidence. Không có xác nhận khai thác CVE.</p>
+    <p>The demo covered CVE input, mapping, reference workflow, action gate, preflight and evidence. No CVE exploitation is confirmed.</p>
     <ul>{% for limitation in report.limitations %}<li>{{ limitation }}</li>{% endfor %}</ul>
-    <div class="demo-actions"><a class="saved-result-link" href="{{ url_for('demo_workspace_download', run_id=report.run_id, kind='json') }}">Tải report JSON</a><a class="saved-result-link" href="{{ url_for('demo_workspace_download', run_id=report.run_id, kind='md') }}">Tải report Markdown</a></div>
+    <div class="demo-actions"><a class="saved-result-link" href="{{ url_for('demo_workspace_download', run_id=report.run_id, kind='json') }}">Download report JSON</a><a class="saved-result-link" href="{{ url_for('demo_workspace_download', run_id=report.run_id, kind='md') }}">Download report Markdown</a></div>
   </section>
   {% endif %}
-  <p><a href="{{ url_for('index') }}">Về trang phân tích chính</a></p>
+  <p><a href="{{ url_for('index') }}">Back to the main analysis page</a></p>
 </main>
 </body>
 </html>

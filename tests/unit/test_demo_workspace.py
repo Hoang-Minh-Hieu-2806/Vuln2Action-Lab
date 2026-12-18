@@ -76,7 +76,7 @@ def test_unknown_or_invalid_cve_reports_clear_error_without_creating_run(client)
     unknown = web.post("/demo/workspace", data={"cve_id": "CVE-2099-9999"})
     invalid = web.post("/demo/workspace", data={"cve_id": "bad"})
     assert unknown.status_code == 404
-    assert "không có trong benchmark" in unknown.text
+    assert "is not in the local CVE benchmark" in unknown.text
     assert invalid.status_code == 422
     assert "CVE ID" in invalid.text
     assert not runs.exists()
@@ -136,7 +136,7 @@ def test_stage2_suggestions_persist_reload_and_detect_tampering(tmp_path):
     web = _stage2_app(tmp_path, fake).test_client()
     location, _ = start(web)
     run_id = location.rsplit("/", 1)[-1]
-    assert "Chạy Stage 2 mapping suggestions" in web.get(location).text
+    assert "Run Stage 2 mapping suggestions" in web.get(location).text
     assert web.post(location + "/stage2").status_code == 303
     assert fake.calls == ["CVE-2021-41773"]
     page = web.get(location)
@@ -165,7 +165,7 @@ def test_stage2_route_reports_unconfigured_checkpoint(tmp_path):
     location, _ = start(web)
     response = web.post(location + "/stage2")
     assert response.status_code == 503
-    assert "Stage 2 checkpoint chưa được cấu hình" in response.text
+    assert "Stage 2 checkpoint is not configured" in response.text
 
 
 @pytest.mark.parametrize(

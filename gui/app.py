@@ -897,13 +897,13 @@ def create_app(
         from vuln2action.reproduction.lab_preflight import inspect_lab_preflight
 
         if not re.fullmatch(r"CVE-\d{4}-\d{4,}", cve_id):
-            return None, "Nhập CVE ID theo dạng CVE-YYYY-NNNN.", 422
+            return None, "Enter a CVE ID in the form CVE-YYYY-NNNN.", 422
         benchmark_case, _ = _load_local_benchmark_case(benchmark_file, cve_id)
         if not benchmark_case:
-            return None, f"{cve_id} không có trong benchmark CVE cục bộ.", 404
+            return None, f"{cve_id} is not in the local CVE benchmark.", 404
         resolution = resolver.resolve(cve_id)
         if resolution.provider != "local_retrieval_benchmark" or resolution.cve is None:
-            return None, "Không thể xác minh bản ghi CVE từ benchmark cục bộ.", 409
+            return None, "Could not verify the CVE record from the local benchmark.", 409
         analysis = analyze(cve_id, "", run_generation=False)
         if analysis.get("error"):
             return None, analysis["error"], 422
@@ -972,7 +972,7 @@ def create_app(
             run_dir.mkdir(parents=True, exist_ok=False)
             E2EPipelineService._save(run_dir, payload, stages)
         except (OSError, TypeError, ValueError, RuntimeError) as exc:
-            return None, f"Không thể lưu demo: {type(exc).__name__}.", 500
+            return None, f"Could not save the demo: {type(exc).__name__}.", 500
         return run_id, "", 201
 
     def static_demo_report(run_id: str) -> tuple[dict[str, Any] | None, str]:
@@ -982,7 +982,7 @@ def create_app(
 
         payload, error = read_e2e_artifact(run_id, "run_metadata.json")
         if payload is None or payload.get("demo_kind") != "STATIC_WORKSPACE":
-            return None, error or "Run không thuộc demo workspace."
+            return None, error or "Run does not belong to the demo workspace."
         run_dir = Path(app.config["E2E_OUTPUT_ROOT"]) / run_id
         try:
             evidence = verified_run_files(run_dir)
@@ -1002,7 +1002,7 @@ def create_app(
                     "execution_status": current["execution_status"],
                 }
             if payload.get("execution_status") != "EXECUTION_NOT_IMPLEMENTED":
-                return None, "Run execution status không hợp lệ."
+                return None, "Run execution status is invalid."
             return {
                 "run_id": run_id,
                 "created_at": payload["created_at"],
@@ -1029,7 +1029,7 @@ def create_app(
                 ],
             }, ""
         except (OSError, ValueError, TypeError, KeyError) as exc:
-            return None, f"Evidence không hợp lệ hoặc không đọc lại được: {type(exc).__name__}."
+            return None, f"Evidence is invalid or cannot be reloaded: {type(exc).__name__}."
 
     def read_e2e_artifact(run_id: str, filename: str) -> tuple[dict[str, Any] | None, str]:
         if not re.fullmatch(r"\d{8}T\d{6}-[0-9a-f]{12}", run_id):
@@ -1235,7 +1235,7 @@ def create_app(
             return jsonify({"error": "LOCAL_DEMO_ONLY"}), 403
         payload, error = read_e2e_artifact(run_id, "run_metadata.json")
         if payload is None or payload.get("demo_kind") != "STATIC_WORKSPACE":
-            return jsonify({"error": error or "Run không thuộc demo workspace."}), 404
+            return jsonify({"error": error or "Run does not belong to the demo workspace."}), 404
         report, report_error = static_demo_report(run_id)
         if report is None:
             return jsonify({"error": report_error}), 409
@@ -1252,12 +1252,12 @@ def create_app(
             return render_template(
                 "demo_workspace.html",
                 **page,
-                stage2_error="Stage 2 checkpoint chưa được cấu hình (--stage2-checkpoint).",
+                stage2_error="Stage 2 checkpoint is not configured (--stage2-checkpoint).",
             ), 503
         resolution = resolver.resolve(payload["cve_id"])
         if resolution.cve is None:
             return render_template(
-                "demo_workspace.html", **page, stage2_error="CVE không khả dụng cho Stage 2."
+                "demo_workspace.html", **page, stage2_error="CVE is unavailable for Stage 2."
             ), 409
         try:
             suggestions = service.suggest(resolution.cve)
@@ -1268,7 +1268,7 @@ def create_app(
             return render_template(
                 "demo_workspace.html",
                 **page,
-                stage2_error=f"Stage 2 không chạy được: {type(exc).__name__}.",
+                stage2_error=f"Stage 2 could not run: {type(exc).__name__}.",
             ), 503
         return redirect(url_for("demo_workspace_result", run_id=run_id), code=303)
 

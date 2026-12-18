@@ -1,5 +1,5 @@
 <nav class="e2e-navigation" aria-label="Guided demo stages">
-  <a class="{% if demo_active == 'workspace' %}active{% endif %}" href="{{ url_for('demo_workspace') }}">Demo workspace · CVE thật</a>
+  <a class="{% if demo_active == 'workspace' %}active{% endif %}" href="{{ url_for('demo_workspace') }}">Demo workspace · Real CVE</a>
   <a class="{% if demo_active == 'overview' %}active{% endif %}" href="{{ url_for('e2e_overview') }}">Overview</a>
   <a class="stage-one {% if demo_active == 'stage-1' %}active{% endif %}" href="{{ url_for('e2e_stage_1') }}">Stage 1 · Data</a>
   <a class="stage-two {% if demo_active == 'stage-2' %}active{% endif %}" href="{{ url_for('e2e_stage_2') }}">Stage 2 · Model</a>

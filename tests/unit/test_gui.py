@@ -519,7 +519,7 @@ def test_gui_displays_reference_poc_warning_and_omits_empty_code(tmp_path: Path)
     assert "unrelated secret text" not in str(payload["evidence_bundle"])
     assert payload["generated_flow"][0]["steps"][0]["techniques"] == []
     page = client.post("/analyze", data={"cve_id": "CVE-2024-0001"}).get_data(as_text=True)
-    assert "KHÔNG được thực thi trong lab này" in page
+    assert "NOT executed in this lab" in page
     assert "PoC reference metadata only" in page
     assert "EDB-1" in page
     assert "https://gitlab.com/example.py" in page
