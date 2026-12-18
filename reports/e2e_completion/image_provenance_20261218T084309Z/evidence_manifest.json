@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "verdict": "BLOCKED_OWNER_EVIDENCE_REQUIRED",
+  "execution_status": "EXECUTION_NOT_IMPLEMENTED",
+  "files": {
+    "labs/cve-2021-41773-apache/image-lock.json": {
+      "sha256": "af8bea88163c538a227b7a0692356db20b1528438d6f8f1d1a24d77c5ded8565",
+      "size_bytes": 9535
+    },
+    "reports/e2e_completion/image_build_provenance.md": {
+      "sha256": "6e7d0f684781d7a5c6f7feec5a52aef4dacc0011c56b8dcba29481519d7a4974",
+      "size_bytes": 10102
+    },
+    "reports/e2e_completion/image_owner_evidence_requirements.md": {
+      "sha256": "30b87d6799aac051412bc42743837dbc813580d56fbb57b053b514e25f2f7ad0",
+      "size_bytes": 11125
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/build_source_inventory.json": {
+      "sha256": "a9f94149324ed3286a5fdeaf649ffb7db14829e9517434c1e124365e7618e0f2",
+      "size_bytes": 4189
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/compile.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/diff_check.txt": {
+      "sha256": "d91f53cea3e0569d5b1358ec9a7ff3dc605f6fea38e8147bd59093614783ba4a",
+      "size_bytes": 901
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/final_status.txt": {
+      "sha256": "0a3e518c1bf6def5f2f13d2a29b8f66d647e4459a654a9e6e92a34f58d9400f8",
+      "size_bytes": 5791
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/focused_tests.txt": {
+      "sha256": "a2a0a0035bef1b01aca0ab14f8669649bb9fe337b9bcd3a8ece49e01a7007d97",
+      "size_bytes": 183
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/full_tests.txt": {
+      "sha256": "c352028ce305e5ea3daef7a2a2911aa392ee607c6c0c5914f12fb7df6e59d777",
+      "size_bytes": 2028
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/github_ci_artifact_observations.json": {
+      "sha256": "137fac0112c3c1032dc94155c64a093c984dd1c6df5baa93dd242cd0b6a22f85",
+      "size_bytes": 11832
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/github_public_observations.json": {
+      "sha256": "aa1deaf418fdd14bf0c329c16d6044fc3a2e4b843202407d104c9e5f31be3f76",
+      "size_bytes": 23373
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/image_history.txt": {
+      "sha256": "08e7d0ecb405408f94f7969dfd8c2f8818b6d2335475c3d8adb75349cb6862d7",
+      "size_bytes": 890
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/inspected_build_sources.json": {
+      "sha256": "a374d9750f6e73bcef69f1969e7b9ded7a7090bd787fec73beb7e070669e905f",
+      "size_bytes": 13637
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/phase_summary.json": {
+      "sha256": "e1a6091cd16ea58ea5b412cc044c82c2de0286eb4cf7580d5202305ce22cb731",
+      "size_bytes": 1934
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/quality_checks.json": {
+      "sha256": "0aa281b88e929eb2af4deed30602762b7a73e3baf3e29cce8ba96e6b582b18be",
+      "size_bytes": 937
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/registry_http_observations.json": {
+      "sha256": "3e84cacc717320e76719decd511f26612475fe6bc0b6ad45f2483eddc7d7bd1f",
+      "size_bytes": 3988
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/ruff_format.txt": {
+      "sha256": "28a62275631bd1465b8dbc1506809b573ce8ade5a6ad02cd73da816bab1230a4",
+      "size_bytes": 28
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/ruff_lint.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "size_bytes": 19
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/source_git_history.json": {
+      "sha256": "d607b3058feda5bd63b58cf1d71744c90e6e4d9a856fbf5ef0e8fb95193ea082",
+      "size_bytes": 1284
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/starting_diff.patch": {
+      "sha256": "180ea7df92e4ed070f45726d6bca50e76077bc292afb60e38daeb9e6e96ebf00",
+      "size_bytes": 75128
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/starting_files.json": {
+      "sha256": "e695871c9d062aa170981eb3ec9d6b6defa7eebe83bdae70bd7e83673e39fc2b",
+      "size_bytes": 8544
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/starting_status.txt": {
+      "sha256": "0c50081a56bf99d3ecdbab2b17fe2bc0866c2c095fc794209b4e5d4c732fc966",
+      "size_bytes": 3641
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/static_preflight.json": {
+      "sha256": "87adb2308240c66ac7e64bff87c0f4ad61148a868c0abc8477beb9054302d0ad",
+      "size_bytes": 19005
+    },
+    "reports/e2e_completion/image_provenance_20261218T084309Z/upstream_references.json": {
+      "sha256": "8cbd268965ca7b4eb3b2f77298996c8a86e0bd13bdc7c0c2a8a45e3c0cc2331a",
+      "size_bytes": 2077
+    },
+    "reports/e2e_completion/image_provenance_test_report.md": {
+      "sha256": "ad202ac4594362c697e68fdd4aaafaa62732ad03399aa85d31c0a283828dedbd",
+      "size_bytes": 4754
+    },
+    "reports/e2e_completion/image_registry_verification.md": {
+      "sha256": "5851bc0453ac6adef81548c43bedec755bce379d486294a6f761f2fc477dbdf6",
+      "size_bytes": 4576
+    },
+    "reports/e2e_completion/reproducible_build_assessment.md": {
+      "sha256": "fd625851df0c7402b1d3810ffbcfdd0c3d4dae0c574869c4bdcc2c33f1a23e27",
+      "size_bytes": 5357
+    },
+    "src/vuln2action/reproduction/image_provenance.py": {
+      "sha256": "8594d2d781cc75521e687814bc971ddf62c3c65b7975a55ec25355a6834cb51c",
+      "size_bytes": 10489
+    },
+    "src/vuln2action/reproduction/lab_preflight.py": {
+      "sha256": "b080e12c79e7c28887a67679087c46a5c010c8cbf9715c7527c24b57aaa33052",
+      "size_bytes": 9799
+    },
+    "tests/unit/test_image_build_provenance.py": {
+      "sha256": "0249b7fb381142a64cc5bc45b5993fc3d6ff0452b2a891a6e4024ca0cd2e7049",
+      "size_bytes": 9143
+    }
+  }
+}

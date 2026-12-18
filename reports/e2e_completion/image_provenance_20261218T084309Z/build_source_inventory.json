@@ -1,0 +1,90 @@
+{
+  "services": {
+    "vulnerable": {
+      "diagnostics": [
+        "UNPINNED_BASE_IMAGE",
+        "NONDETERMINISTIC_BUILD_INPUT",
+        "BUILD_METADATA_INCOMPLETE"
+      ],
+      "artifact_version_status": "IMAGE_CONTENT_NOT_VERIFIED",
+      "dockerfile": "target/Dockerfile",
+      "context": ".",
+      "source_files": {
+        "target/Dockerfile": "07cf3148039f96dd6fa5941ba92c532f5fa66aea88ac6fa815008692af72f52c",
+        "target/httpd.conf": "44b227835b61174c510d15114c87aba29311cf562f21552a8c1d1eb278eb6dd3"
+      },
+      "build_arguments": {
+        "APACHE_BASE_IMAGE": "${V2A_APACHE_249_BASE_IMAGE:?provide an immutable Apache 2.4.49 base image}",
+        "APACHE_VERSION_EXPECTED": "2.4.49",
+        "V2A_LAB_RUN_ID": "${V2A_LAB_RUN_ID:?V2A_LAB_RUN_ID is required}"
+      },
+      "declared_base": "${V2A_APACHE_249_BASE_IMAGE:?provide an immutable Apache 2.4.49 base image}",
+      "intended_version": "2.4.49",
+      "source_version_status": "SOURCE_VERSION_CONFIRMED",
+      "build_configuration_status": "BUILD_CONFIGURATION_CONFIRMED",
+      "dependency_lock_status": "NOT_REQUIRED_STDLIB_ONLY_OR_NO_ADDED_PACKAGES",
+      "added_packages_status": "NONE_DECLARED; inherited packages unverified",
+      "external_python_imports": [],
+      "reproducibility": "NOT_REPRODUCIBLE",
+      "provenance_status": "BUILD_PROVENANCE_BLOCKED"
+    },
+    "patched": {
+      "diagnostics": [
+        "UNPINNED_BASE_IMAGE",
+        "NONDETERMINISTIC_BUILD_INPUT",
+        "BUILD_METADATA_INCOMPLETE"
+      ],
+      "artifact_version_status": "IMAGE_CONTENT_NOT_VERIFIED",
+      "dockerfile": "target/Dockerfile",
+      "context": ".",
+      "source_files": {
+        "target/Dockerfile": "07cf3148039f96dd6fa5941ba92c532f5fa66aea88ac6fa815008692af72f52c",
+        "target/httpd.conf": "44b227835b61174c510d15114c87aba29311cf562f21552a8c1d1eb278eb6dd3"
+      },
+      "build_arguments": {
+        "APACHE_BASE_IMAGE": "${V2A_APACHE_251_BASE_IMAGE:?provide an immutable Apache 2.4.51 base image}",
+        "APACHE_VERSION_EXPECTED": "2.4.51",
+        "V2A_LAB_RUN_ID": "${V2A_LAB_RUN_ID:?V2A_LAB_RUN_ID is required}"
+      },
+      "declared_base": "${V2A_APACHE_251_BASE_IMAGE:?provide an immutable Apache 2.4.51 base image}",
+      "intended_version": "2.4.51",
+      "source_version_status": "SOURCE_VERSION_CONFIRMED",
+      "build_configuration_status": "BUILD_CONFIGURATION_CONFIRMED",
+      "dependency_lock_status": "NOT_REQUIRED_STDLIB_ONLY_OR_NO_ADDED_PACKAGES",
+      "added_packages_status": "NONE_DECLARED; inherited packages unverified",
+      "external_python_imports": [],
+      "reproducibility": "NOT_REPRODUCIBLE",
+      "provenance_status": "BUILD_PROVENANCE_BLOCKED"
+    },
+    "verifier": {
+      "diagnostics": [
+        "UNPINNED_BASE_IMAGE",
+        "PYTHON_VERSION_MISSING",
+        "BUILD_METADATA_INCOMPLETE"
+      ],
+      "artifact_version_status": "IMAGE_CONTENT_NOT_VERIFIED",
+      "dockerfile": "validation/Dockerfile",
+      "context": ".",
+      "source_files": {
+        "validation/Dockerfile": "b3f188f2dab9b47d08e5523976891aebdf8fe0c9cb41b64e38cb9121f0470588",
+        "validation/verifier.py": "e5aea08cf561afea8e2d69496928f6a4e819407b29a400921db152dfd2dc63e8"
+      },
+      "build_arguments": {
+        "VERIFIER_BASE_IMAGE": "${V2A_VERIFIER_BASE_IMAGE:?provide an immutable Python base image}"
+      },
+      "declared_base": "${V2A_VERIFIER_BASE_IMAGE:?provide an immutable Python base image}",
+      "intended_version": null,
+      "source_version_status": "VERSION_UNVERIFIED",
+      "build_configuration_status": "BUILD_CONFIGURATION_CONFIRMED",
+      "dependency_lock_status": "NOT_REQUIRED_STDLIB_ONLY_OR_NO_ADDED_PACKAGES",
+      "added_packages_status": "NONE_DECLARED; inherited packages unverified",
+      "external_python_imports": [],
+      "reproducibility": "PARTIALLY_REPRODUCIBLE",
+      "provenance_status": "BUILD_PROVENANCE_BLOCKED"
+    }
+  },
+  "execution_status": "EXECUTION_NOT_IMPLEMENTED",
+  "limitations": [
+    "Offline recipe and declaration checks only; no build, signature verification or image-content inspection."
+  ]
+}

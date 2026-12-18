@@ -112,11 +112,7 @@ def test_api_reproduction_route_never_accepts_or_forwards_real_authorization(mon
     assert observed == {"settings": settings}
     assert "simulate" not in type(cve).model_fields
     settings = settings.model_copy(
-        update={
-            "pipeline": settings.pipeline.model_copy(
-                update={"simulate_execution": False}
-            )
-        }
+        update={"pipeline": settings.pipeline.model_copy(update={"simulate_execution": False})}
     )
     request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(settings=settings)))
     with pytest.raises(RuntimeError, match="simulation"):

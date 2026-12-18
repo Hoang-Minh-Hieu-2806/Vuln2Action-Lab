@@ -1,0 +1,119 @@
+"""GUI demo uses local CVE data and persisted static evidence only."""
+
+import json
+
+import pytest
+
+from gui.app import create_app
+
+
+@pytest.fixture
+def client(tmp_path):
+    app = create_app(enable_generation=False, enable_nvd_lookup=False)
+    app.config["E2E_OUTPUT_ROOT"] = str(tmp_path / "runs")
+    return app.test_client(), tmp_path / "runs"
+
+
+def start(client, cve_id="CVE-2021-41773"):
+    response = client.post("/demo/workspace", data={"cve_id": cve_id})
+    assert response.status_code == 303
+    return response.headers["Location"], response
+
+
+def test_real_local_cve_end_to_end_static_demo_reload_and_exports(client):
+    web, runs = client
+    assert web.get("/demo/workspace").status_code == 200
+    location, _ = start(web)
+    page = web.get(location)
+    assert page.status_code == 200
+    for marker in (
+        "CVE-2021-41773",
+        "CWE-22",
+        "CAPEC-126",
+        "DEMO_FALLBACK",
+        "WORKFLOW_INCOMPLETE",
+        "LAB_IMAGE_UNVERIFIED",
+        "EXECUTION_NOT_IMPLEMENTED",
+        "NOT_RUN",
+        "report JSON",
+        "report Markdown",
+    ):
+        assert marker in page.text
+    run_id = location.rsplit("/", 1)[-1]
+    assert (runs / run_id / "evidence_manifest.json").is_file()
+    json_response = web.get(location + "/download/json")
+    markdown_response = web.get(location + "/download/md")
+    workflow_response = web.get(location + "/download/workflow")
+    assert (
+        json_response.status_code
+        == markdown_response.status_code
+        == workflow_response.status_code
+        == 200
+    )
+    assert "attachment" in json_response.headers["Content-Disposition"]
+    report = json_response.get_json()
+    assert report["analysis"]["resolution"]["provider"] == "local_retrieval_benchmark"
+    assert any(item["source"] == "CWE-22" for item in report["analysis"]["retrieval_contexts"])
+    assert report["workflow_source"] == "DEMO_FALLBACK"
+    assert report["action_preview"]["status"] == "WORKFLOW_INCOMPLETE"
+    assert report["review"]["readiness"] == "BLOCKED_BOTH"
+    assert report["execution_status"] == "EXECUTION_NOT_IMPLEMENTED"
+    assert all(item["integrity"] == "MATCH" for item in report["evidence"])
+    assert "snippet" not in json_response.text.lower()
+    assert "No image, container, exploit" in markdown_response.text
+    assert workflow_response.get_json()["provider"] == "reference_workflow"
+    assert web.get(f"/demo/runs/{run_id}/actions").status_code == 200
+    # A fresh client instance reads the same persisted run and never trusts session state.
+    restarted = create_app(enable_generation=False, enable_nvd_lookup=False)
+    restarted.config["E2E_OUTPUT_ROOT"] = str(runs)
+    assert restarted.test_client().get(location).status_code == 200
+
+
+def test_unknown_or_invalid_cve_reports_clear_error_without_creating_run(client):
+    web, runs = client
+    unknown = web.post("/demo/workspace", data={"cve_id": "CVE-2099-9999"})
+    invalid = web.post("/demo/workspace", data={"cve_id": "bad"})
+    assert unknown.status_code == 404
+    assert "không có trong benchmark" in unknown.text
+    assert invalid.status_code == 422
+    assert "CVE ID" in invalid.text
+    assert not runs.exists()
+
+
+def test_other_real_benchmark_cve_is_analysis_only(client):
+    web, _ = client
+    location, _ = start(web, "CVE-2021-44228")
+    report = web.get(location + "/download/json").get_json()
+    assert report["cve_id"] == "CVE-2021-44228"
+    assert report["workflow"] is None
+    assert report["preflight"] is None
+    assert report["execution_status"] == "EXECUTION_NOT_IMPLEMENTED"
+    assert web.get(location + "/download/workflow").status_code == 404
+
+
+def test_tampered_run_evidence_blocks_page_and_download(client):
+    web, runs = client
+    location, _ = start(web)
+    run_id = location.rsplit("/", 1)[-1]
+    path = runs / run_id / "workflow.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["cve_id"] = "CVE-2099-9999"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert web.get(location).status_code == 409
+    assert web.get(location + "/download/json").status_code == 409
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"environ_overrides": {"REMOTE_ADDR": "192.0.2.1"}},
+        {"headers": {"Host": "evil.example"}},
+        {"headers": {"Origin": "https://evil.example"}},
+        {"headers": {"Sec-Fetch-Site": "cross-site"}},
+    ],
+)
+def test_workspace_write_requires_local_request(client, kwargs):
+    web, runs = client
+    response = web.post("/demo/workspace", data={"cve_id": "CVE-2021-41773"}, **kwargs)
+    assert response.status_code == 403
+    assert not runs.exists()

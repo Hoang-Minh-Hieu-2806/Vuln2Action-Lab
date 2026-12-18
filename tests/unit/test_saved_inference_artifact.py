@@ -47,5 +47,7 @@ def test_saved_resume6_loader_rejects_raw_output_hash_mismatch(tmp_path: Path) -
     raw = copied / "raw_generation.txt"
     raw.write_text(raw.read_text(encoding="utf-8") + " changed", encoding="utf-8")
 
-    with pytest.raises(SavedInferenceArtifactError, match="Artifact hash mismatch: raw_generation.txt"):
+    with pytest.raises(
+        SavedInferenceArtifactError, match="Artifact hash mismatch: raw_generation.txt"
+    ):
         load_saved_resume6_inference(copied)

@@ -1,0 +1,1643 @@
+diff --git a/.gitignore b/.gitignore
+index 4fc0a8c..b7a0372 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -52,6 +52,7 @@ data/external/*
+ # ---- Results (generated evidence; keep .gitkeep tracked) ----
+ results/*
+ !results/.gitkeep
++artifacts/e2e_runs/
+ 
+ # ---- Local model checkpoints (hundreds of MB; never commit) ----
+ models/*
+diff --git a/gui/app.py b/gui/app.py
+index fba66e9..5187444 100644
+--- a/gui/app.py
++++ b/gui/app.py
+@@ -14,6 +14,7 @@ import argparse
+ import ipaddress
+ import json
+ import os
++import re
+ import sys
+ from pathlib import Path
+ from typing import Any
+@@ -105,11 +106,7 @@ def _load_benchmark_examples(path: Path, limit: int = 4) -> list[str]:
+     cases = payload.get("cases") if isinstance(payload, dict) else None
+     if not isinstance(cases, list):
+         return []
+-    ids = {
+-        str(case.get("cve_id", "")).strip().upper()
+-        for case in cases
+-        if isinstance(case, dict)
+-    }
++    ids = {str(case.get("cve_id", "")).strip().upper() for case in cases if isinstance(case, dict)}
+     ordered = [cve_id for cve_id in BENCHMARK_CVE_EXAMPLES if cve_id in ids]
+     if not ordered:
+         ordered = sorted(cve_id for cve_id in ids if cve_id.startswith("CVE-"))
+@@ -131,7 +128,8 @@ def _load_local_benchmark_case(path: Path, cve_id: str) -> tuple[dict[str, Any],
+             return case, str(payload.get("labels_source", ""))
+     return {}, str(payload.get("labels_source", ""))
+ 
+-from flask import Flask, jsonify, render_template, request
++
++from flask import Flask, jsonify, redirect, render_template, request, url_for
+ 
+ from gui.saved_inference import (
+     SAVED_INFERENCE_CVE,
+@@ -148,11 +146,18 @@ from vuln2action.mapping import (
+     capec_sort_key,
+     load_selection_dataset,
+ )
++from vuln2action.mapping.exploitdb_service import ExploitMappingService
+ from vuln2action.mapping.shared_capec import (
+     RANKING_METHODS,
+     RelationshipCatalog,
+     SharedCapecService,
+ )
++from vuln2action.pipeline.e2e import E2EPipelineService
++from vuln2action.pipeline.review import (
++    list_review_events,
++    record_feedback,
++    record_mapping_review,
++)
+ 
+ 
+ def _load_predictions(path: Path) -> dict[str, dict[str, Any]]:
+@@ -182,7 +187,9 @@ def _load_technique_map(path: Path) -> dict[str, dict[str, Any]]:
+     return mapping
+ 
+ 
+-def _load_exploitdb_semantic(path: Path) -> tuple[dict[str, list[dict[str, Any]]] | None, dict[str, Any], str]:
++def _load_exploitdb_semantic(
++    path: Path,
++) -> tuple[dict[str, list[dict[str, Any]]] | None, dict[str, Any], str]:
+     """Load precomputed Word2Vec candidates with manifest-checked provenance."""
+     return load_semantic_index(path)
+ 
+@@ -355,14 +362,15 @@ def create_app(
+         if exploitdb_semantic_path is not None
+         else _ROOT / "data" / "processed" / "exploitdb_mapping" / "technique_edb_word2vec.jsonl"
+     )
+-    ranking_method = capec_ranking_method or os.environ.get(
+-        "V2A_CAPEC_RANKING_METHOD", "flask_tfidf_legacy"
+-    ).strip()
++    ranking_method = (
++        capec_ranking_method
++        or os.environ.get("V2A_CAPEC_RANKING_METHOD", "flask_tfidf_legacy").strip()
++    )
+     if ranking_method not in RANKING_METHODS:
+         raise ValueError("capec_ranking_method must be one of: " + ", ".join(RANKING_METHODS))
+-    status_policy = capec_status_policy or os.environ.get(
+-        "V2A_CAPEC_STATUS_POLICY", "include_all"
+-    ).strip()
++    status_policy = (
++        capec_status_policy or os.environ.get("V2A_CAPEC_STATUS_POLICY", "include_all").strip()
++    )
+     try:
+         relationship_catalog = RelationshipCatalog.load(capec_xml_path)
+         capec_service = SharedCapecService(
+@@ -380,16 +388,15 @@ def create_app(
+     use_nvd = (
+         enable_nvd_lookup
+         if enable_nvd_lookup is not None
+-        else os.environ.get("V2A_ENABLE_NVD_LOOKUP", "").strip().lower()
+-        in {"1", "true", "yes"}
++        else os.environ.get("V2A_ENABLE_NVD_LOOKUP", "").strip().lower() in {"1", "true", "yes"}
+     )
+     resolver = CveResolver(
+         reproduction_records=dataset.cves,
+         reproduction_source_uri=(root / "cves.jsonl").as_posix(),
+         benchmark_path=benchmark_file,
+-        nvd_client=nvd_client if nvd_client is not None else (
+-            NvdClient(timeout=10.0, max_retries=1) if use_nvd else None
+-        ),
++        nvd_client=nvd_client
++        if nvd_client is not None
++        else (NvdClient(timeout=10.0, max_retries=1) if use_nvd else None),
+         enable_nvd=use_nvd,
+     )
+ 
+@@ -453,6 +460,8 @@ def create_app(
+         if saved_inference_path is not None
+         else _ROOT / "artifacts" / "model-generated" / "resume6-cve-2021-44228-p3.3"
+     )
++    app.config["E2E_OUTPUT_ROOT"] = str(_ROOT / "artifacts" / "e2e_runs")
++    app.config["E2E_MIN_AVAILABLE_MEMORY_BYTES"] = 4 * 1024**3
+ 
+     def analyze(cve_id: str, description: str) -> dict[str, Any]:
+         resolution = resolver.resolve(cve_id) if cve_id else None
+@@ -478,20 +487,26 @@ def create_app(
+                 method=ranking_method,
+                 include_unrelated=not bool(cve),
+             )
+-        selection_payload = selection.model_dump() if selection else {
+-            "status": "SOURCE_UNAVAILABLE",
+-            "message": "Canonical CAPEC XML relationship source is unavailable.",
+-            "ranking_method": ranking_method,
+-            "candidate_count": 0,
+-            "results": [],
+-            "source_provenance": {},
+-            "warnings": ["Relationship fallback to capec.json is disabled."],
+-            "limitations": [],
+-        }
++        selection_payload = (
++            selection.model_dump()
++            if selection
++            else {
++                "status": "SOURCE_UNAVAILABLE",
++                "message": "Canonical CAPEC XML relationship source is unavailable.",
++                "ranking_method": ranking_method,
++                "candidate_count": 0,
++                "results": [],
++                "source_provenance": {},
++                "warnings": ["Relationship fallback to capec.json is disabled."],
++                "limitations": [],
++            }
++        )
+         ranked_candidates = [row["capec_id"] for row in selection.results] if selection else []
+-        ranked_scores = {row["capec_id"]: row["score"] for row in selection.results} if selection else {}
++        ranked_scores = (
++            {row["capec_id"]: row["score"] for row in selection.results} if selection else {}
++        )
+         candidate_details = []
+-        for row in (selection.results[:12] if selection else []):
++        for row in selection.results[:12] if selection else []:
+             item = dict(row)
+             # Keep the legacy GUI aliases while exposing the full service contract.
+             item.setdefault("cwe_ids", list(row.get("related_cwe_ids", [])))
+@@ -563,14 +578,18 @@ def create_app(
+             from vuln2action.generation.t5 import checkpoint_provenance
+ 
+             provenance = checkpoint_provenance(checkpoint_id)
+-            model_contexts = [
+-                RetrievedContext(
+-                    source=capec.capec_id,
+-                    text=f"{capec.name}: {capec.description}",
+-                    score=max(0.0, min(1.0, float(score))),
+-                    backend="gui-capec-selection",
+-                )
+-            ] if capec else []
++            model_contexts = (
++                [
++                    RetrievedContext(
++                        source=capec.capec_id,
++                        text=f"{capec.name}: {capec.description}",
++                        score=max(0.0, min(1.0, float(score))),
++                        backend="gui-capec-selection",
++                    )
++                ]
++                if capec
++                else []
++            )
+             try:
+                 from vuln2action.domain import CveRecord
+ 
+@@ -655,16 +674,20 @@ def create_app(
+                 "to a description-only input."
+             )
+             exploitdb_view = {**exploitdb_view, "direct_cve_mapping": direct_view}
+-        resolution_payload = resolution.model_dump() if resolution else {
+-            "status": "DESCRIPTION_ONLY",
+-            "provider": "user_input",
+-            "source_uri": "",
+-            "source_record_id": "",
+-            "source_snapshot": "",
+-            "cwe_source": "",
+-            "resolved_at": "",
+-            "message": "No CVE ID was supplied; the description is unverified user input.",
+-        }
++        resolution_payload = (
++            resolution.model_dump()
++            if resolution
++            else {
++                "status": "DESCRIPTION_ONLY",
++                "provider": "user_input",
++                "source_uri": "",
++                "source_record_id": "",
++                "source_snapshot": "",
++                "cwe_source": "",
++                "resolved_at": "",
++                "message": "No CVE ID was supplied; the description is unverified user input.",
++            }
++        )
+         provider = str(resolution_payload.get("provider") or "")
+         if description_only:
+             record_kind = "description_only"
+@@ -701,14 +724,22 @@ def create_app(
+                 "cwe_ids": list(cve.cwe) if cve else [],
+             },
+             "capec_mapping": {
+-                "status": selection_payload["status"] if selected_id else (
+-                    "SOURCE_UNAVAILABLE" if capec_service is None
+-                    else "MAPPING_UNAVAILABLE" if cve and not cwe_edges
++                "status": selection_payload["status"]
++                if selected_id
++                else (
++                    "SOURCE_UNAVAILABLE"
++                    if capec_service is None
++                    else "MAPPING_UNAVAILABLE"
++                    if cve and not cwe_edges
+                     else "PREDICTION_UNAVAILABLE"
+                 ),
+-                "kind": "indirect_cwe_to_capec_prediction" if cve else "description_similarity_prediction",
++                "kind": "indirect_cwe_to_capec_prediction"
++                if cve
++                else "description_similarity_prediction",
+                 "method": method,
+-                "source": selection_payload["source_provenance"].get("relationship_source", "unavailable"),
++                "source": selection_payload["source_provenance"].get(
++                    "relationship_source", "unavailable"
++                ),
+                 "evidence": [
+                     {
+                         "capec_id": capec_id,
+@@ -789,6 +820,66 @@ def create_app(
+             },
+         }
+ 
++    def create_e2e_run(cve_id: str) -> tuple[dict[str, Any] | None, str, int]:
++        if generator is None:
++            return (
++                None,
++                (
++                    "Live T5 generation is unavailable. Start the GUI with an explicit local "
++                    "Resume6 checkpoint using --checkpoint or V2A_GUI_CHECKPOINT."
++                ),
++                503,
++            )
++        selected_lab = "cve-2021-41773-apache" if cve_id == "CVE-2021-41773" else ""
++        service = E2EPipelineService(
++            resolver,
++            generator,
++            mapping=ExploitMappingService(
++                direct_mapper,
++                semantic_index,
++                semantic_config,
++                semantic_status,
++            ),
++            output_root=app.config["E2E_OUTPUT_ROOT"],
++            min_available_memory_bytes=app.config["E2E_MIN_AVAILABLE_MEMORY_BYTES"],
++        )
++        try:
++            return service.run(cve_id, lab_id=selected_lab), "", 200
++        except (OSError, TypeError, ValueError, RuntimeError) as exc:
++            return None, f"E2E run could not be completed: {type(exc).__name__}: {exc}", 500
++
++    def read_e2e_artifact(run_id: str, filename: str) -> tuple[dict[str, Any] | None, str]:
++        if not re.fullmatch(r"\d{8}T\d{6}-[0-9a-f]{12}", run_id):
++            return None, "Invalid run id."
++        root = Path(app.config["E2E_OUTPUT_ROOT"]).resolve()
++        run_dir = root / run_id
++        if (
++            run_dir.is_symlink()
++            or not run_dir.is_dir()
++            or not run_dir.resolve().is_relative_to(root)
++        ):
++            return None, "Run artifact directory is unavailable or unsafe."
++        manifest_path = run_dir / "evidence_manifest.json"
++        artifact_path = run_dir / filename
++        try:
++            if manifest_path.is_symlink() or not manifest_path.is_file():
++                return None, "Run evidence manifest is unavailable or unsafe."
++            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
++            expected = manifest["files"][filename]
++            if artifact_path.is_symlink() or not artifact_path.resolve().is_relative_to(run_dir):
++                return None, "Run artifact file is unsafe."
++            content = artifact_path.read_bytes()
++            import hashlib
++
++            if (
++                hashlib.sha256(content).hexdigest() != expected["sha256"]
++                or len(content) != expected["size_bytes"]
++            ):
++                return None, "Run artifact failed its evidence hash check."
++            return json.loads(content), ""
++        except (OSError, UnicodeError, ValueError, KeyError, TypeError):
++            return None, "Run artifact is missing, malformed, or failed integrity verification."
++
+     def demo_mapping_context() -> dict[str, Any]:
+         direct = direct_mapper.map(SAVED_INFERENCE_CVE)
+         lab_root = _ROOT / "labs" / "cve-2021-41773-apache"
+@@ -848,18 +939,333 @@ def create_app(
+                 artifact=None,
+                 error=error,
+                 demo_active="stage-2",
++                live_generation_available=generator is not None,
+             ), 503
+         return render_template(
+             "saved_inference.html",
+             artifact=artifact,
+             error="",
+             demo_active="stage-2",
++            live_generation_available=generator is not None,
+         )
+ 
+     @app.get("/demo/stage-2")
+     def e2e_stage_2() -> tuple[str, int] | str:
+         return render_saved_inference()
+ 
++    @app.post("/demo/run")
++    def e2e_live_run() -> tuple[str, int] | str:
++        cve_id = request.form.get("cve_id", "").strip().upper()
++        result, error, status = create_e2e_run(cve_id)
++        return render_template(
++            "e2e_run_result.html",
++            result=result,
++            error=error,
++            demo_active="stage-2",
++            live_generation_available=generator is not None,
++        ), status if result is None or result.get("state") != "FAILED" else 422
++
++    @app.post("/api/e2e/runs")
++    def api_create_e2e_run() -> tuple[Any, int]:
++        body = request.get_json(silent=True)
++        cve_id = str(body.get("cve_id", "")).strip().upper() if isinstance(body, dict) else ""
++        if not cve_id:
++            return jsonify({"error": "JSON body must contain cve_id."}), 422
++        result, error, status = create_e2e_run(cve_id)
++        if result is None:
++            return jsonify({"error": error}), status
++        return jsonify(result), 422 if result.get("state") == "FAILED" else 201
++
++    @app.get("/api/e2e/runs/<run_id>")
++    def api_get_e2e_run(run_id: str) -> tuple[Any, int]:
++        result, error = read_e2e_artifact(run_id, "run_metadata.json")
++        return (jsonify(result), 200) if result is not None else (jsonify({"error": error}), 404)
++
++    @app.get("/api/e2e/runs/<run_id>/workflow")
++    def api_get_e2e_workflow(run_id: str) -> tuple[Any, int]:
++        result, error = read_e2e_artifact(run_id, "workflow.json")
++        return (jsonify(result), 200) if result is not None else (jsonify({"error": error}), 404)
++
++    @app.get("/api/e2e/runs/<run_id>/mapping")
++    def api_get_e2e_mapping(run_id: str) -> tuple[Any, int]:
++        result, error = read_e2e_artifact(run_id, "exploit_candidates.json")
++        return (jsonify(result), 200) if result is not None else (jsonify({"error": error}), 404)
++
++    @app.get("/api/e2e/runs/<run_id>/evidence")
++    def api_get_e2e_evidence(run_id: str) -> tuple[Any, int]:
++        if not re.fullmatch(r"\d{8}T\d{6}-[0-9a-f]{12}", run_id):
++            return jsonify({"error": "Invalid run id."}), 404
++        root = Path(app.config["E2E_OUTPUT_ROOT"]).resolve()
++        run_dir = root / run_id
++        manifest = run_dir / "evidence_manifest.json"
++        if run_dir.is_symlink() or not run_dir.is_dir() or not manifest.is_file():
++            return jsonify({"error": "Run evidence is unavailable."}), 404
++        try:
++            return jsonify(json.loads(manifest.read_text(encoding="utf-8"))), 200
++        except (OSError, ValueError, json.JSONDecodeError):
++            return jsonify({"error": "Run evidence manifest is malformed."}), 409
++
++    @app.get("/api/e2e/runs/<run_id>/final-report")
++    def api_get_e2e_final_report(run_id: str) -> tuple[Any, int]:
++        result, error = read_e2e_artifact(run_id, "final_report.json")
++        return (jsonify(result), 200) if result is not None else (jsonify({"error": error}), 404)
++
++    @app.route("/api/e2e/runs/<run_id>/actions", methods=["GET", "POST"])
++    @app.route("/demo/runs/<run_id>/actions", methods=["GET", "POST"])
++    def action_reviews(run_id: str) -> Any:
++        from urllib.parse import urlsplit
++
++        from pydantic import ValidationError
++
++        from vuln2action.domain import Workflow
++        from vuln2action.pipeline.action_review import ReviewStore
++        from vuln2action.pipeline.e2e import inspect_action_readiness
++        from vuln2action.reproduction.action_adapter import ActionRequest, canonical_hash
++
++        # This application has a local configured identity, not remote authentication.
++        origin = request.headers.get("Origin") or request.headers.get("Referer")
++        if (
++            request.remote_addr not in {"127.0.0.1", "::1"}
++            or urlsplit(request.host_url).hostname not in {"localhost", "127.0.0.1", "::1"}
++            or request.headers.get("Sec-Fetch-Site") == "cross-site"
++            or origin
++            and urlsplit(origin).netloc != urlsplit(request.host_url).netloc
++        ):
++            return jsonify(
++                {"error": "LOCAL_REVIEW_ONLY", "execution_status": "EXECUTION_NOT_IMPLEMENTED"}
++            ), 403
++        workflow_data, error = read_e2e_artifact(run_id, "workflow.json")
++        if workflow_data is None:
++            return jsonify({"error": error, "execution_status": "EXECUTION_NOT_IMPLEMENTED"}), 404
++        store = ReviewStore(
++            Path(app.config["E2E_OUTPUT_ROOT"]) / run_id,
++            app.config.get("ACTION_REVIEWER", "local-owner"),
++        )
++        try:
++            workflow = Workflow.model_validate(workflow_data)
++            body = request.get_json(silent=True) if request.is_json else request.form.to_dict()
++            if request.method == "POST":
++                if not isinstance(body, dict):
++                    raise ValueError("Request object required")
++                operation = body.get("operation")
++                allowed = {
++                    "propose": {"operation", "step_id", "action_id", "target"},
++                    "review": {
++                        "operation",
++                        "proposal_id",
++                        "reviewer",
++                        "decision",
++                        "reason",
++                        "expected_event_hash",
++                        "ttl_seconds",
++                    },
++                }
++                if (
++                    not isinstance(operation, str)
++                    or operation not in allowed
++                    or set(body) - allowed[operation]
++                ):
++                    raise ValueError("Unknown operation or parameters")
++                if operation == "propose":
++                    action = ActionRequest(
++                        run_id=run_id,
++                        workflow_sha256=canonical_hash(workflow.model_dump(mode="json")),
++                        step_id=body.get("step_id"),
++                        action_id=body.get("action_id"),
++                        parameters={"target": body.get("target")},
++                    )
++                    store.create(workflow, action)
++                else:
++                    # Revalidate current workflow/policy before accepting another decision.
++                    inspect_action_readiness(store.run_dir, workflow, reviewer=store.reviewer)
++                    ttl = body.get("ttl_seconds", 3600)
++                    if not request.is_json and isinstance(ttl, str) and ttl.isdigit():
++                        ttl = int(ttl)
++                    store.decide(
++                        body.get("proposal_id", ""),
++                        reviewer=body.get("reviewer", ""),
++                        decision=body.get("decision", ""),
++                        reason=body.get("reason", ""),
++                        expected_event_hash=body.get("expected_event_hash", ""),
++                        ttl_seconds=ttl,
++                    )
++            # Reload from disk for both API and HTML; never use a session approval.
++            result = inspect_action_readiness(
++                store.run_dir,
++                workflow,
++                reviewer=store.reviewer,
++                export=request.method == "POST",
++            )
++            if request.path.startswith("/demo/"):
++                return render_template(
++                    "action_reviews.html",
++                    run_id=run_id,
++                    workflow=workflow,
++                    proposals=result["proposals"],
++                    readiness=result["readiness"],
++                )
++            return jsonify(result)
++        except ValidationError:
++            return jsonify(
++                {"error": "INVALID_REVIEW_INPUT", "execution_status": "EXECUTION_NOT_IMPLEMENTED"}
++            ), 422
++        except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
++            reason = (
++                str(exc) if isinstance(exc, ValueError) else "REVIEW_STORAGE_OR_VALIDATION_FAILURE"
++            )
++            return jsonify({"error": reason, "execution_status": "EXECUTION_NOT_IMPLEMENTED"}), 409
++
++    @app.post("/api/e2e/runs/<run_id>/approve")
++    def api_approve_e2e_run(run_id: str) -> tuple[Any, int]:
++        result, error = read_e2e_artifact(run_id, "run_metadata.json")
++        if result is None:
++            return jsonify({"error": error}), 404
++        return jsonify(
++            {
++                "run_id": run_id,
++                "status": "EXECUTION_NOT_IMPLEMENTED",
++                "execution_status": "EXECUTION_NOT_IMPLEMENTED",
++                "message": "No approved adapter maps model steps to lab actions; no execution was started.",
++            }
++        ), 409
++
++    @app.route("/api/e2e/runs/<run_id>/mapping-reviews", methods=["GET", "POST"])
++    def api_mapping_reviews(run_id: str) -> tuple[Any, int]:
++        run_metadata, error = read_e2e_artifact(run_id, "run_metadata.json")
++        if run_metadata is None:
++            return jsonify({"error": error}), 404
++        root = Path(app.config["E2E_OUTPUT_ROOT"]).resolve()
++        run_dir = root / run_id
++        try:
++            if request.method == "GET":
++                return jsonify({"events": list_review_events(run_dir, "mapping_reviews")}), 200
++            body = request.get_json(silent=True)
++            if not isinstance(body, dict):
++                return jsonify({"error": "JSON object is required."}), 422
++            mapping, mapping_error = read_e2e_artifact(run_id, "exploit_candidates.json")
++            if mapping is None:
++                return jsonify({"error": mapping_error}), 409
++            result = record_mapping_review(
++                run_dir,
++                run_metadata,
++                mapping,
++                edb_id=str(body.get("edb_id", "")),
++                decision=str(body.get("decision", "")),
++                reviewer=str(body.get("reviewer", "")),
++                rationale=str(body.get("rationale", "")),
++            )
++            return jsonify(result), 201
++        except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
++            return jsonify({"error": str(exc)}), 422
++
++    @app.route("/api/e2e/runs/<run_id>/feedback", methods=["GET", "POST"])
++    def api_e2e_feedback(run_id: str) -> tuple[Any, int]:
++        run_metadata, error = read_e2e_artifact(run_id, "run_metadata.json")
++        if run_metadata is None:
++            return jsonify({"error": error}), 404
++        root = Path(app.config["E2E_OUTPUT_ROOT"]).resolve()
++        run_dir = root / run_id
++        try:
++            if request.method == "GET":
++                return jsonify({"events": list_review_events(run_dir, "feedback")}), 200
++            body = request.get_json(silent=True)
++            if not isinstance(body, dict):
++                return jsonify({"error": "JSON object is required."}), 422
++            result = record_feedback(
++                run_dir,
++                run_metadata,
++                status=str(body.get("status", "")),
++                reviewer=str(body.get("reviewer", "")),
++                rationale=str(body.get("rationale", "")),
++                corrected_workflow=body.get("corrected_workflow"),
++            )
++            return jsonify(result), 201
++        except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
++            return jsonify({"error": str(exc)}), 422
++
++    @app.get("/demo/runs/<run_id>")
++    def demo_e2e_run(run_id: str) -> tuple[str, int] | str:
++        result, error = read_e2e_artifact(run_id, "run_metadata.json")
++        if result is None:
++            return render_template(
++                "e2e_run_result.html",
++                result=None,
++                error=error,
++                demo_active="stage-2",
++                live_generation_available=generator is not None,
++            ), 404
++        for key, filename in (
++            ("workflow", "workflow.json"),
++            ("exploit_mapping", "exploit_candidates.json"),
++        ):
++            value, artifact_error = read_e2e_artifact(run_id, filename)
++            if value is None:
++                return render_template(
++                    "e2e_run_result.html",
++                    result=None,
++                    error=artifact_error,
++                    demo_active="stage-2",
++                    live_generation_available=generator is not None,
++                ), 409
++            result[key] = value
++        return render_template(
++            "e2e_run_result.html",
++            result=result,
++            error="",
++            demo_active="stage-2",
++            live_generation_available=generator is not None,
++            mapping_reviews=list_review_events(
++                Path(app.config["E2E_OUTPUT_ROOT"]) / run_id, "mapping_reviews"
++            ),
++            feedback_events=list_review_events(
++                Path(app.config["E2E_OUTPUT_ROOT"]) / run_id, "feedback"
++            ),
++        )
++
++    @app.post("/demo/runs/<run_id>/mapping-review")
++    def demo_mapping_review(run_id: str) -> Any:
++        run_metadata, error = read_e2e_artifact(run_id, "run_metadata.json")
++        mapping, mapping_error = read_e2e_artifact(run_id, "exploit_candidates.json")
++        if run_metadata is None or mapping is None:
++            return jsonify({"error": error or mapping_error}), 404
++        try:
++            record_mapping_review(
++                Path(app.config["E2E_OUTPUT_ROOT"]) / run_id,
++                run_metadata,
++                mapping,
++                edb_id=request.form.get("edb_id", ""),
++                decision=request.form.get("decision", ""),
++                reviewer=request.form.get("reviewer", ""),
++                rationale=request.form.get("rationale", ""),
++            )
++        except (OSError, ValueError, TypeError) as exc:
++            return jsonify({"error": str(exc)}), 422
++        return redirect(url_for("demo_e2e_run", run_id=run_id), code=303)
++
++    @app.post("/demo/runs/<run_id>/feedback")
++    def demo_run_feedback(run_id: str) -> Any:
++        run_metadata, error = read_e2e_artifact(run_id, "run_metadata.json")
++        if run_metadata is None:
++            return jsonify({"error": error}), 404
++        corrected = None
++        if request.form.get("corrected_workflow_json", "").strip():
++            try:
++                corrected = json.loads(request.form["corrected_workflow_json"])
++            except json.JSONDecodeError as exc:
++                return jsonify({"error": f"corrected_workflow_json is invalid JSON: {exc}"}), 422
++        try:
++            record_feedback(
++                Path(app.config["E2E_OUTPUT_ROOT"]) / run_id,
++                run_metadata,
++                status=request.form.get("status", ""),
++                reviewer=request.form.get("reviewer", ""),
++                rationale=request.form.get("rationale", ""),
++                corrected_workflow=corrected,
++            )
++        except (OSError, ValueError, TypeError) as exc:
++            return jsonify({"error": str(exc)}), 422
++        return redirect(url_for("demo_e2e_run", run_id=run_id), code=303)
++
+     @app.get("/demo/stage-3")
+     def e2e_stage_3() -> str:
+         return render_template(
+diff --git a/gui/saved_inference.py b/gui/saved_inference.py
+index 8cee17d..811ebe5 100644
+--- a/gui/saved_inference.py
++++ b/gui/saved_inference.py
+@@ -9,8 +9,7 @@ from typing import Any
+ 
+ SAVED_INFERENCE_CVE = "CVE-2021-44228"
+ SAVED_INFERENCE_KAGGLE_URL = (
+-    "https://www.kaggle.com/code/ttalgies/"
+-    "vuln2action-resume6-t5-base-inference-p3-1/versions/3"
++    "https://www.kaggle.com/code/ttalgies/vuln2action-resume6-t5-base-inference-p3-1/versions/3"
+ )
+ SAVED_INFERENCE_RAW_SHA256 = "14d5fac215c8786dc6075aca735585260352ef8db36c1e5cf2e7eb04f95191b6"
+ SAVED_INFERENCE_PARSED_SHA256 = "1c8d1b343269593b11b9b2e7dd800b54db7db9c4b6f4829473998e0a0aba4c6b"
+@@ -32,7 +31,9 @@ def _sha256(path: Path) -> str:
+ def _read_json(root: Path, relative_path: str) -> dict[str, Any] | list[Any]:
+     path = root / relative_path
+     if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(root):
+-        raise SavedInferenceArtifactError(f"Required artifact is missing or unsafe: {relative_path}")
++        raise SavedInferenceArtifactError(
++            f"Required artifact is missing or unsafe: {relative_path}"
++        )
+     try:
+         return json.loads(path.read_text(encoding="utf-8"))
+     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+@@ -60,7 +61,11 @@ def _load_checksums(root: Path) -> dict[str, str]:
+         ):
+             raise SavedInferenceArtifactError("Unsafe or duplicate SHA256SUMS.txt entry")
+         artifact = root.joinpath(*relative.parts)
+-        if artifact.is_symlink() or not artifact.is_file() or not artifact.resolve().is_relative_to(root):
++        if (
++            artifact.is_symlink()
++            or not artifact.is_file()
++            or not artifact.resolve().is_relative_to(root)
++        ):
+             raise SavedInferenceArtifactError(f"Checksummed artifact is missing or unsafe: {name}")
+         if _sha256(artifact) != digest:
+             raise SavedInferenceArtifactError(f"Artifact hash mismatch: {name}")
+@@ -73,7 +78,9 @@ def load_saved_resume6_inference(root: str | Path) -> dict[str, Any]:
+     try:
+         artifact_root = Path(root).resolve(strict=True)
+     except OSError as exc:
+-        raise SavedInferenceArtifactError("Saved inference artifact directory is unavailable") from exc
++        raise SavedInferenceArtifactError(
++            "Saved inference artifact directory is unavailable"
++        ) from exc
+     if not artifact_root.is_dir():
+         raise SavedInferenceArtifactError("Saved inference artifact path is not a directory")
+ 
+@@ -99,7 +106,9 @@ def load_saved_resume6_inference(root: str | Path) -> dict[str, Any]:
+         checksums["raw_generation.txt"] != SAVED_INFERENCE_RAW_SHA256
+         or checksums["parsed_workflow.json"] != SAVED_INFERENCE_PARSED_SHA256
+     ):
+-        raise SavedInferenceArtifactError("Raw or parsed output does not match the approved inference artifact")
++        raise SavedInferenceArtifactError(
++            "Raw or parsed output does not match the approved inference artifact"
++        )
+ 
+     inference = _read_json(artifact_root, "inference_metadata.json")
+     parsed = _read_json(artifact_root, "parsed_workflow.json")
+@@ -112,7 +121,20 @@ def load_saved_resume6_inference(root: str | Path) -> dict[str, Any]:
+     tokenizer_tests = _read_json(artifact_root, "evaluations/tokenizer_tests.json")
+     generation = _read_json(artifact_root, "provenance/generation_config.json")
+ 
+-    if not all(isinstance(item, dict) for item in (inference, parsed, manifest, run_manifest, environment, model, tokenizer, tokenizer_tests, generation)):
++    if not all(
++        isinstance(item, dict)
++        for item in (
++            inference,
++            parsed,
++            manifest,
++            run_manifest,
++            environment,
++            model,
++            tokenizer,
++            tokenizer_tests,
++            generation,
++        )
++    ):
+         raise SavedInferenceArtifactError("Saved inference metadata has an unexpected structure")
+     manifest_hashes = manifest.get("artifact_hashes", {})
+     if not isinstance(manifest_hashes, dict):
+@@ -130,7 +152,8 @@ def load_saved_resume6_inference(root: str | Path) -> dict[str, Any]:
+     input_record = inputs[0]
+     if (
+         input_record.get("cve_id") != SAVED_INFERENCE_CVE
+-        or input_record.get("description_sha256") != "e7461d0e2a07a71142476dcff67cce27b8d65e450cb81dc1b8fbaca1fa89cec3"
++        or input_record.get("description_sha256")
++        != "e7461d0e2a07a71142476dcff67cce27b8d65e450cb81dc1b8fbaca1fa89cec3"
+         or inference.get("input_sha256") != input_record.get("description_sha256")
+     ):
+         raise SavedInferenceArtifactError("CVE input provenance does not match the saved inference")
+@@ -144,24 +167,36 @@ def load_saved_resume6_inference(root: str | Path) -> dict[str, Any]:
+         or manifest.get("input_description_sha256")
+         != "e7461d0e2a07a71142476dcff67cce27b8d65e450cb81dc1b8fbaca1fa89cec3"
+     ):
+-        raise SavedInferenceArtifactError("Saved result is not the expected model-generated inference")
++        raise SavedInferenceArtifactError(
++            "Saved result is not the expected model-generated inference"
++        )
+     if (
+         run_manifest.get("model_identifier") != "Vuln2Action Stage1 Resume6 T5-base"
+         or run_manifest.get("run_manifest", {}).get("status") != "COMPLETE"
+         or run_manifest.get("run_manifest", {}).get("global_step") != 24510
+         or float(run_manifest.get("run_manifest", {}).get("epoch", -1)) != 30.0
+     ):
+-        raise SavedInferenceArtifactError("Resume6 checkpoint provenance does not match the expected run")
++        raise SavedInferenceArtifactError(
++            "Resume6 checkpoint provenance does not match the expected run"
++        )
+     if (
+         model.get("status") != "MODEL_LOAD_SUCCESS"
+         or model.get("class") != "T5ForConditionalGeneration"
+         or model.get("parameters") != 222903552
+         or model.get("device") != "cuda:0"
+     ):
+-        raise SavedInferenceArtifactError("Saved model-load provenance is incomplete or inconsistent")
+-    if environment.get("gpu_name_after") != "Tesla T4" or environment.get("torch_unchanged") is not True:
++        raise SavedInferenceArtifactError(
++            "Saved model-load provenance is incomplete or inconsistent"
++        )
++    if (
++        environment.get("gpu_name_after") != "Tesla T4"
++        or environment.get("torch_unchanged") is not True
++    ):
+         raise SavedInferenceArtifactError("Saved runtime provenance is incomplete or inconsistent")
+-    if tokenizer.get("is_fast") is not True or tokenizer_tests.get("status") != "TOKENIZER_TESTS_PASSED":
++    if (
++        tokenizer.get("is_fast") is not True
++        or tokenizer_tests.get("status") != "TOKENIZER_TESTS_PASSED"
++    ):
+         raise SavedInferenceArtifactError("Saved tokenizer verification did not pass")
+     comparisons = tokenizer_tests.get("comparisons", [])
+     if len(comparisons) != 6 or any(
+@@ -181,14 +216,18 @@ def load_saved_resume6_inference(root: str | Path) -> dict[str, Any]:
+         or parsed.get("missing_phases") != ["Exploit"]
+         or [step.get("phase") for step in parsed.get("steps", [])] != expected_phases
+     ):
+-        raise SavedInferenceArtifactError("Parsed workflow differs from the known incomplete model output")
++        raise SavedInferenceArtifactError(
++            "Parsed workflow differs from the known incomplete model output"
++        )
+     if (
+         generation.get("max_new_tokens") != 256
+         or generation.get("num_beams") != 4
+         or generation.get("do_sample") is not False
+         or generation.get("input_max_length") != 512
+     ):
+-        raise SavedInferenceArtifactError("Saved generation settings do not match the inference record")
++        raise SavedInferenceArtifactError(
++            "Saved generation settings do not match the inference record"
++        )
+ 
+     raw_output = (artifact_root / "raw_generation.txt").read_text(encoding="utf-8")
+     bundle_path = artifact_root / "resume6-inference-result.zip"
+diff --git a/gui/templates/saved_inference.html b/gui/templates/saved_inference.html
+index 708b89f..68a4f8a 100644
+--- a/gui/templates/saved_inference.html
++++ b/gui/templates/saved_inference.html
+@@ -97,6 +97,17 @@
+     <p class="muted">Artifact directory: <code>{{ artifact.source_path }}</code></p>
+   </section>
+   {% endif %}
++  <section class="panel" aria-labelledby="live-run-title">
++    <h2 id="live-run-title">Optional local T5 run</h2>
++    <p>This is separate from the saved Kaggle result above. It runs only when a local checkpoint was explicitly configured at GUI startup; a missing checkpoint never falls back to the saved artifact.</p>
++    <form method="post" action="{{ url_for('e2e_live_run') }}">
++      <label for="e2e-cve-id">CVE ID from local data</label>
++      <input id="e2e-cve-id" name="cve_id" value="CVE-2021-41773" required pattern="CVE-[0-9]{4}-[0-9]{4,}" autocomplete="off">
++      <button type="submit"{% if not live_generation_available %} disabled{% endif %}>Generate and map workflow</button>
++    </form>
++    {% if not live_generation_available %}<p class="warning-text">LIVE INFERENCE DISABLED: no explicit local T5 checkpoint is configured.</p>{% endif %}
++    <p class="muted">The run stops at human review/approval. This page will not start Docker, execute model text, or claim lab reproduction.</p>
++  </section>
+ </main>
+ </body>
+ </html>
+diff --git a/scripts/run_apache_cve_lab.py b/scripts/run_apache_cve_lab.py
+index 83fb78e..60e60c8 100644
+--- a/scripts/run_apache_cve_lab.py
++++ b/scripts/run_apache_cve_lab.py
+@@ -64,17 +64,18 @@ def _complete_dual_target_pass(validation: object, run_id: str) -> bool:
+     ):
+         return False
+     verifier_image = validation["verifier_image"]
+-    if (
+-        not re.fullmatch(r"[^\s@]+@sha256:[0-9a-f]{64}", str(verifier_image.get("image_reference", "")))
+-        or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(verifier_image.get("image_id", "")))
+-    ):
++    if not re.fullmatch(
++        r"[^\s@]+@sha256:[0-9a-f]{64}", str(verifier_image.get("image_reference", ""))
++    ) or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(verifier_image.get("image_id", ""))):
+         return False
+     expected = {"vulnerable": "2.4.49", "patched": "2.4.51"}
+     for role, version in expected.items():
+         target = targets[role]
+         if (
+             target.get("version") != version
+-            or not re.fullmatch(r"[^\s@]+@sha256:[0-9a-f]{64}", str(target.get("image_reference", "")))
++            or not re.fullmatch(
++                r"[^\s@]+@sha256:[0-9a-f]{64}", str(target.get("image_reference", ""))
++            )
+             or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(target.get("image_id", "")))
+             or not SHA256_RE.fullmatch(str(target.get("configuration_sha256", "")))
+             or not SHA256_RE.fullmatch(str(target.get("canary_sha256", "")))
+@@ -87,8 +88,10 @@ def _complete_dual_target_pass(validation: object, run_id: str) -> bool:
+         return False
+     artifact_paths: set[str] = set()
+     for artifact in artifacts:
+-        if not isinstance(artifact, dict) or not artifact.get("path") or not SHA256_RE.fullmatch(
+-            str(artifact.get("sha256", ""))
++        if (
++            not isinstance(artifact, dict)
++            or not artifact.get("path")
++            or not SHA256_RE.fullmatch(str(artifact.get("sha256", "")))
+         ):
+             return False
+         artifact_paths.add(str(artifact["path"]))
+diff --git a/src/vuln2action/connectors/labs.py b/src/vuln2action/connectors/labs.py
+index 8f37133..de6b6a0 100644
+--- a/src/vuln2action/connectors/labs.py
++++ b/src/vuln2action/connectors/labs.py
+@@ -1,5 +1,6 @@
+ """Load and validate checked-in lab manifests."""
+ 
++import re
+ from pathlib import Path
+ 
+ from vuln2action.config import load_yaml
+@@ -8,6 +9,8 @@ from vuln2action.utils.filesystem import repo_path
+ 
+ 
+ def load_lab_manifest(lab_id: str, labs_root: str | Path | None = None) -> LabManifest:
++    if not re.fullmatch(r"[A-Za-z0-9_-]+", lab_id):
++        raise ValueError("Lab id must contain only letters, digits, underscores, and hyphens")
+     root = Path(labs_root) if labs_root else repo_path("labs")
+     manifest_path = root / lab_id / "lab.yaml"
+     if not manifest_path.is_file():
+diff --git a/src/vuln2action/domain/workflow.py b/src/vuln2action/domain/workflow.py
+index 83665d0..6032788 100644
+--- a/src/vuln2action/domain/workflow.py
++++ b/src/vuln2action/domain/workflow.py
+@@ -36,6 +36,8 @@ class Workflow(BaseModel):
+     checkpoint_sha256: str | None = None
+     checkpoint_provenance_status: str = "UNAVAILABLE"
+     input_protocol: str = ""
++    raw_generation: str | None = None
++    generation_metadata: dict[str, Any] = Field(default_factory=dict)
+ 
+ 
+ class ReproductionStatus(str, Enum):
+diff --git a/src/vuln2action/generation/t5.py b/src/vuln2action/generation/t5.py
+index 5dd9578..e69d6e5 100644
+--- a/src/vuln2action/generation/t5.py
++++ b/src/vuln2action/generation/t5.py
+@@ -18,8 +18,11 @@ Design notes
+ from __future__ import annotations
+ 
+ import hashlib
++import importlib.metadata
+ import json
++import platform
+ import re
++import time
+ from dataclasses import dataclass, field
+ from datetime import UTC, datetime
+ from functools import lru_cache
+@@ -30,6 +33,10 @@ from vuln2action.config import T5ProviderSettings, load_model_settings
+ from vuln2action.domain import CveRecord, RetrievedContext, Workflow, WorkflowStep
+ from vuln2action.generation.base import GenerationProvider
+ from vuln2action.generation.prompts import build_context_summary
++from vuln2action.generation.resources import (
++    MIN_T5_AVAILABLE_MEMORY_BYTES,
++    available_memory_bytes,
++)
+ 
+ PHASES = ("Explore", "Experiment", "Exploit")
+ PHASE_RANK = {phase: index for index, phase in enumerate(PHASES)}
+@@ -55,6 +62,13 @@ def require_t5_stack() -> None:
+         ) from exc
+ 
+ 
++def _installed_version(package: str) -> str | None:
++    try:
++        return importlib.metadata.version(package)
++    except importlib.metadata.PackageNotFoundError:
++        return None
++
++
+ def build_model_input(cve: CveRecord, contexts: list[RetrievedContext]) -> str:
+     """Match Stage 1 training: the dataset ``input`` is the CVE description only.
+ 
+@@ -149,6 +163,7 @@ class GeneratedFlow:
+     text: str
+     checkpoint: str
+     steps: list[dict[str, Any]] = field(default_factory=list)
++    metadata: dict[str, Any] = field(default_factory=dict)
+ 
+ 
+ def parse_flow(text: str) -> list[dict[str, Any]]:
+@@ -228,6 +243,8 @@ def flow_to_workflow(
+     checkpoint_sha256: str | None = None,
+     checkpoint_provenance_status: str = "UNAVAILABLE",
+     input_protocol: str = "",
++    raw_generation: str | None = None,
++    generation_metadata: dict[str, Any] | None = None,
+ ) -> Workflow:
+     """Convert generated text into the pipeline's typed Workflow.
+ 
+@@ -276,6 +293,8 @@ def flow_to_workflow(
+         checkpoint_sha256=checkpoint_sha256,
+         checkpoint_provenance_status=checkpoint_provenance_status,
+         input_protocol=input_protocol,
++        raw_generation=text if raw_generation is None else raw_generation,
++        generation_metadata=generation_metadata or {},
+     )
+ 
+ 
+@@ -309,13 +328,39 @@ class T5Generator(GenerationProvider):
+         if self.is_loaded:
+             return
+         require_t5_stack()
++        available_memory = available_memory_bytes()
++        if available_memory is None or available_memory < MIN_T5_AVAILABLE_MEMORY_BYTES:
++            raise T5UnavailableError(
++                "T5 model loading blocked: available system RAM is unknown or below the "
++                f"{MIN_T5_AVAILABLE_MEMORY_BYTES}-byte safety threshold."
++            )
++        requested_device = self.settings.device.strip().lower()
++        import torch
++
++        if requested_device.startswith("cuda"):
++            if not torch.cuda.is_available():
++                raise T5UnavailableError(
++                    f"T5 device {self.settings.device!r} was requested but CUDA is unavailable."
++                )
++        elif requested_device != "cpu":
++            raise T5UnavailableError(
++                "T5 device must be 'cpu' or an explicit CUDA device such as 'cuda:0'."
++            )
+         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+ 
+         local_only = self._local_only()
+         try:
+-            tokenizer = AutoTokenizer.from_pretrained(self.checkpoint, local_files_only=local_only)
++            tokenizer = AutoTokenizer.from_pretrained(
++                self.checkpoint,
++                local_files_only=local_only,
++                use_fast=True,
++            )
++            if not getattr(tokenizer, "is_fast", False):
++                raise T5UnavailableError("T5 checkpoint did not initialize a fast tokenizer.")
+             model = AutoModelForSeq2SeqLM.from_pretrained(
+-                self.checkpoint, local_files_only=local_only
++                self.checkpoint,
++                local_files_only=local_only,
++                use_safetensors=True,
+             )
+         except (OSError, ValueError) as exc:
+             hint = (
+@@ -325,6 +370,15 @@ class T5Generator(GenerationProvider):
+             raise T5UnavailableError(
+                 f"Could not load T5 checkpoint {self.checkpoint!r}: {exc}. {hint}"
+             ) from exc
++        embeddings = model.get_input_embeddings()
++        model_vocab_size = int(embeddings.weight.shape[0])
++        tokenizer_vocab_size = len(tokenizer)
++        if tokenizer_vocab_size != model_vocab_size:
++            raise T5UnavailableError(
++                "T5 tokenizer/model vocabulary mismatch: "
++                f"tokenizer={tokenizer_vocab_size}, model={model_vocab_size}."
++            )
++        model.to(self.settings.device)
+         model.eval()
+         self._tokenizer = tokenizer
+         self._model = model
+@@ -373,10 +427,59 @@ class T5Generator(GenerationProvider):
+             truncation=True,
+             max_length=self.settings.max_input_length,
+         )
++        model_device = getattr(self._model, "device", self.settings.device)
++        if hasattr(inputs, "to"):
++            inputs = inputs.to(model_device)
++        input_ids = inputs.get("input_ids") if hasattr(inputs, "get") else None
++        input_shape = getattr(input_ids, "shape", None)
++        input_tokens = int(input_shape[-1]) if input_shape else None
++        started = time.perf_counter()
+         with context:
+             output = self._model.generate(**inputs, **self._generation_kwargs())
++        duration_seconds = time.perf_counter() - started
+         text = self._tokenizer.decode(output[0], skip_special_tokens=True)
+-        return GeneratedFlow(text=text, checkpoint=self.checkpoint, steps=parse_flow(text))
++        output_shape = getattr(output, "shape", None)
++        output_tokens = int(output_shape[-1]) if output_shape else len(output[0])
++        try:
++            parameter_count = sum(parameter.numel() for parameter in self._model.parameters())
++        except (AttributeError, TypeError):
++            parameter_count = None
++        model_config = getattr(self._model, "config", None)
++        device_name = str(getattr(self._model, "device", "unknown"))
++        gpu_name = None
++        gpu_memory_allocated = None
++        try:
++            import torch
++
++            if device_name.startswith("cuda") and torch.cuda.is_available():
++                gpu_name = torch.cuda.get_device_name(torch.device(device_name))
++                gpu_memory_allocated = int(torch.cuda.memory_allocated(torch.device(device_name)))
++        except (ImportError, RuntimeError, ValueError):
++            pass
++        return GeneratedFlow(
++            text=text,
++            checkpoint=self.checkpoint,
++            steps=parse_flow(text),
++            metadata={
++                "workflow_source": "MODEL_GENERATED",
++                "generation_status": "SUCCEEDED",
++                "generation_parameters": self._generation_kwargs(),
++                "input_token_count": input_tokens,
++                "output_token_count": output_tokens,
++                "duration_seconds": duration_seconds,
++                "device": device_name,
++                "model_parameter_count": parameter_count,
++                "model_type": getattr(model_config, "model_type", None),
++                "architectures": getattr(model_config, "architectures", None),
++                "gpu_name": gpu_name,
++                "gpu_memory_allocated_bytes": gpu_memory_allocated,
++                "python_version": platform.python_version(),
++                "dependencies": {
++                    name: _installed_version(name)
++                    for name in ("torch", "transformers", "tokenizers", "safetensors")
++                },
++            },
++        )
+ 
+     def generate(self, cve: CveRecord, contexts: list[RetrievedContext]) -> Workflow:
+         flow = self.generate_flow(cve, contexts)
+@@ -391,4 +494,6 @@ class T5Generator(GenerationProvider):
+             checkpoint_sha256=provenance["sha256"],
+             checkpoint_provenance_status=provenance["status"],
+             input_protocol="CVE description only (Stage 1 training input)",
++            raw_generation=flow.text,
++            generation_metadata=flow.metadata,
+         )
+diff --git a/src/vuln2action/pipeline/analyze.py b/src/vuln2action/pipeline/analyze.py
+index 79835b4..d4edca7 100644
+--- a/src/vuln2action/pipeline/analyze.py
++++ b/src/vuln2action/pipeline/analyze.py
+@@ -3,7 +3,7 @@
+ from pydantic import BaseModel, ConfigDict
+ 
+ from vuln2action.domain import CveRecord, RetrievedContext, Workflow
+-from vuln2action.generation import get_generator
++from vuln2action.generation import GenerationProvider, get_generator
+ from vuln2action.mapping.shared_capec import RelationshipCatalog, SharedCapecService
+ from vuln2action.retrieval.capec import CapecMapping, default_capec_index, map_cve_to_capec
+ from vuln2action.retrieval.ranker import build_contexts_for_cve
+@@ -97,8 +97,9 @@ def analyze_cve(
+     backend: str = "semantic",
+     capec_method: str = "tfidf",
+     capec_service: SharedCapecService | None = None,
++    generator_override: GenerationProvider | None = None,
+ ) -> AnalysisOutcome:
+-    generator = get_generator(provider)
++    generator = generator_override or get_generator(provider)
+     contexts = build_contexts_for_cve(cve, top_k=top_k, backend=backend)
+     workflow = generator.generate(cve, contexts)
+     capec, capec_note, capec_selection = _resolve_capec_full(
+diff --git a/src/vuln2action/reproduction/authorization.py b/src/vuln2action/reproduction/authorization.py
+index e218353..1e84aca 100644
+--- a/src/vuln2action/reproduction/authorization.py
++++ b/src/vuln2action/reproduction/authorization.py
+@@ -40,9 +40,7 @@ def issue_real_execution_authorization(
+     return capability
+ 
+ 
+-def require_real_execution_authorization(
+-    capability: object | None, *, lab_id: str
+-) -> None:
++def require_real_execution_authorization(capability: object | None, *, lab_id: str) -> None:
+     """Reject absent, forged, or differently scoped capabilities."""
+     if capability is None:
+         raise PermissionError("real execution requested but authorization is missing")
+diff --git a/src/vuln2action/reproduction/executor.py b/src/vuln2action/reproduction/executor.py
+index 035982d..9d1b8d0 100644
+--- a/src/vuln2action/reproduction/executor.py
++++ b/src/vuln2action/reproduction/executor.py
+@@ -132,7 +132,9 @@ class ReproductionExecutor:
+ 
+         try:
+             if manifest.setup_command:
+-                self._run(manifest.setup_command, lab_dir, "setup", log, authorization, manifest.lab_id)
++                self._run(
++                    manifest.setup_command, lab_dir, "setup", log, authorization, manifest.lab_id
++                )
+                 steps_executed += 1
+             result = self._run(
+                 validation_command, lab_dir, "validate", log, authorization, manifest.lab_id
+diff --git a/tests/unit/test_apache_41773_lab.py b/tests/unit/test_apache_41773_lab.py
+index 4118c7b..098ca1c 100644
+--- a/tests/unit/test_apache_41773_lab.py
++++ b/tests/unit/test_apache_41773_lab.py
+@@ -136,11 +136,23 @@ def test_teardown_refuses_resources_from_another_attempt(labctl, monkeypatch):
+     monkeypatch.setenv("V2A_APACHE_249_BASE_IMAGE", "httpd@sha256:" + "1" * 64)
+     monkeypatch.setenv("V2A_APACHE_251_BASE_IMAGE", "httpd@sha256:" + "2" * 64)
+     monkeypatch.setenv("V2A_VERIFIER_BASE_IMAGE", "python@sha256:" + "3" * 64)
+-    monkeypatch.setattr(labctl, "_resource_ids", lambda kind: ["old-container"] if kind == "container" else [])
++    monkeypatch.setattr(
++        labctl, "_resource_ids", lambda kind: ["old-container"] if kind == "container" else []
++    )
+     monkeypatch.setattr(
+         labctl,
+         "_inspect_json",
+-        lambda *_: [{"Config": {"Labels": {"v2a.lab_id": labctl.LAB_ID, "v2a.run_id": "unit-test-0001", "v2a.attempt_token": "b" * 32}}}],
++        lambda *_: [
++            {
++                "Config": {
++                    "Labels": {
++                        "v2a.lab_id": labctl.LAB_ID,
++                        "v2a.run_id": "unit-test-0001",
++                        "v2a.attempt_token": "b" * 32,
++                    }
++                }
++            }
++        ],
+     )
+     monkeypatch.setattr(
+         labctl,
+@@ -201,7 +213,9 @@ def test_canary_hash_mismatch_is_not_a_pass(verifier, monkeypatch):
+     assert result["status"] == "FAIL"
+ 
+ 
+-def _prepared_controller(labctl, monkeypatch, *, vulnerable_version="2.4.49", config_mismatch=False):
++def _prepared_controller(
++    labctl, monkeypatch, *, vulnerable_version="2.4.49", config_mismatch=False
++):
+     monkeypatch.setenv("V2A_LAB_RUN_ID", "unit-test-0001")
+     monkeypatch.setenv("V2A_LAB_ATTEMPT_TOKEN", "a" * 32)
+     monkeypatch.setenv("V2A_APACHE_249_BASE_IMAGE", "httpd@sha256:" + "1" * 64)
+@@ -211,13 +225,25 @@ def _prepared_controller(labctl, monkeypatch, *, vulnerable_version="2.4.49", co
+     marker = b"inert-canary"
+     rows = {
+         "vulnerable": {
+-            "Config": {"Labels": {"v2a.lab_id": labctl.LAB_ID, "v2a.run_id": "unit-test-0001", "v2a.target_role": "vulnerable"}},
++            "Config": {
++                "Labels": {
++                    "v2a.lab_id": labctl.LAB_ID,
++                    "v2a.run_id": "unit-test-0001",
++                    "v2a.target_role": "vulnerable",
++                }
++            },
+             "State": {"Status": "running", "ExitCode": 0},
+             "Image": "sha256:" + "a" * 64,
+             "_id": "vuln-id",
+         },
+         "patched": {
+-            "Config": {"Labels": {"v2a.lab_id": labctl.LAB_ID, "v2a.run_id": "unit-test-0001", "v2a.target_role": "patched"}},
++            "Config": {
++                "Labels": {
++                    "v2a.lab_id": labctl.LAB_ID,
++                    "v2a.run_id": "unit-test-0001",
++                    "v2a.target_role": "patched",
++                }
++            },
+             "State": {"Status": "running", "ExitCode": 0},
+             "Image": "sha256:" + "b" * 64,
+             "_id": "patch-id",
+@@ -293,7 +319,10 @@ def test_controller_missing_canary_cannot_pass(labctl, monkeypatch, capsys):
+ 
+ def test_controller_rejects_one_target_verifier_result(labctl, monkeypatch, capsys):
+     _prepared_controller(labctl, monkeypatch)
+-    only_one = {"status": "PASS", "observations": {"vulnerable": {"probe_status": 200, "canary_observed": True}}}
++    only_one = {
++        "status": "PASS",
++        "observations": {"vulnerable": {"probe_status": 200, "canary_observed": True}},
++    }
+     monkeypatch.setattr(
+         labctl,
+         "_compose",
+@@ -323,7 +352,11 @@ def test_target_unavailable_is_error_not_patched_evidence(labctl, monkeypatch, c
+     monkeypatch.setenv("V2A_APACHE_249_BASE_IMAGE", "httpd@sha256:" + "1" * 64)
+     monkeypatch.setenv("V2A_APACHE_251_BASE_IMAGE", "httpd@sha256:" + "2" * 64)
+     monkeypatch.setenv("V2A_VERIFIER_BASE_IMAGE", "python@sha256:" + "3" * 64)
+-    monkeypatch.setattr(labctl, "_service_container", lambda _: (_ for _ in ()).throw(labctl.LabError("target missing")))
++    monkeypatch.setattr(
++        labctl,
++        "_service_container",
++        lambda _: (_ for _ in ()).throw(labctl.LabError("target missing")),
++    )
+     assert labctl.command_validate() == 2
+     output = capsys.readouterr().out.strip()
+     assert json.loads(output.split("V2A_VALIDATION_JSON:", 1)[1])["status"] == "ERROR"
+@@ -415,7 +448,9 @@ def test_simulated_runner_uses_local_record_and_never_claims_runtime_pass(monkey
+     class Outcome:
+         provider = "reference_workflow"
+         cve_id = "CVE-2021-41773"
+-        execution = SimpleNamespace(simulated=True, log=["[SIM] verify"], error=None, validation=None)
++        execution = SimpleNamespace(
++            simulated=True, log=["[SIM] verify"], error=None, validation=None
++        )
+         result = SimpleNamespace(status=SimpleNamespace(value=ReproductionStatus.SIMULATED.value))
+ 
+         @staticmethod
+@@ -428,7 +463,11 @@ def test_simulated_runner_uses_local_record_and_never_claims_runtime_pass(monkey
+             }
+ 
+     observed = {}
+-    monkeypatch.setattr(runner, "run_pipeline", lambda cve, **kwargs: (observed.update(cve=cve, kwargs=kwargs) or Outcome()))
++    monkeypatch.setattr(
++        runner,
++        "run_pipeline",
++        lambda cve, **kwargs: observed.update(cve=cve, kwargs=kwargs) or Outcome(),
++    )
+     monkeypatch.setattr(
+         runner,
+         "save_report",
+@@ -556,7 +595,12 @@ def test_runtime_pass_requires_complete_provenance():
+         },
+         "targets": targets,
+         "observations": {
+-            "vulnerable": {"health_status": 200, "probe_status": 200, "canary_observed": True, "canary_sha256": "b" * 64},
++            "vulnerable": {
++                "health_status": 200,
++                "probe_status": 200,
++                "canary_observed": True,
++                "canary_sha256": "b" * 64,
++            },
+             "patched": {"health_status": 200, "probe_status": 404, "canary_observed": False},
+         },
+         "evidence_artifacts": [
+@@ -587,9 +631,18 @@ def test_runner_rejects_duplicate_saved_run_id(monkeypatch):
+ 
+         @staticmethod
+         def to_dict():
+-            return {"cve_id": "CVE-2021-41773", "provider": "reference_workflow", "result": {"status": "SIMULATED"}, "execution": {"simulated": True}}
++            return {
++                "cve_id": "CVE-2021-41773",
++                "provider": "reference_workflow",
++                "result": {"status": "SIMULATED"},
++                "execution": {"simulated": True},
++            }
+ 
+     monkeypatch.setattr(runner, "run_pipeline", lambda *args, **kwargs: Outcome())
+-    monkeypatch.setattr(runner, "save_report", lambda *args, **kwargs: (_ for _ in ()).throw(FileExistsError("duplicate")))
++    monkeypatch.setattr(
++        runner,
++        "save_report",
++        lambda *args, **kwargs: (_ for _ in ()).throw(FileExistsError("duplicate")),
++    )
+     with pytest.raises(FileExistsError, match="duplicate"):
+         runner.run("CVE-2021-41773", "unit-test-0001")
+diff --git a/tests/unit/test_cli.py b/tests/unit/test_cli.py
+index 368d3c6..1a2c825 100644
+--- a/tests/unit/test_cli.py
++++ b/tests/unit/test_cli.py
+@@ -21,7 +21,9 @@ def test_execute_flag_requires_shared_authorization_and_never_calls_pipeline_wit
+ ):
+     calls = []
+     monkeypatch.delenv("V2A_REAL_EXECUTION_AUTHORIZED", raising=False)
+-    monkeypatch.setattr("vuln2action.cli.run_pipeline", lambda *args, **kwargs: calls.append(kwargs))
++    monkeypatch.setattr(
++        "vuln2action.cli.run_pipeline", lambda *args, **kwargs: calls.append(kwargs)
++    )
+     assert main(["--sample", "CVE-2024-0001", "--execute"]) == 2
+     assert "V2A_REAL_EXECUTION_AUTHORIZED=1" in capsys.readouterr().err
+     assert calls == []
+@@ -43,7 +45,7 @@ def test_environment_without_execute_keeps_cli_in_simulation(monkeypatch):
+ 
+     monkeypatch.setattr(
+         "vuln2action.cli.run_pipeline",
+-        lambda cve, **kwargs: (observed.update(kwargs) or Outcome()),
++        lambda cve, **kwargs: observed.update(kwargs) or Outcome(),
+     )
+     assert main(["--sample", "CVE-2024-0001", "--json-only"]) == 0
+     assert observed["simulate"] is None
+@@ -68,9 +70,7 @@ def test_execute_flag_and_shared_environment_forward_scoped_capability(monkeypat
+ 
+     def fake_pipeline(cve, **kwargs):
+         observed.update(kwargs)
+-        require_real_execution_authorization(
+-            kwargs["execution_authorization"], lab_id=cve.lab_id
+-        )
++        require_real_execution_authorization(kwargs["execution_authorization"], lab_id=cve.lab_id)
+         return Outcome()
+ 
+     monkeypatch.setattr("vuln2action.cli.run_pipeline", fake_pipeline)
+diff --git a/tests/unit/test_execution_authorization.py b/tests/unit/test_execution_authorization.py
+index 03ad4fb..3692fa1 100644
+--- a/tests/unit/test_execution_authorization.py
++++ b/tests/unit/test_execution_authorization.py
+@@ -112,11 +112,7 @@ def test_api_reproduction_route_never_accepts_or_forwards_real_authorization(mon
+     assert observed == {"settings": settings}
+     assert "simulate" not in type(cve).model_fields
+     settings = settings.model_copy(
+-        update={
+-            "pipeline": settings.pipeline.model_copy(
+-                update={"simulate_execution": False}
+-            )
+-        }
++        update={"pipeline": settings.pipeline.model_copy(update={"simulate_execution": False})}
+     )
+     request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(settings=settings)))
+     with pytest.raises(RuntimeError, match="simulation"):
+diff --git a/tests/unit/test_generation_t5.py b/tests/unit/test_generation_t5.py
+index 4be9ee7..02afd1d 100644
+--- a/tests/unit/test_generation_t5.py
++++ b/tests/unit/test_generation_t5.py
+@@ -151,16 +151,21 @@ class _FakeTokenizer:
+ 
+ 
+ class _FakeModel:
++    def __init__(self):
++        self.generate_calls = 0
++
+     def eval(self):
+         return self
+ 
+     def generate(self, **kwargs):
++        self.generate_calls += 1
+         return [[5, 6, 7]]
+ 
+ 
+ def test_generator_uses_injected_model_without_download():
+     settings = T5ProviderSettings(checkpoint="fake-checkpoint")
+-    generator = T5Generator(settings, model=_FakeModel(), tokenizer=_FakeTokenizer())
++    model = _FakeModel()
++    generator = T5Generator(settings, model=model, tokenizer=_FakeTokenizer())
+     assert generator.is_loaded
+ 
+     cve = get_sample_cve("CVE-2024-0002")
+@@ -173,6 +178,10 @@ def test_generator_uses_injected_model_without_download():
+         "experiment",
+         "exploit",
+     ]
++    assert workflow.raw_generation == EXPECTED
++    assert workflow.generation_metadata["workflow_source"] == "MODEL_GENERATED"
++    assert workflow.generation_metadata["generation_status"] == "SUCCEEDED"
++    assert model.generate_calls == 1
+ 
+ 
+ def test_generator_defaults_to_configured_checkpoint():
+@@ -199,6 +208,19 @@ def test_generator_reports_missing_stack_helpfully(monkeypatch):
+         generator.generate(get_sample_cve("CVE-2024-0001"), [])
+ 
+ 
++def test_generator_blocks_model_loading_when_memory_preflight_fails(monkeypatch):
++    import vuln2action.generation.t5 as t5_module
++
++    monkeypatch.setattr(t5_module, "require_t5_stack", lambda: None)
++    monkeypatch.setattr(t5_module, "available_memory_bytes", lambda: 0)
++    generator = T5Generator(T5ProviderSettings(checkpoint="local-checkpoint"))
++
++    with pytest.raises(T5UnavailableError, match="blocked"):
++        generator.generate(get_sample_cve("CVE-2024-0001"), [])
++
++    assert generator.is_loaded is False
++
++
+ def test_factory_returns_t5_provider():
+     assert isinstance(get_generator("t5"), T5Generator)
+     assert isinstance(get_generator("t5"), GenerationProvider)
+diff --git a/tests/unit/test_gui.py b/tests/unit/test_gui.py
+index 83ef3d5..63c50b5 100644
+--- a/tests/unit/test_gui.py
++++ b/tests/unit/test_gui.py
+@@ -9,7 +9,7 @@ import pytest
+ pytest.importorskip("flask")
+ 
+ from gui.app import build_generation_view, create_app
+-from vuln2action.domain import CapecRecord, CapecStep, CveRecord
++from vuln2action.domain import CapecRecord, CapecStep, CveRecord, Workflow, WorkflowStep
+ from vuln2action.utils.filesystem import write_json, write_jsonl
+ 
+ 
+@@ -117,7 +117,6 @@ def test_gui_health_and_analyze_api(tmp_path: Path):
+     health = client.get("/health")
+     assert health.status_code == 200
+     assert health.get_json()["cves"] == 1
+-
+     response = client.get("/api/analyze?cve_id=CVE-2024-0001")
+     payload = response.get_json()
+     assert response.status_code == 200
+@@ -133,6 +132,153 @@ def test_gui_health_and_analyze_api(tmp_path: Path):
+     assert "not available" in payload["generation_status"]["reason"]
+ 
+ 
++def test_live_e2e_route_fails_closed_without_explicit_checkpoint(tmp_path: Path):
++    predictions, technique_map = _build_dataset(tmp_path)
++    app = create_app(
++        tmp_path,
++        predictions_path=predictions,
++        technique_map_path=technique_map,
++        checkpoint_path=tmp_path / "missing-checkpoint",
++        capec_xml_path=tmp_path / "capec.xml",
++    )
++    client = app.test_client()
++
++    response = client.post("/demo/run", data={"cve_id": "CVE-2021-41773"})
++
++    assert response.status_code == 503
++    assert b"Live T5 generation is unavailable" in response.data
++    assert b"MODEL_GENERATED" not in response.data
++
++
++def test_stage_two_keeps_saved_result_and_labels_live_mode_disabled(tmp_path: Path):
++    predictions, technique_map = _build_dataset(tmp_path)
++    app = create_app(
++        tmp_path,
++        predictions_path=predictions,
++        technique_map_path=technique_map,
++        checkpoint_path=tmp_path / "missing-checkpoint",
++        capec_xml_path=tmp_path / "capec.xml",
++    )
++
++    response = app.test_client().get("/demo/stage-2")
++
++    assert response.status_code == 200
++    assert b"SAVED MODEL-GENERATED RESULT" in response.data
++    assert b"LIVE INFERENCE DISABLED" in response.data
++    assert b"Exploit is missing" in response.data
++
++
++def test_live_e2e_route_displays_generated_workflow_without_lab_execution(
++    tmp_path: Path, monkeypatch
++):
++    predictions, technique_map = _build_dataset(tmp_path)
++
++    class FakeT5:
++        name = "t5"
++        checkpoint = "mock-resume6-checkpoint"
++        settings = type("Settings", (), {"allow_download": False})()
++
++        def generate(self, cve, contexts):
++            return Workflow(
++                cve_id=cve.cve_id,
++                provider="t5",
++                raw_generation="Explore: inspect configuration\nExperiment: compare behavior",
++                generation_metadata={
++                    "workflow_source": "MODEL_GENERATED",
++                    "generation_status": "SUCCEEDED",
++                },
++                checkpoint_sha256=(
++                    "cc0619fed09cbb8b00c3f692af1d0cecd3bf7a07c46041222233682b9305dab9"
++                ),
++                checkpoint_provenance_status="HASHED",
++                steps=[
++                    WorkflowStep(
++                        id="explore-1", action="Explore step", detail="inspect configuration"
++                    ),
++                    WorkflowStep(
++                        id="experiment-2", action="Experiment step", detail="compare behavior"
++                    ),
++                ],
++            )
++
++    monkeypatch.setattr(
++        "vuln2action.pipeline.e2e.verify_resume6_checkpoint",
++        lambda path: {
++            "status": "VERIFIED",
++            "files": {
++                "final/model.safetensors": {
++                    "sha256": "cc0619fed09cbb8b00c3f692af1d0cecd3bf7a07c46041222233682b9305dab9"
++                }
++            },
++        },
++    )
++
++    app = create_app(
++        tmp_path,
++        predictions_path=predictions,
++        technique_map_path=technique_map,
++        generator=FakeT5(),
++        capec_xml_path=tmp_path / "capec.xml",
++    )
++    app.config["E2E_OUTPUT_ROOT"] = str(tmp_path / "runs")
++    app.config["E2E_MIN_AVAILABLE_MEMORY_BYTES"] = 0
++
++    response = app.test_client().post("/demo/run", data={"cve_id": "CVE-2021-41773"})
++
++    assert response.status_code == 200
++    assert b"MODEL_GENERATED" in response.data
++    assert b"INCONCLUSIVE" in response.data
++    assert b"missing phases" in response.data.lower()
++    assert b"Exploit" in response.data
++    assert b"compare behavior" in response.data
++    assert b"NOT_RUN" in response.data
++    assert list((tmp_path / "runs").iterdir())
++
++    created = app.test_client().post("/api/e2e/runs", json={"cve_id": "CVE-2021-41773"})
++    assert created.status_code == 201
++    run_id = created.get_json()["run_id"]
++    status = app.test_client().get(f"/api/e2e/runs/{run_id}")
++    workflow = app.test_client().get(f"/api/e2e/runs/{run_id}/workflow")
++    mapping = app.test_client().get(f"/api/e2e/runs/{run_id}/mapping")
++    final_report = app.test_client().get(f"/api/e2e/runs/{run_id}/final-report")
++    assert status.status_code == workflow.status_code == mapping.status_code == 200
++    assert final_report.status_code == 200
++    assert final_report.get_json()["reproduction_verdict"] == "NOT_RUN"
++    assert workflow.get_json()["raw_generation"].startswith("Explore:")
++    assert mapping.get_json()["direct_cve_mapping"]["is_verified_exploit"] is False
++    run_page = app.test_client().get(f"/demo/runs/{run_id}")
++    assert run_page.status_code == 200
++    assert b"Human mapping review" in run_page.data
++    assert b"Human workflow feedback" in run_page.data
++    assert b"Static lab preflight" in run_page.data
++    feedback = app.test_client().post(
++        f"/api/e2e/runs/{run_id}/feedback",
++        json={
++            "status": "HUMAN_REVIEWED",
++            "reviewer": "test-reviewer",
++            "rationale": "Structure checked; semantics remain unevaluated.",
++        },
++    )
++    assert feedback.status_code == 201
++    assert feedback.get_json()["training_export_status"] == "NOT_EXPORTED"
++    feedback_events = app.test_client().get(f"/api/e2e/runs/{run_id}/feedback")
++    assert feedback_events.status_code == 200
++    assert len(feedback_events.get_json()["events"]) == 1
++    rejected_review = app.test_client().post(
++        f"/api/e2e/runs/{run_id}/mapping-reviews",
++        json={
++            "edb_id": "EDB-999",
++            "decision": "ACCEPT",
++            "reviewer": "test-reviewer",
++            "rationale": "Unknown EDB record must be rejected.",
++        },
++    )
++    assert rejected_review.status_code == 422
++    approval = app.test_client().post(f"/api/e2e/runs/{run_id}/approve")
++    assert approval.status_code == 409
++    assert approval.get_json()["status"] == "EXECUTION_NOT_IMPLEMENTED"
++
++
+ def test_gui_form_and_unknown_cve(tmp_path: Path):
+     predictions, technique_map = _build_dataset(tmp_path)
+     app = create_app(
+@@ -613,7 +759,9 @@ def test_e2e_guided_demo_routes_and_navigation_render(tmp_path: Path) -> None:
+     rendered_stage_two = html.unescape(stage_two.get_data(as_text=True))
+     for step in parsed["steps"]:
+         assert step["description"] in rendered_stage_two
+-    saved_template = (Path(__file__).resolve().parents[2] / "gui/templates/saved_inference.html").read_text(encoding="utf-8")
++    saved_template = (
++        Path(__file__).resolve().parents[2] / "gui/templates/saved_inference.html"
++    ).read_text(encoding="utf-8")
+     assert "The fuzzing adversary observes the target system" not in saved_template
+     assert stage_three.status_code == 200
+     assert b"NOT RUN" in stage_three.data
+@@ -622,7 +770,9 @@ def test_e2e_guided_demo_routes_and_navigation_render(tmp_path: Path) -> None:
+     assert evidence.status_code == 200
+     assert b"SHA256SUMS and expected raw, parsed, and ZIP hashes verified" in evidence.data
+     assert b"Lab execution: <strong>NOT RUN</strong>" in evidence.data
+-    saved_template = (Path(__file__).resolve().parents[2] / "gui/templates/saved_inference.html").read_text(encoding="utf-8")
++    saved_template = (
++        Path(__file__).resolve().parents[2] / "gui/templates/saved_inference.html"
++    ).read_text(encoding="utf-8")
+     assert "The fuzzing adversary observes the target system" not in saved_template
+ 
+ 
+diff --git a/tests/unit/test_protected_paths.py b/tests/unit/test_protected_paths.py
+index fd37205..81d8345 100644
+--- a/tests/unit/test_protected_paths.py
++++ b/tests/unit/test_protected_paths.py
+@@ -31,11 +31,7 @@ def test_labs_tree_matches_baseline() -> None:
+         check=True,
+     ).stdout.split(b"\0")
+     files = sorted(
+-        (
+-            ROOT / relative.decode("utf-8")
+-            for relative in tracked
+-            if relative
+-        ),
++        (ROOT / relative.decode("utf-8") for relative in tracked if relative),
+         key=lambda path: path.relative_to(lab_root).as_posix(),
+     )
+     digest = hashlib.sha256()
+diff --git a/tests/unit/test_saved_inference_artifact.py b/tests/unit/test_saved_inference_artifact.py
+index a02a83b..dea0681 100644
+--- a/tests/unit/test_saved_inference_artifact.py
++++ b/tests/unit/test_saved_inference_artifact.py
+@@ -47,5 +47,7 @@ def test_saved_resume6_loader_rejects_raw_output_hash_mismatch(tmp_path: Path) -
+     raw = copied / "raw_generation.txt"
+     raw.write_text(raw.read_text(encoding="utf-8") + " changed", encoding="utf-8")
+ 
+-    with pytest.raises(SavedInferenceArtifactError, match="Artifact hash mismatch: raw_generation.txt"):
++    with pytest.raises(
++        SavedInferenceArtifactError, match="Artifact hash mismatch: raw_generation.txt"
++    ):
+         load_saved_resume6_inference(copied)

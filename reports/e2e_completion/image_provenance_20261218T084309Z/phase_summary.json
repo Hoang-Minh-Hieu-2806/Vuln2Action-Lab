@@ -1,0 +1,84 @@
+{
+  "verdict": "BLOCKED_OWNER_EVIDENCE_REQUIRED",
+  "starting_head": "6989282cd3c29db61d1c71810e5433e707580a94",
+  "final_head": "6989282cd3c29db61d1c71810e5433e707580a94",
+  "branch": "main",
+  "existing_paths_modified": [
+    "labs/cve-2021-41773-apache/image-lock.json",
+    "src/vuln2action/reproduction/lab_preflight.py"
+  ],
+  "initial_paths_missing": [],
+  "initial_paths_preserved": 70,
+  "initial_paths_byte_identical": 68,
+  "focused_tests": {
+    "passed": 110,
+    "skipped": 0
+  },
+  "full_tests": {
+    "passed": 939,
+    "skipped": 6
+  },
+  "quality_checks": {
+    "ruff_lint": {
+      "command": [
+        "C:\\Program Files\\Python313\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "api",
+        "scripts",
+        "tests",
+        "evaluation",
+        "gui"
+      ],
+      "exit_code": 0
+    },
+    "ruff_format": {
+      "command": [
+        "C:\\Program Files\\Python313\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src",
+        "api",
+        "scripts",
+        "tests",
+        "evaluation",
+        "gui"
+      ],
+      "exit_code": 0
+    },
+    "compile": {
+      "command": [
+        "C:\\Program Files\\Python313\\python.exe",
+        "-m",
+        "compileall",
+        "-q",
+        "src/vuln2action",
+        "api",
+        "scripts",
+        "tests",
+        "evaluation",
+        "gui"
+      ],
+      "exit_code": 0
+    },
+    "diff_check": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  },
+  "no_docker_command_executed": true,
+  "no_image_acquisition_or_build": true,
+  "no_container_started": true,
+  "no_exploit_or_model_execution": true,
+  "execution_status": "EXECUTION_NOT_IMPLEMENTED",
+  "commit_or_push": false,
+  "recorded_at": "2026-12-18T08:54:33.540727+00:00"
+}

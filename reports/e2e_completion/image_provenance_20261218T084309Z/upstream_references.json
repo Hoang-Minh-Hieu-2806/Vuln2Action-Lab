@@ -1,0 +1,50 @@
+[
+  {
+    "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "type": "official Apache security advisory",
+    "claim": "CVE version scope and 2.4.51 comparison rationale",
+    "checked_date": "2026-12-18"
+  },
+  {
+    "url": "https://archive.apache.org/dist/httpd/",
+    "type": "official release archive index",
+    "claim": "Historical 2.4.49/2.4.51 source release availability; no binary/signature verification",
+    "checked_date": "2026-12-18"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/apache/httpd/2.4.49/include/ap_release.h",
+    "type": "official release source header",
+    "claim": "2.4.49 non-development source version; web result crawl reported two months earlier",
+    "checked_date": "2026-12-18"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/apache/httpd/2.4.51/include/ap_release.h",
+    "type": "official release source header",
+    "claim": "2.4.51 non-development source version; accessible in this phase",
+    "checked_date": "2026-12-18"
+  },
+  {
+    "url": "https://distribution.github.io/distribution/spec/api/",
+    "type": "official registry API specification",
+    "claim": "Manifest/tag metadata protocol and digest verification",
+    "checked_date": "2026-12-18"
+  },
+  {
+    "url": "https://docs.docker.com/reference/cli/docker/buildx/imagetools/inspect/",
+    "type": "official read-only metadata client documentation",
+    "claim": "Documented metadata commands only; no Docker command executed",
+    "checked_date": "2026-12-18"
+  },
+  {
+    "url": "https://docs.docker.com/build/metadata/attestations/slsa-provenance/",
+    "type": "official build provenance documentation",
+    "claim": "Source/material/platform/builder fields; no build performed",
+    "checked_date": "2026-12-18"
+  },
+  {
+    "url": "https://docs.sigstore.dev/cosign/verifying/verify/",
+    "type": "official signature verification documentation",
+    "claim": "Documentation-only identity-bound signature verification; not performed here",
+    "checked_date": "2026-12-18"
+  }
+]

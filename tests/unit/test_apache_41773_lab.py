@@ -136,11 +136,23 @@ def test_teardown_refuses_resources_from_another_attempt(labctl, monkeypatch):
     monkeypatch.setenv("V2A_APACHE_249_BASE_IMAGE", "httpd@sha256:" + "1" * 64)
     monkeypatch.setenv("V2A_APACHE_251_BASE_IMAGE", "httpd@sha256:" + "2" * 64)
     monkeypatch.setenv("V2A_VERIFIER_BASE_IMAGE", "python@sha256:" + "3" * 64)
-    monkeypatch.setattr(labctl, "_resource_ids", lambda kind: ["old-container"] if kind == "container" else [])
+    monkeypatch.setattr(
+        labctl, "_resource_ids", lambda kind: ["old-container"] if kind == "container" else []
+    )
     monkeypatch.setattr(
         labctl,
         "_inspect_json",
-        lambda *_: [{"Config": {"Labels": {"v2a.lab_id": labctl.LAB_ID, "v2a.run_id": "unit-test-0001", "v2a.attempt_token": "b" * 32}}}],
+        lambda *_: [
+            {
+                "Config": {
+                    "Labels": {
+                        "v2a.lab_id": labctl.LAB_ID,
+                        "v2a.run_id": "unit-test-0001",
+                        "v2a.attempt_token": "b" * 32,
+                    }
+                }
+            }
+        ],
     )
     monkeypatch.setattr(
         labctl,
@@ -201,7 +213,9 @@ def test_canary_hash_mismatch_is_not_a_pass(verifier, monkeypatch):
     assert result["status"] == "FAIL"
 
 
-def _prepared_controller(labctl, monkeypatch, *, vulnerable_version="2.4.49", config_mismatch=False):
+def _prepared_controller(
+    labctl, monkeypatch, *, vulnerable_version="2.4.49", config_mismatch=False
+):
     monkeypatch.setenv("V2A_LAB_RUN_ID", "unit-test-0001")
     monkeypatch.setenv("V2A_LAB_ATTEMPT_TOKEN", "a" * 32)
     monkeypatch.setenv("V2A_APACHE_249_BASE_IMAGE", "httpd@sha256:" + "1" * 64)
@@ -211,13 +225,25 @@ def _prepared_controller(labctl, monkeypatch, *, vulnerable_version="2.4.49", co
     marker = b"inert-canary"
     rows = {
         "vulnerable": {
-            "Config": {"Labels": {"v2a.lab_id": labctl.LAB_ID, "v2a.run_id": "unit-test-0001", "v2a.target_role": "vulnerable"}},
+            "Config": {
+                "Labels": {
+                    "v2a.lab_id": labctl.LAB_ID,
+                    "v2a.run_id": "unit-test-0001",
+                    "v2a.target_role": "vulnerable",
+                }
+            },
             "State": {"Status": "running", "ExitCode": 0},
             "Image": "sha256:" + "a" * 64,
             "_id": "vuln-id",
         },
         "patched": {
-            "Config": {"Labels": {"v2a.lab_id": labctl.LAB_ID, "v2a.run_id": "unit-test-0001", "v2a.target_role": "patched"}},
+            "Config": {
+                "Labels": {
+                    "v2a.lab_id": labctl.LAB_ID,
+                    "v2a.run_id": "unit-test-0001",
+                    "v2a.target_role": "patched",
+                }
+            },
             "State": {"Status": "running", "ExitCode": 0},
             "Image": "sha256:" + "b" * 64,
             "_id": "patch-id",
@@ -293,7 +319,10 @@ def test_controller_missing_canary_cannot_pass(labctl, monkeypatch, capsys):
 
 def test_controller_rejects_one_target_verifier_result(labctl, monkeypatch, capsys):
     _prepared_controller(labctl, monkeypatch)
-    only_one = {"status": "PASS", "observations": {"vulnerable": {"probe_status": 200, "canary_observed": True}}}
+    only_one = {
+        "status": "PASS",
+        "observations": {"vulnerable": {"probe_status": 200, "canary_observed": True}},
+    }
     monkeypatch.setattr(
         labctl,
         "_compose",
@@ -323,7 +352,11 @@ def test_target_unavailable_is_error_not_patched_evidence(labctl, monkeypatch, c
     monkeypatch.setenv("V2A_APACHE_249_BASE_IMAGE", "httpd@sha256:" + "1" * 64)
     monkeypatch.setenv("V2A_APACHE_251_BASE_IMAGE", "httpd@sha256:" + "2" * 64)
     monkeypatch.setenv("V2A_VERIFIER_BASE_IMAGE", "python@sha256:" + "3" * 64)
-    monkeypatch.setattr(labctl, "_service_container", lambda _: (_ for _ in ()).throw(labctl.LabError("target missing")))
+    monkeypatch.setattr(
+        labctl,
+        "_service_container",
+        lambda _: (_ for _ in ()).throw(labctl.LabError("target missing")),
+    )
     assert labctl.command_validate() == 2
     output = capsys.readouterr().out.strip()
     assert json.loads(output.split("V2A_VALIDATION_JSON:", 1)[1])["status"] == "ERROR"
@@ -415,7 +448,9 @@ def test_simulated_runner_uses_local_record_and_never_claims_runtime_pass(monkey
     class Outcome:
         provider = "reference_workflow"
         cve_id = "CVE-2021-41773"
-        execution = SimpleNamespace(simulated=True, log=["[SIM] verify"], error=None, validation=None)
+        execution = SimpleNamespace(
+            simulated=True, log=["[SIM] verify"], error=None, validation=None
+        )
         result = SimpleNamespace(status=SimpleNamespace(value=ReproductionStatus.SIMULATED.value))
 
         @staticmethod
@@ -428,7 +463,11 @@ def test_simulated_runner_uses_local_record_and_never_claims_runtime_pass(monkey
             }
 
     observed = {}
-    monkeypatch.setattr(runner, "run_pipeline", lambda cve, **kwargs: (observed.update(cve=cve, kwargs=kwargs) or Outcome()))
+    monkeypatch.setattr(
+        runner,
+        "run_pipeline",
+        lambda cve, **kwargs: observed.update(cve=cve, kwargs=kwargs) or Outcome(),
+    )
     monkeypatch.setattr(
         runner,
         "save_report",
@@ -556,7 +595,12 @@ def test_runtime_pass_requires_complete_provenance():
         },
         "targets": targets,
         "observations": {
-            "vulnerable": {"health_status": 200, "probe_status": 200, "canary_observed": True, "canary_sha256": "b" * 64},
+            "vulnerable": {
+                "health_status": 200,
+                "probe_status": 200,
+                "canary_observed": True,
+                "canary_sha256": "b" * 64,
+            },
             "patched": {"health_status": 200, "probe_status": 404, "canary_observed": False},
         },
         "evidence_artifacts": [
@@ -587,9 +631,18 @@ def test_runner_rejects_duplicate_saved_run_id(monkeypatch):
 
         @staticmethod
         def to_dict():
-            return {"cve_id": "CVE-2021-41773", "provider": "reference_workflow", "result": {"status": "SIMULATED"}, "execution": {"simulated": True}}
+            return {
+                "cve_id": "CVE-2021-41773",
+                "provider": "reference_workflow",
+                "result": {"status": "SIMULATED"},
+                "execution": {"simulated": True},
+            }
 
     monkeypatch.setattr(runner, "run_pipeline", lambda *args, **kwargs: Outcome())
-    monkeypatch.setattr(runner, "save_report", lambda *args, **kwargs: (_ for _ in ()).throw(FileExistsError("duplicate")))
+    monkeypatch.setattr(
+        runner,
+        "save_report",
+        lambda *args, **kwargs: (_ for _ in ()).throw(FileExistsError("duplicate")),
+    )
     with pytest.raises(FileExistsError, match="duplicate"):
         runner.run("CVE-2021-41773", "unit-test-0001")

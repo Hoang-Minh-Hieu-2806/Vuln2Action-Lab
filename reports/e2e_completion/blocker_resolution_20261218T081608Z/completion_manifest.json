@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "producer": "blocker_resolution_static_verification",
+  "execution_status": "EXECUTION_NOT_IMPLEMENTED",
+  "files": {
+    "gui/app.py": {
+      "sha256": "8fbe30526c7cbb0b2c8538e61f9e8f3d54c52794f7bed5b3fa2f287b9ca29ac0",
+      "size_bytes": 59600
+    },
+    "gui/templates/action_reviews.html": {
+      "sha256": "04f27bb9add595491aa0c1b6a0388ca94895e0028838ba683ca323319e69f883",
+      "size_bytes": 2753
+    },
+    "gui/templates/e2e_run_result.html": {
+      "sha256": "3a05fe518ebe50e2648cbaea2a6564c373e30d7549c1b7682a4b5fda76570675",
+      "size_bytes": 7123
+    },
+    "labs/cve-2021-41773-apache/image-lock.json": {
+      "sha256": "70956850f57b000db7beeb17896ddbc79b5b278396e4d525cd17e9bd3d60677c",
+      "size_bytes": 2864
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/compile.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/completion_summary.json": {
+      "sha256": "84a520a4db97661c77b8daea6a749092fd36d7ed7bf9c35834a8253fb1b472f8",
+      "size_bytes": 4163
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/diff_check.txt": {
+      "sha256": "d91f53cea3e0569d5b1358ec9a7ff3dc605f6fea38e8147bd59093614783ba4a",
+      "size_bytes": 901
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/final_status.txt": {
+      "sha256": "747e722ccc0dfa1f99af76a1c45542ad5a20e8f1ebb2e54db69c8ef88ca26e9d",
+      "size_bytes": 3409
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/focused_tests.txt": {
+      "sha256": "a0fff0fa5c787f82c6e4063f3cef6daa3c3776a82ca439ed2dc697e68fbf1b8e",
+      "size_bytes": 182
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/full_tests.txt": {
+      "sha256": "7c796413b2b450f9ab3e35825b690a3ecb66a5a13d67466b93ad663c6be944af",
+      "size_bytes": 1947
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/preservation_audit.json": {
+      "sha256": "bea04d34fd8351191c3a87aa2487d3daa3d6ed4b047d9e64e5f2c1cd8f679320",
+      "size_bytes": 2308
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/quality_checks.json": {
+      "sha256": "0aa281b88e929eb2af4deed30602762b7a73e3baf3e29cce8ba96e6b582b18be",
+      "size_bytes": 937
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/ruff_format.txt": {
+      "sha256": "40e01630ab82541c8c551be8fb84d8347280ad2227aa15d2a065a4ba48dedd26",
+      "size_bytes": 28
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/ruff_lint.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "size_bytes": 19
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/source_observations.json": {
+      "sha256": "85a2e6033e72a41b61a121283bfac9186c210bb939bd32eba8c345a26deefdc9",
+      "size_bytes": 5734
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/starting_diff.patch": {
+      "sha256": "f338b81c26e9ee86185d734674cd01116cf34219786d51efc40b6c2cf92a08a3",
+      "size_bytes": 73722
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/starting_files.json": {
+      "sha256": "66607639fe71a29e6c4f00f35b9d0f1ff5065732187b6e168feef987d0cc58cc",
+      "size_bytes": 7404
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/starting_status.txt": {
+      "sha256": "83fe51f920a1bf91cb9598d1c04284629ce9e0ce62c8bac8a9d7b566559fb6de",
+      "size_bytes": 2017
+    },
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/static_lab_preflight.json": {
+      "sha256": "dfafea9310d1847b5555b4c3acd5d99da005a65b3e48e20fdd2be1d7e89bda7b",
+      "size_bytes": 7666
+    },
+    "reports/e2e_completion/blocker_resolution_test_report.md": {
+      "sha256": "a311d7696d38ba20d502df840bab6542f590274f1ff4b013fb88d03d42d3796d",
+      "size_bytes": 5610
+    },
+    "reports/e2e_completion/blockers_and_approvals.md": {
+      "sha256": "b3477a8a85557aebf3233af88d389a0f6609d023f3d55b3cfac3477cae73b7a5",
+      "size_bytes": 6018
+    },
+    "reports/e2e_completion/image_identity_resolution.md": {
+      "sha256": "c5be22c88fa046088ad1ffb99efb492a1b95279f2ab97c3f34392fd836b73257",
+      "size_bytes": 7529
+    },
+    "reports/e2e_completion/lab_readiness_implementation.md": {
+      "sha256": "3937b7a88377c4fbc41634c650b7a7b2ad7e62644b0c60d8ac0c0a50c106b78c",
+      "size_bytes": 5619
+    },
+    "reports/e2e_completion/persistent_action_review.md": {
+      "sha256": "2564fe748d68f73d3a361765e41d5eebe7c9393cf801c88c94d12247dae5a42c",
+      "size_bytes": 10930
+    },
+    "reports/e2e_completion/repository_changes.md": {
+      "sha256": "2159ee0a281d79a4cce763b6394695466280fb736da034e9bd42c013591f207f",
+      "size_bytes": 9640
+    },
+    "src/vuln2action/pipeline/action_review.py": {
+      "sha256": "0afe88962fc19fe4d9238fcba12b44a4efc7ddabeb65bc5174b25c2f9d545add",
+      "size_bytes": 14471
+    },
+    "src/vuln2action/pipeline/e2e.py": {
+      "sha256": "80a1468ecc740cb12d65827af55556c67bd6af783f90f6cf5ff58d35f7d45aec",
+      "size_bytes": 28227
+    },
+    "src/vuln2action/reproduction/action_adapter.py": {
+      "sha256": "b3392085b08701c8e3ae78a255ebc1dfcc6b2786d7a4e4db890781736739ff10",
+      "size_bytes": 4981
+    },
+    "src/vuln2action/reproduction/image_lock.py": {
+      "sha256": "62999a01c31a396575ac575ed2fee4a45eeb7f0b5b03e41eac81effbb6e99c42",
+      "size_bytes": 5827
+    },
+    "tests/unit/test_blocker_resolution.py": {
+      "sha256": "058f5a2f0f5495854a6f9664afd7462562fc7a1a11fdd7a3f03e9cb1f5aec452",
+      "size_bytes": 14562
+    },
+    "tests/unit/test_gui_action_reviews.py": {
+      "sha256": "5daca713d037f6128a3304c22bfb425d44161e43d0ea908b4bacff56146f97ea",
+      "size_bytes": 5061
+    },
+    "tests/unit/test_lab_readiness.py": {
+      "sha256": "69f6ab85f4c824e89f78d340795edd83aa9213ef86827b593f609b49d2a130a1",
+      "size_bytes": 6103
+    }
+  }
+}

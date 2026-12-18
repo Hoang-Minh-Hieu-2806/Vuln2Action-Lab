@@ -52,6 +52,8 @@ data/external/*
 # ---- Results (generated evidence; keep .gitkeep tracked) ----
 results/*
 !results/.gitkeep
+artifacts/e2e_runs/
+labs/.owner_evidence/
 
 # ---- Local model checkpoints (hundreds of MB; never commit) ----
 models/*

@@ -36,6 +36,8 @@ class Workflow(BaseModel):
     checkpoint_sha256: str | None = None
     checkpoint_provenance_status: str = "UNAVAILABLE"
     input_protocol: str = ""
+    raw_generation: str | None = None
+    generation_metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class ReproductionStatus(str, Enum):

@@ -64,17 +64,18 @@ def _complete_dual_target_pass(validation: object, run_id: str) -> bool:
     ):
         return False
     verifier_image = validation["verifier_image"]
-    if (
-        not re.fullmatch(r"[^\s@]+@sha256:[0-9a-f]{64}", str(verifier_image.get("image_reference", "")))
-        or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(verifier_image.get("image_id", "")))
-    ):
+    if not re.fullmatch(
+        r"[^\s@]+@sha256:[0-9a-f]{64}", str(verifier_image.get("image_reference", ""))
+    ) or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(verifier_image.get("image_id", ""))):
         return False
     expected = {"vulnerable": "2.4.49", "patched": "2.4.51"}
     for role, version in expected.items():
         target = targets[role]
         if (
             target.get("version") != version
-            or not re.fullmatch(r"[^\s@]+@sha256:[0-9a-f]{64}", str(target.get("image_reference", "")))
+            or not re.fullmatch(
+                r"[^\s@]+@sha256:[0-9a-f]{64}", str(target.get("image_reference", ""))
+            )
             or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(target.get("image_id", "")))
             or not SHA256_RE.fullmatch(str(target.get("configuration_sha256", "")))
             or not SHA256_RE.fullmatch(str(target.get("canary_sha256", "")))
@@ -87,8 +88,10 @@ def _complete_dual_target_pass(validation: object, run_id: str) -> bool:
         return False
     artifact_paths: set[str] = set()
     for artifact in artifacts:
-        if not isinstance(artifact, dict) or not artifact.get("path") or not SHA256_RE.fullmatch(
-            str(artifact.get("sha256", ""))
+        if (
+            not isinstance(artifact, dict)
+            or not artifact.get("path")
+            or not SHA256_RE.fullmatch(str(artifact.get("sha256", "")))
         ):
             return False
         artifact_paths.add(str(artifact["path"]))

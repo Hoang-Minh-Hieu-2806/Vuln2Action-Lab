@@ -132,7 +132,9 @@ class ReproductionExecutor:
 
         try:
             if manifest.setup_command:
-                self._run(manifest.setup_command, lab_dir, "setup", log, authorization, manifest.lab_id)
+                self._run(
+                    manifest.setup_command, lab_dir, "setup", log, authorization, manifest.lab_id
+                )
                 steps_executed += 1
             result = self._run(
                 validation_command, lab_dir, "validate", log, authorization, manifest.lab_id

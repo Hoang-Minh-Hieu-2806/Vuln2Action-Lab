@@ -1,0 +1,77 @@
+[
+  {
+    "url": "https://hub.docker.com/v2/repositories/vuln2action/apache-41773-vulnerable/tags?page_size=5",
+    "retrieved_at": "2026-12-18T08:43:22.742113+00:00",
+    "method": "anonymous HTTPS GET; trust_env=False; no credentials, tokens or Docker; no redirects",
+    "http_status": 404,
+    "headers": {
+      "Date": "Fri, 18 Dec 2026 08:43:24 GMT",
+      "Content-Type": "application/json"
+    },
+    "body": "{\"message\":\"object not found\",\"errinfo\":{}}",
+    "truncated": false
+  },
+  {
+    "url": "https://registry-1.docker.io/v2/vuln2action/apache-41773-vulnerable/tags/list?n=5",
+    "retrieved_at": "2026-12-18T08:43:23.402686+00:00",
+    "method": "anonymous HTTPS GET; trust_env=False; no credentials, tokens or Docker; no redirects",
+    "http_status": 401,
+    "headers": {
+      "Date": "Fri, 18 Dec 2026 08:43:25 GMT",
+      "Content-Type": "application/json",
+      "www-authenticate": "Bearer realm=\"https://auth.docker.io/token\",service=\"registry.docker.io\",scope=\"repository:vuln2action/apache-41773-vulnerable:pull\""
+    },
+    "body": "{\"errors\":[{\"code\":\"UNAUTHORIZED\",\"message\":\"authentication required\",\"detail\":[{\"Type\":\"repository\",\"Class\":\"\",\"Name\":\"vuln2action/apache-41773-vulnerable\",\"Action\":\"pull\"}]}]}\n",
+    "truncated": false
+  },
+  {
+    "url": "https://hub.docker.com/v2/repositories/vuln2action/apache-41773-patched/tags?page_size=5",
+    "retrieved_at": "2026-12-18T08:43:24.371792+00:00",
+    "method": "anonymous HTTPS GET; trust_env=False; no credentials, tokens or Docker; no redirects",
+    "http_status": 404,
+    "headers": {
+      "Date": "Fri, 18 Dec 2026 08:43:25 GMT",
+      "Content-Type": "application/json"
+    },
+    "body": "{\"message\":\"object not found\",\"errinfo\":{}}",
+    "truncated": false
+  },
+  {
+    "url": "https://registry-1.docker.io/v2/vuln2action/apache-41773-patched/tags/list?n=5",
+    "retrieved_at": "2026-12-18T08:43:24.654992+00:00",
+    "method": "anonymous HTTPS GET; trust_env=False; no credentials, tokens or Docker; no redirects",
+    "http_status": 401,
+    "headers": {
+      "Date": "Fri, 18 Dec 2026 08:43:26 GMT",
+      "Content-Type": "application/json",
+      "www-authenticate": "Bearer realm=\"https://auth.docker.io/token\",service=\"registry.docker.io\",scope=\"repository:vuln2action/apache-41773-patched:pull\""
+    },
+    "body": "{\"errors\":[{\"code\":\"UNAUTHORIZED\",\"message\":\"authentication required\",\"detail\":[{\"Type\":\"repository\",\"Class\":\"\",\"Name\":\"vuln2action/apache-41773-patched\",\"Action\":\"pull\"}]}]}\n",
+    "truncated": false
+  },
+  {
+    "url": "https://hub.docker.com/v2/repositories/vuln2action/apache-41773-verifier/tags?page_size=5",
+    "retrieved_at": "2026-12-18T08:43:24.976342+00:00",
+    "method": "anonymous HTTPS GET; trust_env=False; no credentials, tokens or Docker; no redirects",
+    "http_status": 404,
+    "headers": {
+      "Date": "Fri, 18 Dec 2026 08:43:26 GMT",
+      "Content-Type": "application/json"
+    },
+    "body": "{\"message\":\"object not found\",\"errinfo\":{}}",
+    "truncated": false
+  },
+  {
+    "url": "https://registry-1.docker.io/v2/vuln2action/apache-41773-verifier/tags/list?n=5",
+    "retrieved_at": "2026-12-18T08:43:25.306438+00:00",
+    "method": "anonymous HTTPS GET; trust_env=False; no credentials, tokens or Docker; no redirects",
+    "http_status": 401,
+    "headers": {
+      "Date": "Fri, 18 Dec 2026 08:43:26 GMT",
+      "Content-Type": "application/json",
+      "www-authenticate": "Bearer realm=\"https://auth.docker.io/token\",service=\"registry.docker.io\",scope=\"repository:vuln2action/apache-41773-verifier:pull\""
+    },
+    "body": "{\"errors\":[{\"code\":\"UNAUTHORIZED\",\"message\":\"authentication required\",\"detail\":[{\"Type\":\"repository\",\"Class\":\"\",\"Name\":\"vuln2action/apache-41773-verifier\",\"Action\":\"pull\"}]}]}\n",
+    "truncated": false
+  }
+]

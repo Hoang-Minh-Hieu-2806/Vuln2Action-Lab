@@ -9,8 +9,7 @@ from typing import Any
 
 SAVED_INFERENCE_CVE = "CVE-2021-44228"
 SAVED_INFERENCE_KAGGLE_URL = (
-    "https://www.kaggle.com/code/ttalgies/"
-    "vuln2action-resume6-t5-base-inference-p3-1/versions/3"
+    "https://www.kaggle.com/code/ttalgies/vuln2action-resume6-t5-base-inference-p3-1/versions/3"
 )
 SAVED_INFERENCE_RAW_SHA256 = "14d5fac215c8786dc6075aca735585260352ef8db36c1e5cf2e7eb04f95191b6"
 SAVED_INFERENCE_PARSED_SHA256 = "1c8d1b343269593b11b9b2e7dd800b54db7db9c4b6f4829473998e0a0aba4c6b"
@@ -32,7 +31,9 @@ def _sha256(path: Path) -> str:
 def _read_json(root: Path, relative_path: str) -> dict[str, Any] | list[Any]:
     path = root / relative_path
     if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(root):
-        raise SavedInferenceArtifactError(f"Required artifact is missing or unsafe: {relative_path}")
+        raise SavedInferenceArtifactError(
+            f"Required artifact is missing or unsafe: {relative_path}"
+        )
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
@@ -60,7 +61,11 @@ def _load_checksums(root: Path) -> dict[str, str]:
         ):
             raise SavedInferenceArtifactError("Unsafe or duplicate SHA256SUMS.txt entry")
         artifact = root.joinpath(*relative.parts)
-        if artifact.is_symlink() or not artifact.is_file() or not artifact.resolve().is_relative_to(root):
+        if (
+            artifact.is_symlink()
+            or not artifact.is_file()
+            or not artifact.resolve().is_relative_to(root)
+        ):
             raise SavedInferenceArtifactError(f"Checksummed artifact is missing or unsafe: {name}")
         if _sha256(artifact) != digest:
             raise SavedInferenceArtifactError(f"Artifact hash mismatch: {name}")
@@ -73,7 +78,9 @@ def load_saved_resume6_inference(root: str | Path) -> dict[str, Any]:
     try:
         artifact_root = Path(root).resolve(strict=True)
     except OSError as exc:
-        raise SavedInferenceArtifactError("Saved inference artifact directory is unavailable") from exc
+        raise SavedInferenceArtifactError(
+            "Saved inference artifact directory is unavailable"
+        ) from exc
     if not artifact_root.is_dir():
         raise SavedInferenceArtifactError("Saved inference artifact path is not a directory")
 
@@ -99,7 +106,9 @@ def load_saved_resume6_inference(root: str | Path) -> dict[str, Any]:
         checksums["raw_generation.txt"] != SAVED_INFERENCE_RAW_SHA256
         or checksums["parsed_workflow.json"] != SAVED_INFERENCE_PARSED_SHA256
     ):
-        raise SavedInferenceArtifactError("Raw or parsed output does not match the approved inference artifact")
+        raise SavedInferenceArtifactError(
+            "Raw or parsed output does not match the approved inference artifact"
+        )
 
     inference = _read_json(artifact_root, "inference_metadata.json")
     parsed = _read_json(artifact_root, "parsed_workflow.json")
@@ -112,7 +121,20 @@ def load_saved_resume6_inference(root: str | Path) -> dict[str, Any]:
     tokenizer_tests = _read_json(artifact_root, "evaluations/tokenizer_tests.json")
     generation = _read_json(artifact_root, "provenance/generation_config.json")
 
-    if not all(isinstance(item, dict) for item in (inference, parsed, manifest, run_manifest, environment, model, tokenizer, tokenizer_tests, generation)):
+    if not all(
+        isinstance(item, dict)
+        for item in (
+            inference,
+            parsed,
+            manifest,
+            run_manifest,
+            environment,
+            model,
+            tokenizer,
+            tokenizer_tests,
+            generation,
+        )
+    ):
         raise SavedInferenceArtifactError("Saved inference metadata has an unexpected structure")
     manifest_hashes = manifest.get("artifact_hashes", {})
     if not isinstance(manifest_hashes, dict):
@@ -130,7 +152,8 @@ def load_saved_resume6_inference(root: str | Path) -> dict[str, Any]:
     input_record = inputs[0]
     if (
         input_record.get("cve_id") != SAVED_INFERENCE_CVE
-        or input_record.get("description_sha256") != "e7461d0e2a07a71142476dcff67cce27b8d65e450cb81dc1b8fbaca1fa89cec3"
+        or input_record.get("description_sha256")
+        != "e7461d0e2a07a71142476dcff67cce27b8d65e450cb81dc1b8fbaca1fa89cec3"
         or inference.get("input_sha256") != input_record.get("description_sha256")
     ):
         raise SavedInferenceArtifactError("CVE input provenance does not match the saved inference")
@@ -144,24 +167,36 @@ def load_saved_resume6_inference(root: str | Path) -> dict[str, Any]:
         or manifest.get("input_description_sha256")
         != "e7461d0e2a07a71142476dcff67cce27b8d65e450cb81dc1b8fbaca1fa89cec3"
     ):
-        raise SavedInferenceArtifactError("Saved result is not the expected model-generated inference")
+        raise SavedInferenceArtifactError(
+            "Saved result is not the expected model-generated inference"
+        )
     if (
         run_manifest.get("model_identifier") != "Vuln2Action Stage1 Resume6 T5-base"
         or run_manifest.get("run_manifest", {}).get("status") != "COMPLETE"
         or run_manifest.get("run_manifest", {}).get("global_step") != 24510
         or float(run_manifest.get("run_manifest", {}).get("epoch", -1)) != 30.0
     ):
-        raise SavedInferenceArtifactError("Resume6 checkpoint provenance does not match the expected run")
+        raise SavedInferenceArtifactError(
+            "Resume6 checkpoint provenance does not match the expected run"
+        )
     if (
         model.get("status") != "MODEL_LOAD_SUCCESS"
         or model.get("class") != "T5ForConditionalGeneration"
         or model.get("parameters") != 222903552
         or model.get("device") != "cuda:0"
     ):
-        raise SavedInferenceArtifactError("Saved model-load provenance is incomplete or inconsistent")
-    if environment.get("gpu_name_after") != "Tesla T4" or environment.get("torch_unchanged") is not True:
+        raise SavedInferenceArtifactError(
+            "Saved model-load provenance is incomplete or inconsistent"
+        )
+    if (
+        environment.get("gpu_name_after") != "Tesla T4"
+        or environment.get("torch_unchanged") is not True
+    ):
         raise SavedInferenceArtifactError("Saved runtime provenance is incomplete or inconsistent")
-    if tokenizer.get("is_fast") is not True or tokenizer_tests.get("status") != "TOKENIZER_TESTS_PASSED":
+    if (
+        tokenizer.get("is_fast") is not True
+        or tokenizer_tests.get("status") != "TOKENIZER_TESTS_PASSED"
+    ):
         raise SavedInferenceArtifactError("Saved tokenizer verification did not pass")
     comparisons = tokenizer_tests.get("comparisons", [])
     if len(comparisons) != 6 or any(
@@ -181,14 +216,18 @@ def load_saved_resume6_inference(root: str | Path) -> dict[str, Any]:
         or parsed.get("missing_phases") != ["Exploit"]
         or [step.get("phase") for step in parsed.get("steps", [])] != expected_phases
     ):
-        raise SavedInferenceArtifactError("Parsed workflow differs from the known incomplete model output")
+        raise SavedInferenceArtifactError(
+            "Parsed workflow differs from the known incomplete model output"
+        )
     if (
         generation.get("max_new_tokens") != 256
         or generation.get("num_beams") != 4
         or generation.get("do_sample") is not False
         or generation.get("input_max_length") != 512
     ):
-        raise SavedInferenceArtifactError("Saved generation settings do not match the inference record")
+        raise SavedInferenceArtifactError(
+            "Saved generation settings do not match the inference record"
+        )
 
     raw_output = (artifact_root / "raw_generation.txt").read_text(encoding="utf-8")
     bundle_path = artifact_root / "resume6-inference-result.zip"

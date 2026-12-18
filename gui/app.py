@@ -14,7 +14,10 @@ import argparse
 import ipaddress
 import json
 import os
+import re
 import sys
+import uuid
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -105,11 +108,7 @@ def _load_benchmark_examples(path: Path, limit: int = 4) -> list[str]:
     cases = payload.get("cases") if isinstance(payload, dict) else None
     if not isinstance(cases, list):
         return []
-    ids = {
-        str(case.get("cve_id", "")).strip().upper()
-        for case in cases
-        if isinstance(case, dict)
-    }
+    ids = {str(case.get("cve_id", "")).strip().upper() for case in cases if isinstance(case, dict)}
     ordered = [cve_id for cve_id in BENCHMARK_CVE_EXAMPLES if cve_id in ids]
     if not ordered:
         ordered = sorted(cve_id for cve_id in ids if cve_id.startswith("CVE-"))
@@ -131,8 +130,10 @@ def _load_local_benchmark_case(path: Path, cve_id: str) -> tuple[dict[str, Any],
             return case, str(payload.get("labels_source", ""))
     return {}, str(payload.get("labels_source", ""))
 
-from flask import Flask, jsonify, render_template, request
 
+from flask import Flask, Response, jsonify, redirect, render_template, request, url_for
+
+from gui.demo_workspace import analysis_view, markdown_report, verified_run_files, workflow_view
 from gui.saved_inference import (
     SAVED_INFERENCE_CVE,
     SavedInferenceArtifactError,
@@ -148,10 +149,17 @@ from vuln2action.mapping import (
     capec_sort_key,
     load_selection_dataset,
 )
+from vuln2action.mapping.exploitdb_service import ExploitMappingService
 from vuln2action.mapping.shared_capec import (
     RANKING_METHODS,
     RelationshipCatalog,
     SharedCapecService,
+)
+from vuln2action.pipeline.e2e import E2EPipelineService
+from vuln2action.pipeline.review import (
+    list_review_events,
+    record_feedback,
+    record_mapping_review,
 )
 
 
@@ -182,7 +190,9 @@ def _load_technique_map(path: Path) -> dict[str, dict[str, Any]]:
     return mapping
 
 
-def _load_exploitdb_semantic(path: Path) -> tuple[dict[str, list[dict[str, Any]]] | None, dict[str, Any], str]:
+def _load_exploitdb_semantic(
+    path: Path,
+) -> tuple[dict[str, list[dict[str, Any]]] | None, dict[str, Any], str]:
     """Load precomputed Word2Vec candidates with manifest-checked provenance."""
     return load_semantic_index(path)
 
@@ -355,14 +365,15 @@ def create_app(
         if exploitdb_semantic_path is not None
         else _ROOT / "data" / "processed" / "exploitdb_mapping" / "technique_edb_word2vec.jsonl"
     )
-    ranking_method = capec_ranking_method or os.environ.get(
-        "V2A_CAPEC_RANKING_METHOD", "flask_tfidf_legacy"
-    ).strip()
+    ranking_method = (
+        capec_ranking_method
+        or os.environ.get("V2A_CAPEC_RANKING_METHOD", "flask_tfidf_legacy").strip()
+    )
     if ranking_method not in RANKING_METHODS:
         raise ValueError("capec_ranking_method must be one of: " + ", ".join(RANKING_METHODS))
-    status_policy = capec_status_policy or os.environ.get(
-        "V2A_CAPEC_STATUS_POLICY", "include_all"
-    ).strip()
+    status_policy = (
+        capec_status_policy or os.environ.get("V2A_CAPEC_STATUS_POLICY", "include_all").strip()
+    )
     try:
         relationship_catalog = RelationshipCatalog.load(capec_xml_path)
         capec_service = SharedCapecService(
@@ -380,16 +391,15 @@ def create_app(
     use_nvd = (
         enable_nvd_lookup
         if enable_nvd_lookup is not None
-        else os.environ.get("V2A_ENABLE_NVD_LOOKUP", "").strip().lower()
-        in {"1", "true", "yes"}
+        else os.environ.get("V2A_ENABLE_NVD_LOOKUP", "").strip().lower() in {"1", "true", "yes"}
     )
     resolver = CveResolver(
         reproduction_records=dataset.cves,
         reproduction_source_uri=(root / "cves.jsonl").as_posix(),
         benchmark_path=benchmark_file,
-        nvd_client=nvd_client if nvd_client is not None else (
-            NvdClient(timeout=10.0, max_retries=1) if use_nvd else None
-        ),
+        nvd_client=nvd_client
+        if nvd_client is not None
+        else (NvdClient(timeout=10.0, max_retries=1) if use_nvd else None),
         enable_nvd=use_nvd,
     )
 
@@ -453,8 +463,10 @@ def create_app(
         if saved_inference_path is not None
         else _ROOT / "artifacts" / "model-generated" / "resume6-cve-2021-44228-p3.3"
     )
+    app.config["E2E_OUTPUT_ROOT"] = str(_ROOT / "artifacts" / "e2e_runs")
+    app.config["E2E_MIN_AVAILABLE_MEMORY_BYTES"] = 4 * 1024**3
 
-    def analyze(cve_id: str, description: str) -> dict[str, Any]:
+    def analyze(cve_id: str, description: str, *, run_generation: bool = True) -> dict[str, Any]:
         resolution = resolver.resolve(cve_id) if cve_id else None
         if cve_id and (resolution is None or resolution.cve is None):
             return {
@@ -478,20 +490,26 @@ def create_app(
                 method=ranking_method,
                 include_unrelated=not bool(cve),
             )
-        selection_payload = selection.model_dump() if selection else {
-            "status": "SOURCE_UNAVAILABLE",
-            "message": "Canonical CAPEC XML relationship source is unavailable.",
-            "ranking_method": ranking_method,
-            "candidate_count": 0,
-            "results": [],
-            "source_provenance": {},
-            "warnings": ["Relationship fallback to capec.json is disabled."],
-            "limitations": [],
-        }
+        selection_payload = (
+            selection.model_dump()
+            if selection
+            else {
+                "status": "SOURCE_UNAVAILABLE",
+                "message": "Canonical CAPEC XML relationship source is unavailable.",
+                "ranking_method": ranking_method,
+                "candidate_count": 0,
+                "results": [],
+                "source_provenance": {},
+                "warnings": ["Relationship fallback to capec.json is disabled."],
+                "limitations": [],
+            }
+        )
         ranked_candidates = [row["capec_id"] for row in selection.results] if selection else []
-        ranked_scores = {row["capec_id"]: row["score"] for row in selection.results} if selection else {}
+        ranked_scores = (
+            {row["capec_id"]: row["score"] for row in selection.results} if selection else {}
+        )
         candidate_details = []
-        for row in (selection.results[:12] if selection else []):
+        for row in selection.results[:12] if selection else []:
             item = dict(row)
             # Keep the legacy GUI aliases while exposing the full service contract.
             item.setdefault("cwe_ids", list(row.get("related_cwe_ids", [])))
@@ -557,20 +575,24 @@ def create_app(
             ),
             reference_is_sample=not bool(cve_id),
         )
-        if generator is not None:
+        if generator is not None and run_generation:
             checkpoint_id = getattr(generator, "checkpoint", None)
             from vuln2action.domain import RetrievedContext
             from vuln2action.generation.t5 import checkpoint_provenance
 
             provenance = checkpoint_provenance(checkpoint_id)
-            model_contexts = [
-                RetrievedContext(
-                    source=capec.capec_id,
-                    text=f"{capec.name}: {capec.description}",
-                    score=max(0.0, min(1.0, float(score))),
-                    backend="gui-capec-selection",
-                )
-            ] if capec else []
+            model_contexts = (
+                [
+                    RetrievedContext(
+                        source=capec.capec_id,
+                        text=f"{capec.name}: {capec.description}",
+                        score=max(0.0, min(1.0, float(score))),
+                        backend="gui-capec-selection",
+                    )
+                ]
+                if capec
+                else []
+            )
             try:
                 from vuln2action.domain import CveRecord
 
@@ -655,16 +677,20 @@ def create_app(
                 "to a description-only input."
             )
             exploitdb_view = {**exploitdb_view, "direct_cve_mapping": direct_view}
-        resolution_payload = resolution.model_dump() if resolution else {
-            "status": "DESCRIPTION_ONLY",
-            "provider": "user_input",
-            "source_uri": "",
-            "source_record_id": "",
-            "source_snapshot": "",
-            "cwe_source": "",
-            "resolved_at": "",
-            "message": "No CVE ID was supplied; the description is unverified user input.",
-        }
+        resolution_payload = (
+            resolution.model_dump()
+            if resolution
+            else {
+                "status": "DESCRIPTION_ONLY",
+                "provider": "user_input",
+                "source_uri": "",
+                "source_record_id": "",
+                "source_snapshot": "",
+                "cwe_source": "",
+                "resolved_at": "",
+                "message": "No CVE ID was supplied; the description is unverified user input.",
+            }
+        )
         provider = str(resolution_payload.get("provider") or "")
         if description_only:
             record_kind = "description_only"
@@ -701,14 +727,22 @@ def create_app(
                 "cwe_ids": list(cve.cwe) if cve else [],
             },
             "capec_mapping": {
-                "status": selection_payload["status"] if selected_id else (
-                    "SOURCE_UNAVAILABLE" if capec_service is None
-                    else "MAPPING_UNAVAILABLE" if cve and not cwe_edges
+                "status": selection_payload["status"]
+                if selected_id
+                else (
+                    "SOURCE_UNAVAILABLE"
+                    if capec_service is None
+                    else "MAPPING_UNAVAILABLE"
+                    if cve and not cwe_edges
                     else "PREDICTION_UNAVAILABLE"
                 ),
-                "kind": "indirect_cwe_to_capec_prediction" if cve else "description_similarity_prediction",
+                "kind": "indirect_cwe_to_capec_prediction"
+                if cve
+                else "description_similarity_prediction",
                 "method": method,
-                "source": selection_payload["source_provenance"].get("relationship_source", "unavailable"),
+                "source": selection_payload["source_provenance"].get(
+                    "relationship_source", "unavailable"
+                ),
                 "evidence": [
                     {
                         "capec_id": capec_id,
@@ -789,6 +823,208 @@ def create_app(
             },
         }
 
+    def create_e2e_run(cve_id: str) -> tuple[dict[str, Any] | None, str, int]:
+        if generator is None:
+            return (
+                None,
+                (
+                    "Live T5 generation is unavailable. Start the GUI with an explicit local "
+                    "Resume6 checkpoint using --checkpoint or V2A_GUI_CHECKPOINT."
+                ),
+                503,
+            )
+        selected_lab = "cve-2021-41773-apache" if cve_id == "CVE-2021-41773" else ""
+        service = E2EPipelineService(
+            resolver,
+            generator,
+            mapping=ExploitMappingService(
+                direct_mapper,
+                semantic_index,
+                semantic_config,
+                semantic_status,
+            ),
+            output_root=app.config["E2E_OUTPUT_ROOT"],
+            min_available_memory_bytes=app.config["E2E_MIN_AVAILABLE_MEMORY_BYTES"],
+        )
+        try:
+            return service.run(cve_id, lab_id=selected_lab), "", 200
+        except (OSError, TypeError, ValueError, RuntimeError) as exc:
+            return None, f"E2E run could not be completed: {type(exc).__name__}: {exc}", 500
+
+    def create_static_demo_run(cve_id: str) -> tuple[str | None, str, int]:
+        """Persist a local CVE analysis and labelled reference workflow; no inference."""
+        from vuln2action.generation.reference import ReferenceWorkflowGenerator
+        from vuln2action.pipeline.action_review import expected_request
+        from vuln2action.pipeline.analyze import analyze_cve
+        from vuln2action.reproduction.action_adapter import propose_action
+        from vuln2action.reproduction.lab_preflight import inspect_lab_preflight
+
+        if not re.fullmatch(r"CVE-\d{4}-\d{4,}", cve_id):
+            return None, "Nhập CVE ID theo dạng CVE-YYYY-NNNN.", 422
+        benchmark_case, _ = _load_local_benchmark_case(benchmark_file, cve_id)
+        if not benchmark_case:
+            return None, f"{cve_id} không có trong benchmark CVE cục bộ.", 404
+        resolution = resolver.resolve(cve_id)
+        if resolution.provider != "local_retrieval_benchmark" or resolution.cve is None:
+            return None, "Không thể xác minh bản ghi CVE từ benchmark cục bộ.", 409
+        analysis = analyze(cve_id, "", run_generation=False)
+        if analysis.get("error"):
+            return None, analysis["error"], 422
+        run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{uuid.uuid4().hex[:12]}"
+        run_dir = Path(app.config["E2E_OUTPUT_ROOT"]) / run_id
+        workflow = None
+        contexts = []
+        preflight = None
+        preview = None
+        if cve_id == "CVE-2021-41773":
+            cve = resolution.cve.model_copy(update={"lab_id": "cve-2021-41773-apache"})
+            outcome = analyze_cve(
+                cve,
+                provider="reference_workflow",
+                backend="keyword",
+                capec_method="",
+                generator_override=ReferenceWorkflowGenerator(),
+            )
+            workflow = outcome.workflow
+            contexts = [
+                {"source": item.source, "score": item.score, "backend": item.backend}
+                for item in outcome.contexts
+            ]
+            preflight = inspect_lab_preflight("cve-2021-41773-apache")
+            preview = propose_action(workflow, expected_request(run_id, workflow))
+        safe_analysis = analysis_view(analysis)
+        safe_analysis["retrieval_contexts"] = contexts
+        payload = {
+            "run_id": run_id,
+            "created_at": datetime.now(UTC).isoformat(),
+            "demo_kind": "STATIC_WORKSPACE",
+            "cve_id": cve_id,
+            "state": "STATIC_DEMO" if workflow else "ANALYSIS_ONLY",
+            "workflow_source": "DEMO_FALLBACK" if workflow else "UNAVAILABLE",
+            "generation_status": "NOT_RUN",
+            "generation_reason": "No local T5 inference was requested; reference workflow is labelled DEMO_FALLBACK.",
+            "resolution": resolution.model_dump(),
+            "cve": resolution.cve.model_dump(mode="json"),
+            "demo_analysis": safe_analysis,
+            "workflow": workflow.model_dump(mode="json") if workflow else None,
+            "workflow_validation": {"status": "REFERENCE_ONLY; NOT_MODEL_GENERATED"}
+            if workflow
+            else None,
+            "exploit_mapping": safe_analysis["exploitdb"],
+            "lab_preflight": preflight,
+            "lab_execution": "NOT_RUN",
+            "reproduction_verdict": "NOT_RUN",
+            "execution_plan": None,
+            "action_preview": preview,
+        }
+        stages = [
+            {
+                "name": "cve_resolution",
+                "status": resolution.status,
+                "provider": resolution.provider,
+            },
+            {"name": "mapping", "status": "STATIC_CANDIDATES"},
+            {"name": "workflow", "status": payload["workflow_source"]},
+            {
+                "name": "preflight",
+                "status": preflight["status"] if preflight else "NO_COMPATIBLE_LAB",
+            },
+            {"name": "execution", "status": "EXECUTION_NOT_IMPLEMENTED"},
+        ]
+        try:
+            run_dir.mkdir(parents=True, exist_ok=False)
+            E2EPipelineService._save(run_dir, payload, stages)
+        except (OSError, TypeError, ValueError, RuntimeError) as exc:
+            return None, f"Không thể lưu demo: {type(exc).__name__}.", 500
+        return run_id, "", 201
+
+    def static_demo_report(run_id: str) -> tuple[dict[str, Any] | None, str]:
+        from vuln2action.domain import Workflow
+        from vuln2action.pipeline.e2e import inspect_action_readiness
+        from vuln2action.reproduction.lab_preflight import inspect_lab_preflight
+
+        payload, error = read_e2e_artifact(run_id, "run_metadata.json")
+        if payload is None or payload.get("demo_kind") != "STATIC_WORKSPACE":
+            return None, error or "Run không thuộc demo workspace."
+        run_dir = Path(app.config["E2E_OUTPUT_ROOT"]) / run_id
+        try:
+            evidence = verified_run_files(run_dir)
+            workflow = None
+            review = None
+            preflight = None
+            if payload.get("workflow"):
+                workflow_data, error = read_e2e_artifact(run_id, "workflow.json")
+                if workflow_data is None:
+                    return None, error
+                workflow = Workflow.model_validate(workflow_data)
+                preflight = inspect_lab_preflight(workflow.lab_id)
+                current = inspect_action_readiness(run_dir, workflow, preflight=preflight)
+                review = {
+                    "readiness": current["readiness"],
+                    "proposals": current["proposals"],
+                    "execution_status": current["execution_status"],
+                }
+            if payload.get("execution_status") != "EXECUTION_NOT_IMPLEMENTED":
+                return None, "Run execution status không hợp lệ."
+            return {
+                "run_id": run_id,
+                "created_at": payload["created_at"],
+                "cve_id": payload["cve_id"],
+                "analysis": payload["demo_analysis"],
+                "workflow_source": payload["workflow_source"],
+                "generation_status": payload["generation_status"],
+                "generation_reason": payload["generation_reason"],
+                "workflow": workflow.model_dump(mode="json") if workflow else None,
+                "workflow_steps": workflow_view(workflow),
+                "action_preview": payload.get("action_preview"),
+                "review": review,
+                "preflight": preflight,
+                "evidence": evidence,
+                "evidence_source": "LOCAL_STATIC_DEMO",
+                "execution_status": "EXECUTION_NOT_IMPLEMENTED",
+                "lab_execution": "NOT_RUN",
+                "reproduction_verdict": "NOT_RUN",
+                "limitations": [
+                    "Reference workflow was not generated by T5 for this CVE.",
+                    "CAPEC and ExploitDB entries are candidates or metadata associations.",
+                    "No image, container, probe or exploit was executed.",
+                ],
+            }, ""
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            return None, f"Evidence không hợp lệ hoặc không đọc lại được: {type(exc).__name__}."
+
+    def read_e2e_artifact(run_id: str, filename: str) -> tuple[dict[str, Any] | None, str]:
+        if not re.fullmatch(r"\d{8}T\d{6}-[0-9a-f]{12}", run_id):
+            return None, "Invalid run id."
+        root = Path(app.config["E2E_OUTPUT_ROOT"]).resolve()
+        run_dir = root / run_id
+        if (
+            run_dir.is_symlink()
+            or not run_dir.is_dir()
+            or not run_dir.resolve().is_relative_to(root)
+        ):
+            return None, "Run artifact directory is unavailable or unsafe."
+        manifest_path = run_dir / "evidence_manifest.json"
+        artifact_path = run_dir / filename
+        try:
+            if manifest_path.is_symlink() or not manifest_path.is_file():
+                return None, "Run evidence manifest is unavailable or unsafe."
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            expected = manifest["files"][filename]
+            if artifact_path.is_symlink() or not artifact_path.resolve().is_relative_to(run_dir):
+                return None, "Run artifact file is unsafe."
+            content = artifact_path.read_bytes()
+            import hashlib
+
+            if (
+                hashlib.sha256(content).hexdigest() != expected["sha256"]
+                or len(content) != expected["size_bytes"]
+            ):
+                return None, "Run artifact failed its evidence hash check."
+            return json.loads(content), ""
+        except (OSError, UnicodeError, ValueError, KeyError, TypeError):
+            return None, "Run artifact is missing, malformed, or failed integrity verification."
+
     def demo_mapping_context() -> dict[str, Any]:
         direct = direct_mapper.map(SAVED_INFERENCE_CVE)
         lab_root = _ROOT / "labs" / "cve-2021-41773-apache"
@@ -832,6 +1068,77 @@ def create_app(
             artifact_error=artifact_error,
         )
 
+    @app.route("/demo/workspace", methods=["GET", "POST"])
+    def demo_workspace() -> Any:
+        cve_id = request.form.get("cve_id", "CVE-2021-41773").strip().upper()
+        if request.method == "POST":
+            origin = request.headers.get("Origin") or request.headers.get("Referer")
+            if (
+                request.remote_addr not in {"127.0.0.1", "::1"}
+                or urlsplit(request.host_url).hostname not in {"localhost", "127.0.0.1", "::1"}
+                or request.headers.get("Sec-Fetch-Site") == "cross-site"
+                or origin
+                and urlsplit(origin).netloc != urlsplit(request.host_url).netloc
+            ):
+                return jsonify({"error": "LOCAL_DEMO_ONLY"}), 403
+            run_id, error, status = create_static_demo_run(cve_id)
+            if run_id:
+                return redirect(url_for("demo_workspace_result", run_id=run_id), code=303)
+            return render_template(
+                "demo_workspace.html",
+                report=None,
+                error=error,
+                cve_id=cve_id,
+                examples=["CVE-2021-41773", *examples],
+                t5_available=generator is not None,
+            ), status
+        return render_template(
+            "demo_workspace.html",
+            report=None,
+            error="",
+            cve_id=cve_id,
+            examples=["CVE-2021-41773", *examples],
+            t5_available=generator is not None,
+        )
+
+    @app.get("/demo/workspace/runs/<run_id>")
+    def demo_workspace_result(run_id: str) -> Any:
+        report, error = static_demo_report(run_id)
+        return render_template(
+            "demo_workspace.html",
+            report=report,
+            error=error,
+            cve_id=report["cve_id"] if report else "CVE-2021-41773",
+            examples=["CVE-2021-41773", *examples],
+            t5_available=generator is not None,
+        ), 200 if report else 409
+
+    @app.get("/demo/workspace/runs/<run_id>/download/<kind>")
+    def demo_workspace_download(run_id: str, kind: str) -> Any:
+        if kind not in {"json", "md", "workflow"}:
+            return jsonify({"error": "Unsupported report format."}), 404
+        report, error = static_demo_report(run_id)
+        if report is None:
+            return jsonify({"error": error}), 409
+        if kind == "workflow" and report["workflow"] is None:
+            return jsonify({"error": "Workflow unavailable."}), 404
+        body = (
+            json.dumps(
+                report["workflow"] if kind == "workflow" else report, indent=2, ensure_ascii=False
+            )
+            + "\n"
+            if kind != "md"
+            else markdown_report(report)
+        )
+        extension = "json" if kind == "workflow" else kind
+        return Response(
+            body,
+            mimetype="application/json" if kind != "md" else "text/markdown",
+            headers={
+                "Content-Disposition": f'attachment; filename="vuln2action-{run_id}-{kind}.{extension}"'
+            },
+        )
+
     @app.get("/demo/stage-1")
     def e2e_stage_1() -> str:
         return render_template(
@@ -848,17 +1155,332 @@ def create_app(
                 artifact=None,
                 error=error,
                 demo_active="stage-2",
+                live_generation_available=generator is not None,
             ), 503
         return render_template(
             "saved_inference.html",
             artifact=artifact,
             error="",
             demo_active="stage-2",
+            live_generation_available=generator is not None,
         )
 
     @app.get("/demo/stage-2")
     def e2e_stage_2() -> tuple[str, int] | str:
         return render_saved_inference()
+
+    @app.post("/demo/run")
+    def e2e_live_run() -> tuple[str, int] | str:
+        cve_id = request.form.get("cve_id", "").strip().upper()
+        result, error, status = create_e2e_run(cve_id)
+        return render_template(
+            "e2e_run_result.html",
+            result=result,
+            error=error,
+            demo_active="stage-2",
+            live_generation_available=generator is not None,
+        ), status if result is None or result.get("state") != "FAILED" else 422
+
+    @app.post("/api/e2e/runs")
+    def api_create_e2e_run() -> tuple[Any, int]:
+        body = request.get_json(silent=True)
+        cve_id = str(body.get("cve_id", "")).strip().upper() if isinstance(body, dict) else ""
+        if not cve_id:
+            return jsonify({"error": "JSON body must contain cve_id."}), 422
+        result, error, status = create_e2e_run(cve_id)
+        if result is None:
+            return jsonify({"error": error}), status
+        return jsonify(result), 422 if result.get("state") == "FAILED" else 201
+
+    @app.get("/api/e2e/runs/<run_id>")
+    def api_get_e2e_run(run_id: str) -> tuple[Any, int]:
+        result, error = read_e2e_artifact(run_id, "run_metadata.json")
+        return (jsonify(result), 200) if result is not None else (jsonify({"error": error}), 404)
+
+    @app.get("/api/e2e/runs/<run_id>/workflow")
+    def api_get_e2e_workflow(run_id: str) -> tuple[Any, int]:
+        result, error = read_e2e_artifact(run_id, "workflow.json")
+        return (jsonify(result), 200) if result is not None else (jsonify({"error": error}), 404)
+
+    @app.get("/api/e2e/runs/<run_id>/mapping")
+    def api_get_e2e_mapping(run_id: str) -> tuple[Any, int]:
+        result, error = read_e2e_artifact(run_id, "exploit_candidates.json")
+        return (jsonify(result), 200) if result is not None else (jsonify({"error": error}), 404)
+
+    @app.get("/api/e2e/runs/<run_id>/evidence")
+    def api_get_e2e_evidence(run_id: str) -> tuple[Any, int]:
+        if not re.fullmatch(r"\d{8}T\d{6}-[0-9a-f]{12}", run_id):
+            return jsonify({"error": "Invalid run id."}), 404
+        root = Path(app.config["E2E_OUTPUT_ROOT"]).resolve()
+        run_dir = root / run_id
+        manifest = run_dir / "evidence_manifest.json"
+        if run_dir.is_symlink() or not run_dir.is_dir() or not manifest.is_file():
+            return jsonify({"error": "Run evidence is unavailable."}), 404
+        try:
+            return jsonify(json.loads(manifest.read_text(encoding="utf-8"))), 200
+        except (OSError, ValueError, json.JSONDecodeError):
+            return jsonify({"error": "Run evidence manifest is malformed."}), 409
+
+    @app.get("/api/e2e/runs/<run_id>/final-report")
+    def api_get_e2e_final_report(run_id: str) -> tuple[Any, int]:
+        result, error = read_e2e_artifact(run_id, "final_report.json")
+        return (jsonify(result), 200) if result is not None else (jsonify({"error": error}), 404)
+
+    @app.route("/api/e2e/runs/<run_id>/actions", methods=["GET", "POST"])
+    @app.route("/demo/runs/<run_id>/actions", methods=["GET", "POST"])
+    def action_reviews(run_id: str) -> Any:
+        from urllib.parse import urlsplit
+
+        from pydantic import ValidationError
+
+        from vuln2action.domain import Workflow
+        from vuln2action.pipeline.action_review import ReviewStore
+        from vuln2action.pipeline.e2e import inspect_action_readiness
+        from vuln2action.reproduction.action_adapter import ActionRequest, canonical_hash
+
+        # This application has a local configured identity, not remote authentication.
+        origin = request.headers.get("Origin") or request.headers.get("Referer")
+        if (
+            request.remote_addr not in {"127.0.0.1", "::1"}
+            or urlsplit(request.host_url).hostname not in {"localhost", "127.0.0.1", "::1"}
+            or request.headers.get("Sec-Fetch-Site") == "cross-site"
+            or origin
+            and urlsplit(origin).netloc != urlsplit(request.host_url).netloc
+        ):
+            return jsonify(
+                {"error": "LOCAL_REVIEW_ONLY", "execution_status": "EXECUTION_NOT_IMPLEMENTED"}
+            ), 403
+        workflow_data, error = read_e2e_artifact(run_id, "workflow.json")
+        if workflow_data is None:
+            return jsonify({"error": error, "execution_status": "EXECUTION_NOT_IMPLEMENTED"}), 404
+        store = ReviewStore(
+            Path(app.config["E2E_OUTPUT_ROOT"]) / run_id,
+            app.config.get("ACTION_REVIEWER", "local-owner"),
+        )
+        try:
+            workflow = Workflow.model_validate(workflow_data)
+            body = request.get_json(silent=True) if request.is_json else request.form.to_dict()
+            if request.method == "POST":
+                if not isinstance(body, dict):
+                    raise ValueError("Request object required")
+                operation = body.get("operation")
+                allowed = {
+                    "propose": {"operation", "step_id", "action_id", "target"},
+                    "review": {
+                        "operation",
+                        "proposal_id",
+                        "reviewer",
+                        "decision",
+                        "reason",
+                        "expected_event_hash",
+                        "ttl_seconds",
+                    },
+                }
+                if (
+                    not isinstance(operation, str)
+                    or operation not in allowed
+                    or set(body) - allowed[operation]
+                ):
+                    raise ValueError("Unknown operation or parameters")
+                if operation == "propose":
+                    action = ActionRequest(
+                        run_id=run_id,
+                        workflow_sha256=canonical_hash(workflow.model_dump(mode="json")),
+                        step_id=body.get("step_id"),
+                        action_id=body.get("action_id"),
+                        parameters={"target": body.get("target")},
+                    )
+                    store.create(workflow, action)
+                else:
+                    # Revalidate current workflow/policy before accepting another decision.
+                    inspect_action_readiness(store.run_dir, workflow, reviewer=store.reviewer)
+                    ttl = body.get("ttl_seconds", 3600)
+                    if not request.is_json and isinstance(ttl, str) and ttl.isdigit():
+                        ttl = int(ttl)
+                    store.decide(
+                        body.get("proposal_id", ""),
+                        reviewer=body.get("reviewer", ""),
+                        decision=body.get("decision", ""),
+                        reason=body.get("reason", ""),
+                        expected_event_hash=body.get("expected_event_hash", ""),
+                        ttl_seconds=ttl,
+                    )
+            # Reload from disk for both API and HTML; never use a session approval.
+            result = inspect_action_readiness(
+                store.run_dir,
+                workflow,
+                reviewer=store.reviewer,
+                export=request.method == "POST",
+            )
+            if request.path.startswith("/demo/"):
+                return render_template(
+                    "action_reviews.html",
+                    run_id=run_id,
+                    workflow=workflow,
+                    proposals=result["proposals"],
+                    readiness=result["readiness"],
+                )
+            return jsonify(result)
+        except ValidationError:
+            return jsonify(
+                {"error": "INVALID_REVIEW_INPUT", "execution_status": "EXECUTION_NOT_IMPLEMENTED"}
+            ), 422
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+            reason = (
+                str(exc) if isinstance(exc, ValueError) else "REVIEW_STORAGE_OR_VALIDATION_FAILURE"
+            )
+            return jsonify({"error": reason, "execution_status": "EXECUTION_NOT_IMPLEMENTED"}), 409
+
+    @app.post("/api/e2e/runs/<run_id>/approve")
+    def api_approve_e2e_run(run_id: str) -> tuple[Any, int]:
+        result, error = read_e2e_artifact(run_id, "run_metadata.json")
+        if result is None:
+            return jsonify({"error": error}), 404
+        return jsonify(
+            {
+                "run_id": run_id,
+                "status": "EXECUTION_NOT_IMPLEMENTED",
+                "execution_status": "EXECUTION_NOT_IMPLEMENTED",
+                "message": "No approved adapter maps model steps to lab actions; no execution was started.",
+            }
+        ), 409
+
+    @app.route("/api/e2e/runs/<run_id>/mapping-reviews", methods=["GET", "POST"])
+    def api_mapping_reviews(run_id: str) -> tuple[Any, int]:
+        run_metadata, error = read_e2e_artifact(run_id, "run_metadata.json")
+        if run_metadata is None:
+            return jsonify({"error": error}), 404
+        root = Path(app.config["E2E_OUTPUT_ROOT"]).resolve()
+        run_dir = root / run_id
+        try:
+            if request.method == "GET":
+                return jsonify({"events": list_review_events(run_dir, "mapping_reviews")}), 200
+            body = request.get_json(silent=True)
+            if not isinstance(body, dict):
+                return jsonify({"error": "JSON object is required."}), 422
+            mapping, mapping_error = read_e2e_artifact(run_id, "exploit_candidates.json")
+            if mapping is None:
+                return jsonify({"error": mapping_error}), 409
+            result = record_mapping_review(
+                run_dir,
+                run_metadata,
+                mapping,
+                edb_id=str(body.get("edb_id", "")),
+                decision=str(body.get("decision", "")),
+                reviewer=str(body.get("reviewer", "")),
+                rationale=str(body.get("rationale", "")),
+            )
+            return jsonify(result), 201
+        except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+            return jsonify({"error": str(exc)}), 422
+
+    @app.route("/api/e2e/runs/<run_id>/feedback", methods=["GET", "POST"])
+    def api_e2e_feedback(run_id: str) -> tuple[Any, int]:
+        run_metadata, error = read_e2e_artifact(run_id, "run_metadata.json")
+        if run_metadata is None:
+            return jsonify({"error": error}), 404
+        root = Path(app.config["E2E_OUTPUT_ROOT"]).resolve()
+        run_dir = root / run_id
+        try:
+            if request.method == "GET":
+                return jsonify({"events": list_review_events(run_dir, "feedback")}), 200
+            body = request.get_json(silent=True)
+            if not isinstance(body, dict):
+                return jsonify({"error": "JSON object is required."}), 422
+            result = record_feedback(
+                run_dir,
+                run_metadata,
+                status=str(body.get("status", "")),
+                reviewer=str(body.get("reviewer", "")),
+                rationale=str(body.get("rationale", "")),
+                corrected_workflow=body.get("corrected_workflow"),
+            )
+            return jsonify(result), 201
+        except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+            return jsonify({"error": str(exc)}), 422
+
+    @app.get("/demo/runs/<run_id>")
+    def demo_e2e_run(run_id: str) -> tuple[str, int] | str:
+        result, error = read_e2e_artifact(run_id, "run_metadata.json")
+        if result is None:
+            return render_template(
+                "e2e_run_result.html",
+                result=None,
+                error=error,
+                demo_active="stage-2",
+                live_generation_available=generator is not None,
+            ), 404
+        for key, filename in (
+            ("workflow", "workflow.json"),
+            ("exploit_mapping", "exploit_candidates.json"),
+        ):
+            value, artifact_error = read_e2e_artifact(run_id, filename)
+            if value is None:
+                return render_template(
+                    "e2e_run_result.html",
+                    result=None,
+                    error=artifact_error,
+                    demo_active="stage-2",
+                    live_generation_available=generator is not None,
+                ), 409
+            result[key] = value
+        return render_template(
+            "e2e_run_result.html",
+            result=result,
+            error="",
+            demo_active="stage-2",
+            live_generation_available=generator is not None,
+            mapping_reviews=list_review_events(
+                Path(app.config["E2E_OUTPUT_ROOT"]) / run_id, "mapping_reviews"
+            ),
+            feedback_events=list_review_events(
+                Path(app.config["E2E_OUTPUT_ROOT"]) / run_id, "feedback"
+            ),
+        )
+
+    @app.post("/demo/runs/<run_id>/mapping-review")
+    def demo_mapping_review(run_id: str) -> Any:
+        run_metadata, error = read_e2e_artifact(run_id, "run_metadata.json")
+        mapping, mapping_error = read_e2e_artifact(run_id, "exploit_candidates.json")
+        if run_metadata is None or mapping is None:
+            return jsonify({"error": error or mapping_error}), 404
+        try:
+            record_mapping_review(
+                Path(app.config["E2E_OUTPUT_ROOT"]) / run_id,
+                run_metadata,
+                mapping,
+                edb_id=request.form.get("edb_id", ""),
+                decision=request.form.get("decision", ""),
+                reviewer=request.form.get("reviewer", ""),
+                rationale=request.form.get("rationale", ""),
+            )
+        except (OSError, ValueError, TypeError) as exc:
+            return jsonify({"error": str(exc)}), 422
+        return redirect(url_for("demo_e2e_run", run_id=run_id), code=303)
+
+    @app.post("/demo/runs/<run_id>/feedback")
+    def demo_run_feedback(run_id: str) -> Any:
+        run_metadata, error = read_e2e_artifact(run_id, "run_metadata.json")
+        if run_metadata is None:
+            return jsonify({"error": error}), 404
+        corrected = None
+        if request.form.get("corrected_workflow_json", "").strip():
+            try:
+                corrected = json.loads(request.form["corrected_workflow_json"])
+            except json.JSONDecodeError as exc:
+                return jsonify({"error": f"corrected_workflow_json is invalid JSON: {exc}"}), 422
+        try:
+            record_feedback(
+                Path(app.config["E2E_OUTPUT_ROOT"]) / run_id,
+                run_metadata,
+                status=request.form.get("status", ""),
+                reviewer=request.form.get("reviewer", ""),
+                rationale=request.form.get("rationale", ""),
+                corrected_workflow=corrected,
+            )
+        except (OSError, ValueError, TypeError) as exc:
+            return jsonify({"error": str(exc)}), 422
+        return redirect(url_for("demo_e2e_run", run_id=run_id), code=303)
 
     @app.get("/demo/stage-3")
     def e2e_stage_3() -> str:

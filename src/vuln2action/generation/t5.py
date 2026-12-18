@@ -18,8 +18,11 @@ Design notes
 from __future__ import annotations
 
 import hashlib
+import importlib.metadata
 import json
+import platform
 import re
+import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from functools import lru_cache
@@ -30,6 +33,10 @@ from vuln2action.config import T5ProviderSettings, load_model_settings
 from vuln2action.domain import CveRecord, RetrievedContext, Workflow, WorkflowStep
 from vuln2action.generation.base import GenerationProvider
 from vuln2action.generation.prompts import build_context_summary
+from vuln2action.generation.resources import (
+    MIN_T5_AVAILABLE_MEMORY_BYTES,
+    available_memory_bytes,
+)
 
 PHASES = ("Explore", "Experiment", "Exploit")
 PHASE_RANK = {phase: index for index, phase in enumerate(PHASES)}
@@ -43,6 +50,16 @@ class T5UnavailableError(RuntimeError):
     """Raised when the optional T5 stack or a checkpoint is not available."""
 
 
+def _check_vocab_compatibility(tokenizer_vocab_size: int, model_vocab_size: int) -> None:
+    """T5 embeddings are padded to a multiple of 128 (32100 tokens -> 32128 rows),
+    so only a tokenizer larger than the embedding table produces out-of-range ids."""
+    if tokenizer_vocab_size > model_vocab_size:
+        raise T5UnavailableError(
+            "T5 tokenizer/model vocabulary mismatch: "
+            f"tokenizer={tokenizer_vocab_size}, model={model_vocab_size}."
+        )
+
+
 def require_t5_stack() -> None:
     """Fail fast with an actionable message when the optional deps are absent."""
     try:  # pragma: no cover - exercised only without the extras installed
@@ -53,6 +70,13 @@ def require_t5_stack() -> None:
             "The T5 generator needs the optional deep-learning extras. "
             'Install them with: python -m pip install -e ".[train]"'
         ) from exc
+
+
+def _installed_version(package: str) -> str | None:
+    try:
+        return importlib.metadata.version(package)
+    except importlib.metadata.PackageNotFoundError:
+        return None
 
 
 def build_model_input(cve: CveRecord, contexts: list[RetrievedContext]) -> str:
@@ -149,6 +173,7 @@ class GeneratedFlow:
     text: str
     checkpoint: str
     steps: list[dict[str, Any]] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 def parse_flow(text: str) -> list[dict[str, Any]]:
@@ -228,6 +253,8 @@ def flow_to_workflow(
     checkpoint_sha256: str | None = None,
     checkpoint_provenance_status: str = "UNAVAILABLE",
     input_protocol: str = "",
+    raw_generation: str | None = None,
+    generation_metadata: dict[str, Any] | None = None,
 ) -> Workflow:
     """Convert generated text into the pipeline's typed Workflow.
 
@@ -276,6 +303,8 @@ def flow_to_workflow(
         checkpoint_sha256=checkpoint_sha256,
         checkpoint_provenance_status=checkpoint_provenance_status,
         input_protocol=input_protocol,
+        raw_generation=text if raw_generation is None else raw_generation,
+        generation_metadata=generation_metadata or {},
     )
 
 
@@ -309,13 +338,39 @@ class T5Generator(GenerationProvider):
         if self.is_loaded:
             return
         require_t5_stack()
+        available_memory = available_memory_bytes()
+        if available_memory is None or available_memory < MIN_T5_AVAILABLE_MEMORY_BYTES:
+            raise T5UnavailableError(
+                "T5 model loading blocked: available system RAM is unknown or below the "
+                f"{MIN_T5_AVAILABLE_MEMORY_BYTES}-byte safety threshold."
+            )
+        requested_device = self.settings.device.strip().lower()
+        import torch
+
+        if requested_device.startswith("cuda"):
+            if not torch.cuda.is_available():
+                raise T5UnavailableError(
+                    f"T5 device {self.settings.device!r} was requested but CUDA is unavailable."
+                )
+        elif requested_device != "cpu":
+            raise T5UnavailableError(
+                "T5 device must be 'cpu' or an explicit CUDA device such as 'cuda:0'."
+            )
         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
         local_only = self._local_only()
         try:
-            tokenizer = AutoTokenizer.from_pretrained(self.checkpoint, local_files_only=local_only)
+            tokenizer = AutoTokenizer.from_pretrained(
+                self.checkpoint,
+                local_files_only=local_only,
+                use_fast=True,
+            )
+            if not getattr(tokenizer, "is_fast", False):
+                raise T5UnavailableError("T5 checkpoint did not initialize a fast tokenizer.")
             model = AutoModelForSeq2SeqLM.from_pretrained(
-                self.checkpoint, local_files_only=local_only
+                self.checkpoint,
+                local_files_only=local_only,
+                use_safetensors=True,
             )
         except (OSError, ValueError) as exc:
             hint = (
@@ -325,6 +380,9 @@ class T5Generator(GenerationProvider):
             raise T5UnavailableError(
                 f"Could not load T5 checkpoint {self.checkpoint!r}: {exc}. {hint}"
             ) from exc
+        embeddings = model.get_input_embeddings()
+        _check_vocab_compatibility(len(tokenizer), int(embeddings.weight.shape[0]))
+        model.to(self.settings.device)
         model.eval()
         self._tokenizer = tokenizer
         self._model = model
@@ -373,10 +431,59 @@ class T5Generator(GenerationProvider):
             truncation=True,
             max_length=self.settings.max_input_length,
         )
+        model_device = getattr(self._model, "device", self.settings.device)
+        if hasattr(inputs, "to"):
+            inputs = inputs.to(model_device)
+        input_ids = inputs.get("input_ids") if hasattr(inputs, "get") else None
+        input_shape = getattr(input_ids, "shape", None)
+        input_tokens = int(input_shape[-1]) if input_shape else None
+        started = time.perf_counter()
         with context:
             output = self._model.generate(**inputs, **self._generation_kwargs())
+        duration_seconds = time.perf_counter() - started
         text = self._tokenizer.decode(output[0], skip_special_tokens=True)
-        return GeneratedFlow(text=text, checkpoint=self.checkpoint, steps=parse_flow(text))
+        output_shape = getattr(output, "shape", None)
+        output_tokens = int(output_shape[-1]) if output_shape else len(output[0])
+        try:
+            parameter_count = sum(parameter.numel() for parameter in self._model.parameters())
+        except (AttributeError, TypeError):
+            parameter_count = None
+        model_config = getattr(self._model, "config", None)
+        device_name = str(getattr(self._model, "device", "unknown"))
+        gpu_name = None
+        gpu_memory_allocated = None
+        try:
+            import torch
+
+            if device_name.startswith("cuda") and torch.cuda.is_available():
+                gpu_name = torch.cuda.get_device_name(torch.device(device_name))
+                gpu_memory_allocated = int(torch.cuda.memory_allocated(torch.device(device_name)))
+        except (ImportError, RuntimeError, ValueError):
+            pass
+        return GeneratedFlow(
+            text=text,
+            checkpoint=self.checkpoint,
+            steps=parse_flow(text),
+            metadata={
+                "workflow_source": "MODEL_GENERATED",
+                "generation_status": "SUCCEEDED",
+                "generation_parameters": self._generation_kwargs(),
+                "input_token_count": input_tokens,
+                "output_token_count": output_tokens,
+                "duration_seconds": duration_seconds,
+                "device": device_name,
+                "model_parameter_count": parameter_count,
+                "model_type": getattr(model_config, "model_type", None),
+                "architectures": getattr(model_config, "architectures", None),
+                "gpu_name": gpu_name,
+                "gpu_memory_allocated_bytes": gpu_memory_allocated,
+                "python_version": platform.python_version(),
+                "dependencies": {
+                    name: _installed_version(name)
+                    for name in ("torch", "transformers", "tokenizers", "safetensors")
+                },
+            },
+        )
 
     def generate(self, cve: CveRecord, contexts: list[RetrievedContext]) -> Workflow:
         flow = self.generate_flow(cve, contexts)
@@ -391,4 +498,6 @@ class T5Generator(GenerationProvider):
             checkpoint_sha256=provenance["sha256"],
             checkpoint_provenance_status=provenance["status"],
             input_protocol="CVE description only (Stage 1 training input)",
+            raw_generation=flow.text,
+            generation_metadata=flow.metadata,
         )

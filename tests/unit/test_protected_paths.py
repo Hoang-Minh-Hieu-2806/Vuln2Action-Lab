@@ -31,11 +31,7 @@ def test_labs_tree_matches_baseline() -> None:
         check=True,
     ).stdout.split(b"\0")
     files = sorted(
-        (
-            ROOT / relative.decode("utf-8")
-            for relative in tracked
-            if relative
-        ),
+        (ROOT / relative.decode("utf-8") for relative in tracked if relative),
         key=lambda path: path.relative_to(lab_root).as_posix(),
     )
     digest = hashlib.sha256()

@@ -1,0 +1,56 @@
+{
+  "ruff_lint": {
+    "command": [
+      "C:\\Program Files\\Python313\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "src",
+      "api",
+      "scripts",
+      "tests",
+      "evaluation",
+      "gui"
+    ],
+    "exit_code": 0
+  },
+  "ruff_format": {
+    "command": [
+      "C:\\Program Files\\Python313\\python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "src",
+      "api",
+      "scripts",
+      "tests",
+      "evaluation",
+      "gui"
+    ],
+    "exit_code": 0
+  },
+  "compile": {
+    "command": [
+      "C:\\Program Files\\Python313\\python.exe",
+      "-m",
+      "compileall",
+      "-q",
+      "src/vuln2action",
+      "api",
+      "scripts",
+      "tests",
+      "evaluation",
+      "gui"
+    ],
+    "exit_code": 0
+  },
+  "diff_check": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0
+  }
+}

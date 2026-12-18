@@ -1,0 +1,7 @@
+warning: in the working copy of 'gui/saved_inference.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gui/templates/saved_inference.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/run_apache_cve_lab.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/vuln2action/reproduction/authorization.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/unit/test_apache_41773_lab.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/unit/test_execution_authorization.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/unit/test_saved_inference_artifact.py', LF will be replaced by CRLF the next time Git touches it

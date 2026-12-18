@@ -1,0 +1,25 @@
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Action review</title></head><body>
+<h1>Persistent action reviews — NOT EXECUTED</h1><p>Run {{ run_id }}. Local configured reviewer identity is not authenticated remote identity. EXECUTION_NOT_IMPLEMENTED.</p>
+<p>Static readiness: <strong>{{ readiness }}</strong>. Proposed actions require a persisted human decision. Approval applies only to this exact typed request; execution remains unavailable.</p>
+<form method="post"><input type="hidden" name="operation" value="propose">
+<label>Step <select name="step_id">{% for step in workflow.steps %}<option>{{ step.id }}</option>{% endfor %}</select></label>
+<label>Action <select name="action_id"><option>CHECK_TARGET_HEALTH</option><option>READ_TARGET_METADATA</option><option>CHECK_SERVICE_VERSION</option></select></label>
+<label>Target <select name="target"><option>vulnerable</option><option>patched</option></select></label><button>Create pending proposal</button></form>
+{% for proposal in proposals %}{% set latest = proposal.history[-1] %}
+<h2>{{ proposal.proposal_id }} — {{ proposal.validation.status }}</h2><pre>{{ latest|tojson(indent=2) }}</pre>
+{% if proposal.superseded_by %}<p>Superseded by proposal {{ proposal.superseded_by }}. Original history preserved.</p>{% endif %}
+<dl>
+<dt>Proposal ID</dt><dd>{{ proposal.proposal_id }}</dd>
+<dt>Run / step</dt><dd>{{ latest.run_id }} / {{ latest.request.step_id }}</dd>
+<dt>Action / target</dt><dd>{{ latest.request.action_id }} / {{ latest.request.lab_id }} / {{ latest.request.parameters.target }}</dd>
+<dt>Canonical parameters</dt><dd>{{ latest.request.parameters|tojson }}</dd>
+<dt>Request hash</dt><dd>{{ latest.request_hash }}</dd>
+<dt>Persisted decision / exact validation reason</dt><dd>{{ latest.decision }} / {{ proposal.validation.status }}</dd>
+<dt>Reviewer</dt><dd>{{ latest.reviewer or 'Awaiting reviewer' }}</dd>
+<dt>Created / expires</dt><dd>{{ latest.created_at }} / {{ latest.expires_at or 'No approval issued' }}</dd>
+<dt>Execution</dt><dd>Not executed — EXECUTION_NOT_IMPLEMENTED</dd>
+</dl>
+<form method="post"><input type="hidden" name="operation" value="review"><input type="hidden" name="proposal_id" value="{{ proposal.proposal_id }}"><input type="hidden" name="expected_event_hash" value="{{ latest.integrity_sha256 }}">
+<label>Reviewer <input name="reviewer" required></label><label>Decision <select name="decision"><option>APPROVED</option><option>REJECTED</option><option>INVALIDATED</option></select></label><label>Reason <input name="reason" required></label><button>Persist decision</button></form>
+<details><summary>Immutable review history</summary><pre>{{ proposal.history|tojson(indent=2) }}</pre></details>{% endfor %}
+</body></html>

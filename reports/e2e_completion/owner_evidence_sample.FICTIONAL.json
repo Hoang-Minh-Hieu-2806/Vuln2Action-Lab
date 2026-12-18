@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "service": "vulnerable",
+  "owner_assertion": {
+    "registry_hostname": "REPLACE_WITH_ACTUAL_REGISTRY_HOST",
+    "repository": "vuln2action/apache-41773-vulnerable",
+    "manifest_digest": "sha256:REPLACE_WITH_VERIFIED_MANIFEST_HASH",
+    "digest_type": "OCI_IMAGE_MANIFEST",
+    "platform": "REPLACE_WITH_SELECTED_OS_ARCH",
+    "platform_manifest_digest": "sha256:REPLACE_WITH_SELECTED_PLATFORM_MANIFEST_HASH",
+    "config_digest": "sha256:REPLACE_WITH_IMAGE_CONFIG_HASH_OR_NULL",
+    "base_reference": "docker.io/library/httpd@sha256:REPLACE_WITH_BASE_MANIFEST_HASH",
+    "base_digest": "sha256:REPLACE_WITH_BASE_MANIFEST_HASH",
+    "intended_version": "2.4.49",
+    "observed_version": "REPLACE_WITH_DIGEST_BOUND_OBSERVATION",
+    "dockerfile": "target/Dockerfile",
+    "dockerfile_sha256": "REPLACE_WITH_RAW_DOCKERFILE_SHA256",
+    "build_context_sha256": "REPLACE_WITH_CANONICAL_SOURCE_FILE_MAP_SHA256",
+    "build_source_commit": "REPLACE_WITH_ORIGINAL_BUILD_SOURCE_COMMIT",
+    "build_arguments": {
+      "APACHE_BASE_IMAGE": "docker.io/library/httpd@sha256:REPLACE_WITH_BASE_MANIFEST_HASH",
+      "APACHE_VERSION_EXPECTED": "2.4.49",
+      "V2A_LAB_RUN_ID": "REPLACE_WITH_NON_SECRET_ORIGINAL_RUN_ID"
+    },
+    "built_at": null,
+    "builder_id": null,
+    "ci_run_id": null,
+    "evidence_source": "https://example.invalid/REPLACE_WITH_OWNER_SOURCE",
+    "collected_at": "REPLACE_WITH_RFC3339_TIMESTAMP"
+  },
+  "registry_metadata": null,
+  "ci_build_evidence": null,
+  "cryptographic_evidence": null
+}

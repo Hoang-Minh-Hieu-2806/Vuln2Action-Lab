@@ -97,6 +97,17 @@
     <p class="muted">Artifact directory: <code>{{ artifact.source_path }}</code></p>
   </section>
   {% endif %}
+  <section class="panel" aria-labelledby="live-run-title">
+    <h2 id="live-run-title">Optional local T5 run</h2>
+    <p>This is separate from the saved Kaggle result above. It runs only when a local checkpoint was explicitly configured at GUI startup; a missing checkpoint never falls back to the saved artifact.</p>
+    <form method="post" action="{{ url_for('e2e_live_run') }}">
+      <label for="e2e-cve-id">CVE ID from local data</label>
+      <input id="e2e-cve-id" name="cve_id" value="CVE-2021-41773" required pattern="CVE-[0-9]{4}-[0-9]{4,}" autocomplete="off">
+      <button type="submit"{% if not live_generation_available %} disabled{% endif %}>Generate and map workflow</button>
+    </form>
+    {% if not live_generation_available %}<p class="warning-text">LIVE INFERENCE DISABLED: no explicit local T5 checkpoint is configured.</p>{% endif %}
+    <p class="muted">The run stops at human review/approval. This page will not start Docker, execute model text, or claim lab reproduction.</p>
+  </section>
 </main>
 </body>
 </html>

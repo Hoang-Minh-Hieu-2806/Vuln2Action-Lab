@@ -1,5 +1,6 @@
 """Load and validate checked-in lab manifests."""
 
+import re
 from pathlib import Path
 
 from vuln2action.config import load_yaml
@@ -8,6 +9,8 @@ from vuln2action.utils.filesystem import repo_path
 
 
 def load_lab_manifest(lab_id: str, labs_root: str | Path | None = None) -> LabManifest:
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", lab_id):
+        raise ValueError("Lab id must contain only letters, digits, underscores, and hyphens")
     root = Path(labs_root) if labs_root else repo_path("labs")
     manifest_path = root / lab_id / "lab.yaml"
     if not manifest_path.is_file():

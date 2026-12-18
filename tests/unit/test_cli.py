@@ -21,7 +21,9 @@ def test_execute_flag_requires_shared_authorization_and_never_calls_pipeline_wit
 ):
     calls = []
     monkeypatch.delenv("V2A_REAL_EXECUTION_AUTHORIZED", raising=False)
-    monkeypatch.setattr("vuln2action.cli.run_pipeline", lambda *args, **kwargs: calls.append(kwargs))
+    monkeypatch.setattr(
+        "vuln2action.cli.run_pipeline", lambda *args, **kwargs: calls.append(kwargs)
+    )
     assert main(["--sample", "CVE-2024-0001", "--execute"]) == 2
     assert "V2A_REAL_EXECUTION_AUTHORIZED=1" in capsys.readouterr().err
     assert calls == []
@@ -43,7 +45,7 @@ def test_environment_without_execute_keeps_cli_in_simulation(monkeypatch):
 
     monkeypatch.setattr(
         "vuln2action.cli.run_pipeline",
-        lambda cve, **kwargs: (observed.update(kwargs) or Outcome()),
+        lambda cve, **kwargs: observed.update(kwargs) or Outcome(),
     )
     assert main(["--sample", "CVE-2024-0001", "--json-only"]) == 0
     assert observed["simulate"] is None
@@ -68,9 +70,7 @@ def test_execute_flag_and_shared_environment_forward_scoped_capability(monkeypat
 
     def fake_pipeline(cve, **kwargs):
         observed.update(kwargs)
-        require_real_execution_authorization(
-            kwargs["execution_authorization"], lab_id=cve.lab_id
-        )
+        require_real_execution_authorization(kwargs["execution_authorization"], lab_id=cve.lab_id)
         return Outcome()
 
     monkeypatch.setattr("vuln2action.cli.run_pipeline", fake_pipeline)

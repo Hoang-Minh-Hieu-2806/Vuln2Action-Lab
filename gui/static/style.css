@@ -88,6 +88,15 @@ button.example {
 .badge-err, .badge-fake { background: #fde8e8; color: #8a1f1f; }
 .badge-unverified { background: #fff4d6; color: #7a5200; }
 .warning-text { color: #7a3b00; background: #fff8e6; border-left: 3px solid #d79b00; padding: 8px 10px; border-radius: 6px; overflow-wrap: anywhere; }
+.demo-workspace .demo-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.demo-workspace .demo-secondary { background: #e8eef4; color: #23445d; }
+.demo-workspace .demo-steps { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.demo-workspace .demo-step { border: 1px solid #dbe3ea; border-radius: 10px; padding: 14px; background: #fbfdff; }
+.demo-workspace .demo-step h3 { margin: 0 0 8px; font-size: 18px; }
+.demo-workspace .demo-table-wrap { overflow-x: auto; }
+.demo-workspace .demo-table { border-collapse: collapse; width: 100%; }
+.demo-workspace .demo-table th, .demo-workspace .demo-table td { padding: 8px; border-bottom: 1px solid #dbe3ea; text-align: left; }
+.demo-workspace code { overflow-wrap: anywhere; }
 .unverified-input { background: #fffbf0; border: 1px solid #f0d48a; border-radius: 8px; padding: 12px 14px; }
 .cap-desc { color: #3d4c5c; }
 .provenance { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 4px 12px; }

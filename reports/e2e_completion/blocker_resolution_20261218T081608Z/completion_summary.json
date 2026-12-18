@@ -1,0 +1,120 @@
+{
+  "verdict": "BLOCKED_EXTERNAL_IMAGE_VERIFICATION",
+  "starting_head": "6989282cd3c29db61d1c71810e5433e707580a94",
+  "final_head": "6989282cd3c29db61d1c71810e5433e707580a94",
+  "branch": "main",
+  "modified_from_start": [
+    "gui/app.py",
+    "gui/templates/action_reviews.html",
+    "gui/templates/e2e_run_result.html",
+    "labs/cve-2021-41773-apache/image-lock.json",
+    "reports/e2e_completion/blockers_and_approvals.md",
+    "reports/e2e_completion/lab_readiness_implementation.md",
+    "src/vuln2action/pipeline/action_review.py",
+    "src/vuln2action/pipeline/e2e.py",
+    "src/vuln2action/reproduction/action_adapter.py",
+    "src/vuln2action/reproduction/image_lock.py",
+    "tests/unit/test_lab_readiness.py"
+  ],
+  "new_from_start": [
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/compile.txt",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/completion_manifest.json",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/completion_summary.json",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/diff_check.txt",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/final_status.txt",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/focused_tests.txt",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/full_tests.txt",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/preservation_audit.json",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/quality_checks.json",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/ruff_format.txt",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/ruff_lint.txt",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/source_observations.json",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/starting_diff.patch",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/starting_files.json",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/starting_status.txt",
+    "reports/e2e_completion/blocker_resolution_20261218T081608Z/static_lab_preflight.json",
+    "reports/e2e_completion/blocker_resolution_test_report.md",
+    "reports/e2e_completion/image_identity_resolution.md",
+    "reports/e2e_completion/persistent_action_review.md",
+    "reports/e2e_completion/repository_changes.md",
+    "tests/unit/test_blocker_resolution.py",
+    "tests/unit/test_gui_action_reviews.py"
+  ],
+  "missing_initial_paths": [],
+  "focused_tests": {
+    "passed": 95,
+    "skipped": 0
+  },
+  "full_tests": {
+    "passed": 909,
+    "skipped": 6
+  },
+  "quality_checks": {
+    "ruff_lint": {
+      "command": [
+        "C:\\Program Files\\Python313\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "api",
+        "scripts",
+        "tests",
+        "evaluation",
+        "gui"
+      ],
+      "exit_code": 0
+    },
+    "ruff_format": {
+      "command": [
+        "C:\\Program Files\\Python313\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src",
+        "api",
+        "scripts",
+        "tests",
+        "evaluation",
+        "gui"
+      ],
+      "exit_code": 0
+    },
+    "compile": {
+      "command": [
+        "C:\\Program Files\\Python313\\python.exe",
+        "-m",
+        "compileall",
+        "-q",
+        "src/vuln2action",
+        "api",
+        "scripts",
+        "tests",
+        "evaluation",
+        "gui"
+      ],
+      "exit_code": 0
+    },
+    "diff_check": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  },
+  "image_status": {
+    "vulnerable": "VERIFIED_SOURCE_UNVERIFIED_DIGEST",
+    "patched": "VERIFIED_SOURCE_UNVERIFIED_DIGEST",
+    "verifier": "VERSION_UNVERIFIED"
+  },
+  "execution_status": "EXECUTION_NOT_IMPLEMENTED",
+  "runtime_verified": false,
+  "docker_invoked": false,
+  "model_inference_performed": false,
+  "training_performed": false,
+  "commit_or_push_performed": false,
+  "recorded_at": "2026-12-18T08:33:37.572285+00:00"
+}

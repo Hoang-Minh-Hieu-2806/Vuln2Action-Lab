@@ -1,0 +1,22 @@
+.......ssssss........................................................... [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+........................................................................ [ 38%]
+........................................................................ [ 45%]
+........................................................................ [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 91%]
+........................................................................ [ 99%]
+.........                                                                [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\integration\test_docker_lab.py:37: set both V2A_DOCKER_TESTS=1 and V2A_REAL_EXECUTION_AUTHORIZED=1 to opt in
+SKIPPED [1] tests\integration\test_docker_lab.py:50: set both V2A_DOCKER_TESTS=1 and V2A_REAL_EXECUTION_AUTHORIZED=1 to opt in
+SKIPPED [1] tests\integration\test_docker_lab.py:61: set both V2A_DOCKER_TESTS=1 and V2A_REAL_EXECUTION_AUTHORIZED=1 to opt in
+SKIPPED [1] tests\integration\test_docker_lab.py:77: set both V2A_DOCKER_TESTS=1 and V2A_REAL_EXECUTION_AUTHORIZED=1 to opt in
+SKIPPED [1] tests\integration\test_docker_lab.py:97: set both V2A_DOCKER_TESTS=1 and V2A_REAL_EXECUTION_AUTHORIZED=1 to opt in
+SKIPPED [1] tests\integration\test_docker_lab.py:121: set both V2A_DOCKER_TESTS=1 and V2A_REAL_EXECUTION_AUTHORIZED=1 to opt in
+939 passed, 6 skipped in 139.39s (0:02:19)

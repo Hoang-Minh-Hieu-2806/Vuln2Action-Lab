@@ -1,0 +1,8 @@
+081d105d419b5b39cf50066460eb2a25f7d80a43 2026-12-18T12:04:50+07:00 Integrate Resume6 inference demo and Apache lab
+56d4bd0abae56642412f5978ff5baebb47504d33 2026-12-01T20:02:34+07:00 Add Docker CI job and candidate human evaluation package
+62bf7545428e6ffdb3b040a08451fb13a7ca1b57 2026-11-23T14:21:23+07:00 Finalize demo artifacts, research audit and CI pin
+78edf0540dd67c82ebc09836a4a19209680866d9 2026-11-22T12:22:13+07:00 Run CI on pushes to dev
+3e235d3c678a774f11174588baffcddb5611b861 2026-10-27T22:13:23+07:00 feat: add ingestion, semantic retrieval, and live lab
+b9b8d8a3b77945b215da3e506aa76a628a687a9a 2026-10-27T20:07:49+07:00 Fix CI lint and enforce formatting
+6daa1d74d826aa5b4eb5293806e39db0f786b33d 2026-10-27T20:03:53+07:00 Add CI and remove legacy package layout
+cc8bdfa6ce4d590e3b9994cb1a7bd4c8c763425f 2026-10-07T14:35:19+07:00 chore: initialize project foundation

@@ -40,9 +40,7 @@ def issue_real_execution_authorization(
     return capability
 
 
-def require_real_execution_authorization(
-    capability: object | None, *, lab_id: str
-) -> None:
+def require_real_execution_authorization(capability: object | None, *, lab_id: str) -> None:
     """Reject absent, forged, or differently scoped capabilities."""
     if capability is None:
         raise PermissionError("real execution requested but authorization is missing")

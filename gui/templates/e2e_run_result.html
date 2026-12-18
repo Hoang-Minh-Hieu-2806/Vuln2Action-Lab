@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local E2E run — Vuln2Action</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main id="main-content" class="e2e-main">
+  {% set demo_active = 'stage-2' %}{% include 'e2e_navigation.html' %}
+  <header class="e2e-hero stage-green">
+    <p class="eyebrow">STAGE 2 · LIVE LOCAL GENERATION</p>
+    <h1>Local E2E workflow run</h1>
+    <p>This run uses the configured local generator and local CVE data. Lab execution is never started by this route.</p>
+  </header>
+  {% if error %}
+  <section class="panel error" role="alert"><h2>Run unavailable</h2><p>{{ error }}</p></section>
+  {% elif result %}
+  <section class="panel result">
+    <div class="badges"><span class="badge badge-direct">{{ result.workflow_source }}</span><span class="badge badge-warn">{{ result.state }}</span><span class="badge badge-neutral">LAB {{ result.lab_execution }}</span></div>
+    <h2>{{ result.cve_id }}</h2>
+    <p>Run ID: <code>{{ result.run_id }}</code></p>
+    {% if result.error %}<p class="warning-text">{{ result.error }}</p>{% endif %}
+    {% if result.workflow %}
+    <p>Provider: <code>{{ result.workflow.provider }}</code>; checkpoint SHA-256: <code>{{ result.workflow.checkpoint_sha256 or 'UNAVAILABLE' }}</code></p>
+    <h3>Raw model output</h3><pre class="raw-generation">{{ result.workflow.raw_generation or '' }}</pre>
+    <h3>Workflow structure: {{ result.workflow_validation.status }}</h3>
+    <p>Present phases: {{ result.workflow_validation.present_phases|join(', ') or 'none' }}. <strong>Missing phases (not generated):</strong> {{ result.workflow_validation.missing_phases|join(', ') or 'none' }}.</p>
+    {% if result.workflow_validation.warnings %}<ul class="warning-text">{% for warning in result.workflow_validation.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>{% endif %}
+    <p>Semantic correctness: {{ result.semantic_correctness }}; CVE relevance: {{ result.workflow_validation.cve_relevance }}; lab execution: {{ result.lab_execution }}.</p>
+    <p><a href="{{ url_for('action_reviews', run_id=result.run_id) }}">Persistent action proposals and review history</a> — reload current decisions from storage. This run report and its preflight are immutable snapshots from run creation.</p>
+    <h3>ExploitDB evidence</h3>
+    <p>Direct CVE metadata status: {{ result.exploit_mapping.direct_cve_mapping.status }}; exact metadata records: {{ result.exploit_mapping.direct_cve_mapping.match_count }}. This is an association, not proof of exploitability.</p>
+    <p>Semantic mapping status: {{ result.exploit_mapping.technique_semantic_mapping.status }}. Similarity candidates are not verified exploits.</p>
+    {% if result.exploit_mapping.direct_cve_mapping.matches %}
+    <h4>Direct metadata candidates</h4>
+    {% for candidate in result.exploit_mapping.direct_cve_mapping.matches %}
+    <p><code>{{ candidate.edb_id }}</code> {{ candidate.title }} — {{ candidate.candidate_status }} / {{ candidate.verification_status }}. Version applicability: {{ candidate.version_compatibility }}.</p>
+    {% endfor %}
+    {% endif %}
+    {% for technique in result.exploit_mapping.technique_semantic_mapping.techniques or [] %}
+      {% for candidate in technique.candidates or [] %}
+      <p><code>{{ candidate.edb_id }}</code> {{ candidate.edb_title }} — {{ candidate.candidate_status }} (similarity {{ candidate.match_score }}); not verified.</p>
+      {% endfor %}
+    {% endfor %}
+    <form class="panel" method="post" action="{{ url_for('demo_mapping_review', run_id=result.run_id) }}">
+      <h4>Human mapping review</h4>
+      <label>Candidate <select name="edb_id" required>
+        {% for candidate in result.exploit_mapping.direct_cve_mapping.matches or [] %}<option value="{{ candidate.edb_id }}">{{ candidate.edb_id }} — {{ candidate.title }} (direct metadata)</option>{% endfor %}
+        {% for technique in result.exploit_mapping.technique_semantic_mapping.techniques or [] %}{% for candidate in technique.candidates or [] %}<option value="{{ candidate.edb_id }}">{{ candidate.edb_id }} — {{ candidate.edb_title }} (semantic candidate)</option>{% endfor %}{% endfor %}
+      </select></label>
+      <label>Decision <select name="decision" required><option>ACCEPT</option><option>REJECT</option><option>REQUEST_MORE_EVIDENCE</option></select></label>
+      <label>Reviewer <input name="reviewer" required></label>
+      <label>Rationale <textarea name="rationale" required></textarea></label>
+      <button type="submit">Save append-only review</button>
+      <p>Acceptance means MANUALLY_REVIEWED only; it does not mean LAB_VERIFIED.</p>
+    </form>
+    {% if result.lab_preflight %}<p>Static lab preflight: <strong>{{ result.lab_preflight.status }}</strong>. Docker invoked: {{ result.lab_preflight.checks.docker_invoked }}. {{ result.lab_preflight.blockers|join('; ') }}</p>{% endif %}
+    {% if result.lab_preflight and result.lab_preflight.image_lock %}
+    <details><summary>Image provenance and action policy ? NOT_RUN</summary>
+    <pre>{{ result.lab_preflight.image_lock|tojson(indent=2) }}</pre>
+    <p>Action registry: {{ result.lab_preflight.adapter_registry_version }}; {{ result.lab_preflight.adapter_status }}. EXECUTION_NOT_IMPLEMENTED.</p>
+    </details>
+    {% endif %}
+    {% if result.execution_plan %}<h3>Execution plan</h3><p>Plan prepared for lab {{ result.execution_plan.lab_id }}. It has not been approved or executed.</p>{% endif %}
+    <form class="panel" method="post" action="{{ url_for('demo_run_feedback', run_id=result.run_id) }}">
+      <h4>Human workflow feedback</h4>
+      <label>Status <select name="status" required><option>HUMAN_REVIEWED</option><option>HUMAN_CORRECTED</option><option>REJECTED</option></select></label>
+      <label>Reviewer <input name="reviewer" required></label>
+      <label>Rationale <textarea name="rationale" required></textarea></label>
+      <label>Corrected workflow JSON (only for HUMAN_CORRECTED)<textarea name="corrected_workflow_json"></textarea></label>
+      <button type="submit">Save feedback record</button>
+      <p>Feedback is not exported as training data. Lab status remains {{ result.lab_execution }}.</p>
+    </form>
+    {% if mapping_reviews %}<h3>Saved mapping reviews</h3><ul>{% for event in mapping_reviews %}<li>{{ event.edb_id }} — {{ event.decision }} by {{ event.reviewer }}; lab verified: {{ event.lab_verified }}</li>{% endfor %}</ul>{% endif %}
+    {% if feedback_events %}<h3>Saved feedback events</h3><ul>{% for event in feedback_events %}<li>{{ event.status }} by {{ event.reviewer }} — training export: {{ event.training_export_status }}</li>{% endfor %}</ul>{% endif %}
+    {% endif %}
+    <p>Evidence directory: <code>{{ result.evidence_dir }}</code></p>
+  </section>
+  {% endif %}
+  <p><a href="{{ url_for('e2e_stage_2') }}">Back to Stage 2</a></p>
+  {% include 'e2e_navigation.html' %}
+</main>
+</body>
+</html>

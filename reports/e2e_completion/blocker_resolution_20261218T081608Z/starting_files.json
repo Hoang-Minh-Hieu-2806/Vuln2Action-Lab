@@ -1,0 +1,194 @@
+{
+  ".gitignore": {
+    "sha256": "262d97809f5cc1b7c43a4c3776114488c8184e7bd1f4871420c9ef5e0b09d6ab",
+    "bytes": 1166
+  },
+  "gui/app.py": {
+    "sha256": "373294362c1c062e9200c1fa990a9b2ef5106635a720c8ae3f2ebfc715eabec6",
+    "bytes": 58194
+  },
+  "gui/saved_inference.py": {
+    "sha256": "5d19b638588697a19b737f6083d89e5f950adc5303e53d07f86cf43f69433c31",
+    "bytes": 11389
+  },
+  "gui/templates/saved_inference.html": {
+    "sha256": "474c1a97d569df15ce0f5616d32058d4235e3dd85b7623ee9a15286e043853fc",
+    "bytes": 6475
+  },
+  "scripts/run_apache_cve_lab.py": {
+    "sha256": "649a5cbd0c5a99de628892c5ef33c645415af4ca3b303198d404bb25924b07d2",
+    "bytes": 10497
+  },
+  "src/vuln2action/connectors/labs.py": {
+    "sha256": "336932f5c5be94b57e770a2b8b266a5562fbe157ae630561ba2905f1ddd50e88",
+    "bytes": 925
+  },
+  "src/vuln2action/domain/workflow.py": {
+    "sha256": "effc90dc9919576d31c6a5695b62d10e0cf24a4459c8f0ca5a360573fd700dd4",
+    "bytes": 1711
+  },
+  "src/vuln2action/generation/t5.py": {
+    "sha256": "e1edc5d8d227c6c19f4f333a991a009618182918325e665be5be09f7d9262923",
+    "bytes": 20164
+  },
+  "src/vuln2action/pipeline/analyze.py": {
+    "sha256": "bae89bbc970cd6f42af0dd928fbabae9807bfb6e67d91ca7c98ab4145bf69ba6",
+    "bytes": 4829
+  },
+  "src/vuln2action/reproduction/authorization.py": {
+    "sha256": "d305bb512d54f7ba7eaa396e2e4dbb41969e0b815f174fba93c0e7d88420677d",
+    "bytes": 1981
+  },
+  "src/vuln2action/reproduction/executor.py": {
+    "sha256": "710480c7d5c51e0dbb8f63da3526648ac0057a638f492b0e2a19aa0a5e27e3ff",
+    "bytes": 8560
+  },
+  "tests/unit/test_apache_41773_lab.py": {
+    "sha256": "5756a1c784a2921b8fe75f66b64b94c631009370215a84f986d795d2fb8c89b1",
+    "bytes": 25074
+  },
+  "tests/unit/test_cli.py": {
+    "sha256": "19418d589196e8bc6a58bd5d0ffa73fa3658781cbd546d83a62ec8cc4bab259c",
+    "bytes": 3203
+  },
+  "tests/unit/test_execution_authorization.py": {
+    "sha256": "408596272788cc845ebc05ee2b06478e739b1a6bb8e8540ada53f7c444860635",
+    "bytes": 5021
+  },
+  "tests/unit/test_generation_t5.py": {
+    "sha256": "c719d735dc273badd84799e24c1ca2816409bf75d0d568ad9909a42f7366d383",
+    "bytes": 13366
+  },
+  "tests/unit/test_gui.py": {
+    "sha256": "0144eb08393590d129b181392a9c6f29815fc014351c8e8971197f9954ebc6da",
+    "bytes": 31612
+  },
+  "tests/unit/test_protected_paths.py": {
+    "sha256": "4ed9cedfad665cd58ec5031e01a3fb3189a7b2e57d1a1265ae40279636ae144a",
+    "bytes": 1754
+  },
+  "tests/unit/test_saved_inference_artifact.py": {
+    "sha256": "f8259eda8ca92e536608bfd17d5d8b4973cf56357af35af24ad6100b785369e0",
+    "bytes": 2137
+  },
+  "gui/templates/action_reviews.html": {
+    "sha256": "314f96f20b35ad672865affea6d03f3ec1f58cafcc51d6ade341970b527dd925",
+    "bytes": 1646
+  },
+  "gui/templates/e2e_run_result.html": {
+    "sha256": "e006041076a5155501b5c7f2e26ceb66dbb32d49c9943cf920a47498e237010a",
+    "bytes": 7003
+  },
+  "labs/cve-2021-41773-apache/image-lock.json": {
+    "sha256": "4076613d599fcfa833bee9a1bd1f441afc9f1285a6242ecaa5e13c930007c492",
+    "bytes": 2020
+  },
+  "reports/e2e_completion/baseline_audit.md": {
+    "sha256": "1511a734e028199a3d60638c9d0e44caa60995160b9575d1b6e582ab756b2756",
+    "bytes": 3836
+  },
+  "reports/e2e_completion/blockers_and_approvals.md": {
+    "sha256": "bb10b828b88041bebaa1961f40179fe943a5901c6f57aea53dca11b5cf63e1e5",
+    "bytes": 3778
+  },
+  "reports/e2e_completion/demo_script.md": {
+    "sha256": "850b904f908ea1c781de019cc2deaa8f320166db5717e6fd4d82f0c9ed2e0984",
+    "bytes": 2575
+  },
+  "reports/e2e_completion/e2e_architecture.md": {
+    "sha256": "5a3098af71f91ebb78a2184d71e165e2639b0c656d3e39bf5a912ea53b262744",
+    "bytes": 2939
+  },
+  "reports/e2e_completion/fixed_action_adapter.md": {
+    "sha256": "064500ebb8722def219f60e939d93c2c68c5c0452541c3172e5a6c309a9b6b1e",
+    "bytes": 1491
+  },
+  "reports/e2e_completion/implementation_report.md": {
+    "sha256": "bec689681a9c15645f7c2aa2f6460748a805a165e841525054d242c779e2a09d",
+    "bytes": 6486
+  },
+  "reports/e2e_completion/lab_image_provenance.md": {
+    "sha256": "a24a94e9fc3530ff7a679294fa5b07f2c6135890143669858538372100844561",
+    "bytes": 2650
+  },
+  "reports/e2e_completion/lab_preflight_report.md": {
+    "sha256": "0f54cffc5e8de62d88014ac92c18ee41cf711f478008bfe77a477743a932da91",
+    "bytes": 5734
+  },
+  "reports/e2e_completion/lab_readiness_implementation.md": {
+    "sha256": "f2157d5048f59f100d1de2c4f267d90c8a48d5e769d06aaa24753e8056681718",
+    "bytes": 3203
+  },
+  "reports/e2e_completion/lab_security_audit.md": {
+    "sha256": "afb05ca41b3c3e44eb3337024cd3f36a2d0c9aa69d0b7a32bd20a6cd1967f584",
+    "bytes": 1454
+  },
+  "reports/e2e_completion/paper_alignment_matrix.md": {
+    "sha256": "cb0884da25a18e35fb2666059fc28fb19ea35db086419edbe5d2e29d923bd20a",
+    "bytes": 7592
+  },
+  "reports/e2e_completion/test_report.md": {
+    "sha256": "b3a5834e072aaf9a8874ba79fcd8e038a7999def04dca51c938df43806820e3a",
+    "bytes": 4798
+  },
+  "src/vuln2action/evidence/lab_readiness.py": {
+    "sha256": "fab7b46a79b3c294b35c9f8e258f5cb3b33b5ce4577575fa5760e8679e979c50",
+    "bytes": 2878
+  },
+  "src/vuln2action/generation/resources.py": {
+    "sha256": "2271105c6c2714553eab72c76a8d07d2cd15f30d6c917e560bb1212f7619102c",
+    "bytes": 1356
+  },
+  "src/vuln2action/generation/workflow_validation.py": {
+    "sha256": "0aff6b0fe872b34184a51fd98bc1a5fa4bcb483c0d6fe8e631aeb9998fa1af4a",
+    "bytes": 2119
+  },
+  "src/vuln2action/mapping/exploitdb_service.py": {
+    "sha256": "23e9628cbab95189463a22957b951b83d3f6e1e4b0180076779d405d4be45811",
+    "bytes": 4086
+  },
+  "src/vuln2action/pipeline/action_review.py": {
+    "sha256": "fcb4b52a1fc81147e1dcb0241631989ce0285eba31558ac1537b9f5558cb12a6",
+    "bytes": 8022
+  },
+  "src/vuln2action/pipeline/e2e.py": {
+    "sha256": "b783f98ff0b65544ed3f4355913d89e70ff8325acfe8e530f70a57a53e3298d6",
+    "bytes": 22799
+  },
+  "src/vuln2action/pipeline/review.py": {
+    "sha256": "211dcc15b9a3c015352c3c67fa77eb1a8985d10c3848c9ff5d267223361992fa",
+    "bytes": 8707
+  },
+  "src/vuln2action/reproduction/action_adapter.py": {
+    "sha256": "1606a26168cccfaac5fb6162c83d23b4b3485cad4b6d672f0443d2ff8277ccbb",
+    "bytes": 3939
+  },
+  "src/vuln2action/reproduction/image_lock.py": {
+    "sha256": "bd5c046514b53ae2e4c0f43e8790716120325a6e1a600892f894f58dac5857eb",
+    "bytes": 2131
+  },
+  "src/vuln2action/reproduction/lab_preflight.py": {
+    "sha256": "f2dc620b3646fdc791e360a98a503b1066d7aef36eebaf79a959dc2ff95d65b2",
+    "bytes": 9250
+  },
+  "tests/unit/test_action_review_store.py": {
+    "sha256": "9e4c5c4360bba68d5ac332c91ffee18e54c92142904fe4a8d2ddb5e682779a3c",
+    "bytes": 4295
+  },
+  "tests/unit/test_e2e_pipeline.py": {
+    "sha256": "ae1ace1e111cdafc2b747a28c19399a5da10064762ec4906d2c3858e3effd0aa",
+    "bytes": 10360
+  },
+  "tests/unit/test_lab_preflight.py": {
+    "sha256": "b9178d12ae527ee541678ca34fd1d69c6259ddc74af22a9b4bbdc12293b679f8",
+    "bytes": 1728
+  },
+  "tests/unit/test_lab_readiness.py": {
+    "sha256": "390e0d70135de63aaffce1701453f158efaace96ba886d2ba0ddf9c490d2c3e7",
+    "bytes": 5357
+  },
+  "tests/unit/test_pipeline_review.py": {
+    "sha256": "254aa3d5b9e13a9ee1ee41106b87edf5e68e9726f56d48536a4e0a0702021d87",
+    "bytes": 3812
+  }
+}

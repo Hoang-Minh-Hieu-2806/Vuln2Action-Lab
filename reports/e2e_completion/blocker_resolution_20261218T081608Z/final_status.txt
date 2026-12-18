@@ -1,0 +1,68 @@
+## main...origin/main
+ M .gitignore
+ M gui/app.py
+ M gui/saved_inference.py
+ M gui/templates/saved_inference.html
+ M scripts/run_apache_cve_lab.py
+ M src/vuln2action/connectors/labs.py
+ M src/vuln2action/domain/workflow.py
+ M src/vuln2action/generation/t5.py
+ M src/vuln2action/pipeline/analyze.py
+ M src/vuln2action/reproduction/authorization.py
+ M src/vuln2action/reproduction/executor.py
+ M tests/unit/test_apache_41773_lab.py
+ M tests/unit/test_cli.py
+ M tests/unit/test_execution_authorization.py
+ M tests/unit/test_generation_t5.py
+ M tests/unit/test_gui.py
+ M tests/unit/test_protected_paths.py
+ M tests/unit/test_saved_inference_artifact.py
+?? gui/templates/action_reviews.html
+?? gui/templates/e2e_run_result.html
+?? labs/cve-2021-41773-apache/image-lock.json
+?? reports/e2e_completion/baseline_audit.md
+?? reports/e2e_completion/blocker_resolution_20261218T081608Z/compile.txt
+?? reports/e2e_completion/blocker_resolution_20261218T081608Z/diff_check.txt
+?? reports/e2e_completion/blocker_resolution_20261218T081608Z/focused_tests.txt
+?? reports/e2e_completion/blocker_resolution_20261218T081608Z/full_tests.txt
+?? reports/e2e_completion/blocker_resolution_20261218T081608Z/preservation_audit.json
+?? reports/e2e_completion/blocker_resolution_20261218T081608Z/quality_checks.json
+?? reports/e2e_completion/blocker_resolution_20261218T081608Z/ruff_format.txt
+?? reports/e2e_completion/blocker_resolution_20261218T081608Z/ruff_lint.txt
+?? reports/e2e_completion/blocker_resolution_20261218T081608Z/source_observations.json
+?? reports/e2e_completion/blocker_resolution_20261218T081608Z/starting_diff.patch
+?? reports/e2e_completion/blocker_resolution_20261218T081608Z/starting_files.json
+?? reports/e2e_completion/blocker_resolution_20261218T081608Z/starting_status.txt
+?? reports/e2e_completion/blocker_resolution_20261218T081608Z/static_lab_preflight.json
+?? reports/e2e_completion/blocker_resolution_test_report.md
+?? reports/e2e_completion/blockers_and_approvals.md
+?? reports/e2e_completion/demo_script.md
+?? reports/e2e_completion/e2e_architecture.md
+?? reports/e2e_completion/fixed_action_adapter.md
+?? reports/e2e_completion/image_identity_resolution.md
+?? reports/e2e_completion/implementation_report.md
+?? reports/e2e_completion/lab_image_provenance.md
+?? reports/e2e_completion/lab_preflight_report.md
+?? reports/e2e_completion/lab_readiness_implementation.md
+?? reports/e2e_completion/lab_security_audit.md
+?? reports/e2e_completion/paper_alignment_matrix.md
+?? reports/e2e_completion/persistent_action_review.md
+?? reports/e2e_completion/repository_changes.md
+?? reports/e2e_completion/test_report.md
+?? src/vuln2action/evidence/lab_readiness.py
+?? src/vuln2action/generation/resources.py
+?? src/vuln2action/generation/workflow_validation.py
+?? src/vuln2action/mapping/exploitdb_service.py
+?? src/vuln2action/pipeline/action_review.py
+?? src/vuln2action/pipeline/e2e.py
+?? src/vuln2action/pipeline/review.py
+?? src/vuln2action/reproduction/action_adapter.py
+?? src/vuln2action/reproduction/image_lock.py
+?? src/vuln2action/reproduction/lab_preflight.py
+?? tests/unit/test_action_review_store.py
+?? tests/unit/test_blocker_resolution.py
+?? tests/unit/test_e2e_pipeline.py
+?? tests/unit/test_gui_action_reviews.py
+?? tests/unit/test_lab_preflight.py
+?? tests/unit/test_lab_readiness.py
+?? tests/unit/test_pipeline_review.py

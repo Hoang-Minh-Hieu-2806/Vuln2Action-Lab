@@ -3,7 +3,7 @@
 from pydantic import BaseModel, ConfigDict
 
 from vuln2action.domain import CveRecord, RetrievedContext, Workflow
-from vuln2action.generation import get_generator
+from vuln2action.generation import GenerationProvider, get_generator
 from vuln2action.mapping.shared_capec import RelationshipCatalog, SharedCapecService
 from vuln2action.retrieval.capec import CapecMapping, default_capec_index, map_cve_to_capec
 from vuln2action.retrieval.ranker import build_contexts_for_cve
@@ -97,8 +97,9 @@ def analyze_cve(
     backend: str = "semantic",
     capec_method: str = "tfidf",
     capec_service: SharedCapecService | None = None,
+    generator_override: GenerationProvider | None = None,
 ) -> AnalysisOutcome:
-    generator = get_generator(provider)
+    generator = generator_override or get_generator(provider)
     contexts = build_contexts_for_cve(cve, top_k=top_k, backend=backend)
     workflow = generator.generate(cve, contexts)
     capec, capec_note, capec_selection = _resolve_capec_full(

@@ -151,16 +151,21 @@ class _FakeTokenizer:
 
 
 class _FakeModel:
+    def __init__(self):
+        self.generate_calls = 0
+
     def eval(self):
         return self
 
     def generate(self, **kwargs):
+        self.generate_calls += 1
         return [[5, 6, 7]]
 
 
 def test_generator_uses_injected_model_without_download():
     settings = T5ProviderSettings(checkpoint="fake-checkpoint")
-    generator = T5Generator(settings, model=_FakeModel(), tokenizer=_FakeTokenizer())
+    model = _FakeModel()
+    generator = T5Generator(settings, model=model, tokenizer=_FakeTokenizer())
     assert generator.is_loaded
 
     cve = get_sample_cve("CVE-2024-0002")
@@ -173,6 +178,10 @@ def test_generator_uses_injected_model_without_download():
         "experiment",
         "exploit",
     ]
+    assert workflow.raw_generation == EXPECTED
+    assert workflow.generation_metadata["workflow_source"] == "MODEL_GENERATED"
+    assert workflow.generation_metadata["generation_status"] == "SUCCEEDED"
+    assert model.generate_calls == 1
 
 
 def test_generator_defaults_to_configured_checkpoint():
@@ -197,6 +206,27 @@ def test_generator_reports_missing_stack_helpfully(monkeypatch):
     generator = T5Generator(T5ProviderSettings(checkpoint="does-not-exist"))
     with pytest.raises(T5UnavailableError, match=r"\.\[train\]"):
         generator.generate(get_sample_cve("CVE-2024-0001"), [])
+
+
+def test_vocab_guard_accepts_padded_t5_embeddings_but_rejects_oversized_tokenizer():
+    from vuln2action.generation.t5 import _check_vocab_compatibility
+
+    _check_vocab_compatibility(32100, 32128)  # standard T5 embedding padding
+    with pytest.raises(T5UnavailableError, match="vocabulary mismatch"):
+        _check_vocab_compatibility(32200, 32128)
+
+
+def test_generator_blocks_model_loading_when_memory_preflight_fails(monkeypatch):
+    import vuln2action.generation.t5 as t5_module
+
+    monkeypatch.setattr(t5_module, "require_t5_stack", lambda: None)
+    monkeypatch.setattr(t5_module, "available_memory_bytes", lambda: 0)
+    generator = T5Generator(T5ProviderSettings(checkpoint="local-checkpoint"))
+
+    with pytest.raises(T5UnavailableError, match="blocked"):
+        generator.generate(get_sample_cve("CVE-2024-0001"), [])
+
+    assert generator.is_loaded is False
 
 
 def test_factory_returns_t5_provider():

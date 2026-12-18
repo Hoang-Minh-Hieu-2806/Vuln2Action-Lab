@@ -1,0 +1,148 @@
+[
+  {
+    "id": "APACHE-ADVISORY",
+    "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "type": "official upstream security advisory",
+    "versions": [
+      "2.4.49",
+      "2.4.50",
+      "2.4.51"
+    ],
+    "retrieved_date": "2026-12-18",
+    "claim": "41773 affects 2.4.49; 2.4.50 initial fix; 2.4.51 fixes related incomplete-fix issue 42013.",
+    "confidence": "high for software scope; no image identity claim"
+  },
+  {
+    "id": "APACHE-ARCHIVE",
+    "url": "https://archive.apache.org/dist/httpd/",
+    "type": "official upstream archive index",
+    "versions": [
+      "2.4.49",
+      "2.4.51"
+    ],
+    "retrieved_date": "2026-12-18",
+    "claim": "Release source archives and signature/checksum links exist.",
+    "confidence": "high for source archive availability; archives/signatures not downloaded or verified"
+  },
+  {
+    "id": "APACHE-SOURCE-249",
+    "url": "https://raw.githubusercontent.com/apache/httpd/2.4.49/include/ap_release.h",
+    "type": "official source repository release tag",
+    "versions": [
+      "2.4.49"
+    ],
+    "retrieved_date": "2026-12-18",
+    "claim": "Release header declares major 2, minor 4, patch 49, dev flag 0.",
+    "confidence": "high for tagged source; tool reports cached crawl two months earlier; no image claim"
+  },
+  {
+    "id": "APACHE-SOURCE-251",
+    "url": "https://raw.githubusercontent.com/apache/httpd/2.4.51/include/ap_release.h",
+    "type": "official source repository release tag",
+    "versions": [
+      "2.4.51"
+    ],
+    "retrieved_date": "2026-12-18",
+    "claim": "Access attempt failed; not used as confirming evidence.",
+    "confidence": "unavailable via web tool"
+  },
+  {
+    "id": "DOI-HTTPD",
+    "url": "https://raw.githubusercontent.com/docker-library/official-images/master/library/httpd",
+    "type": "Docker Official Images source metadata",
+    "versions": [
+      "2.4.72 currently listed; no target version selected"
+    ],
+    "retrieved_date": "2026-12-18",
+    "claim": "Current maintained source metadata has later tags and multiple architectures; this is not registry manifest evidence for lab derivatives.",
+    "confidence": "high for metadata; cannot establish historical tag deletion"
+  },
+  {
+    "id": "DOI-PYTHON",
+    "url": "https://raw.githubusercontent.com/docker-library/official-images/master/library/python",
+    "type": "Docker Official Images source metadata",
+    "versions": [
+      "not selected"
+    ],
+    "retrieved_date": "2026-12-18",
+    "claim": "Multiple Python versions/platforms exist; project does not choose an exact release.",
+    "confidence": "high for choice ambiguity; no verifier image identity"
+  },
+  {
+    "id": "PYTHON-RELEASES",
+    "url": "https://www.python.org/downloads/",
+    "type": "official upstream releases",
+    "versions": [
+      "not selected"
+    ],
+    "retrieved_date": "2026-12-18",
+    "claim": "Official Python release source; cannot resolve intended project version.",
+    "confidence": "high for upstream; lab version unresolved"
+  },
+  {
+    "id": "OCI-INDEX",
+    "url": "https://raw.githubusercontent.com/opencontainers/image-spec/main/image-index.md",
+    "type": "official OCI specification",
+    "versions": [
+      "OCI image spec"
+    ],
+    "retrieved_date": "2026-12-18",
+    "claim": "Index references platform manifests.",
+    "confidence": "high; specification only"
+  },
+  {
+    "id": "OCI-MANIFEST",
+    "url": "https://raw.githubusercontent.com/opencontainers/image-spec/main/manifest.md",
+    "type": "official OCI specification",
+    "versions": [
+      "OCI image spec"
+    ],
+    "retrieved_date": "2026-12-18",
+    "claim": "Single image manifest references config and layers.",
+    "confidence": "high; specification only"
+  },
+  {
+    "id": "REGISTRY-API",
+    "url": "https://distribution.github.io/distribution/spec/api/",
+    "type": "official Distribution API specification",
+    "versions": [
+      "v2"
+    ],
+    "retrieved_date": "2026-12-18",
+    "claim": "Documents read-only manifest metadata operations; no manifest for a selected lab tag was acquired.",
+    "confidence": "high; specification only"
+  },
+  {
+    "id": "REGISTRY-vulnerable",
+    "url": "https://hub.docker.com/v2/repositories/vuln2action/apache-41773-vulnerable/tags?page_size=1",
+    "type": "anonymous public registry metadata access attempt",
+    "versions": [
+      "unknown run tag"
+    ],
+    "retrieved_date": "2026-12-18",
+    "claim": "Web tool returned URL not accessible; no metadata, digest or HTTP deletion status available.",
+    "confidence": "access limitation only; neither proof of absence nor identity"
+  },
+  {
+    "id": "REGISTRY-patched",
+    "url": "https://hub.docker.com/v2/repositories/vuln2action/apache-41773-patched/tags?page_size=1",
+    "type": "anonymous public registry metadata access attempt",
+    "versions": [
+      "unknown run tag"
+    ],
+    "retrieved_date": "2026-12-18",
+    "claim": "Web tool returned URL not accessible; no metadata, digest or HTTP deletion status available.",
+    "confidence": "access limitation only; neither proof of absence nor identity"
+  },
+  {
+    "id": "REGISTRY-verifier",
+    "url": "https://hub.docker.com/v2/repositories/vuln2action/apache-41773-verifier/tags?page_size=1",
+    "type": "anonymous public registry metadata access attempt",
+    "versions": [
+      "unknown run tag"
+    ],
+    "retrieved_date": "2026-12-18",
+    "claim": "Web tool returned URL not accessible; no metadata, digest or HTTP deletion status available.",
+    "confidence": "access limitation only; neither proof of absence nor identity"
+  }
+]

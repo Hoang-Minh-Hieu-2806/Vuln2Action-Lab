@@ -57,6 +57,12 @@
     <p class="muted">CVE → CWE → CAPEC → execution flow. Local dataset only. No exploit code is executed; raw PoC snippets are never displayed.</p>
   </header>
 
+  <section class="panel" aria-labelledby="workspace-entry-heading">
+    <h2 id="workspace-entry-heading">Demo một luồng CVE hoàn chỉnh</h2>
+    <p>Nhập CVE-2021-41773 để xem dữ liệu thực trong benchmark cục bộ, CWE/CAPEC candidates, workflow tham chiếu, Action Registry gate, static preflight và evidence có thể tải xuống.</p>
+    <a class="saved-result-link" href="{{ url_for('demo_workspace') }}">Mở demo workspace</a>
+  </section>
+
   <section class="panel">
     <form method="post" action="{{ url_for('analyze_form') }}" id="analyze-form" aria-describedby="form-hint" data-timeout-ms="120000">
       <label for="cve_id">CVE ID</label>

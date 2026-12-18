@@ -9,7 +9,7 @@ import pytest
 pytest.importorskip("flask")
 
 from gui.app import build_generation_view, create_app
-from vuln2action.domain import CapecRecord, CapecStep, CveRecord
+from vuln2action.domain import CapecRecord, CapecStep, CveRecord, Workflow, WorkflowStep
 from vuln2action.utils.filesystem import write_json, write_jsonl
 
 
@@ -117,7 +117,6 @@ def test_gui_health_and_analyze_api(tmp_path: Path):
     health = client.get("/health")
     assert health.status_code == 200
     assert health.get_json()["cves"] == 1
-
     response = client.get("/api/analyze?cve_id=CVE-2024-0001")
     payload = response.get_json()
     assert response.status_code == 200
@@ -131,6 +130,153 @@ def test_gui_health_and_analyze_api(tmp_path: Path):
     assert payload["generation_status"]["status"] == "unavailable"
     assert payload["generation_status"]["reference_is_sample"] is False
     assert "not available" in payload["generation_status"]["reason"]
+
+
+def test_live_e2e_route_fails_closed_without_explicit_checkpoint(tmp_path: Path):
+    predictions, technique_map = _build_dataset(tmp_path)
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        checkpoint_path=tmp_path / "missing-checkpoint",
+        capec_xml_path=tmp_path / "capec.xml",
+    )
+    client = app.test_client()
+
+    response = client.post("/demo/run", data={"cve_id": "CVE-2021-41773"})
+
+    assert response.status_code == 503
+    assert b"Live T5 generation is unavailable" in response.data
+    assert b"MODEL_GENERATED" not in response.data
+
+
+def test_stage_two_keeps_saved_result_and_labels_live_mode_disabled(tmp_path: Path):
+    predictions, technique_map = _build_dataset(tmp_path)
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        checkpoint_path=tmp_path / "missing-checkpoint",
+        capec_xml_path=tmp_path / "capec.xml",
+    )
+
+    response = app.test_client().get("/demo/stage-2")
+
+    assert response.status_code == 200
+    assert b"SAVED MODEL-GENERATED RESULT" in response.data
+    assert b"LIVE INFERENCE DISABLED" in response.data
+    assert b"Exploit is missing" in response.data
+
+
+def test_live_e2e_route_displays_generated_workflow_without_lab_execution(
+    tmp_path: Path, monkeypatch
+):
+    predictions, technique_map = _build_dataset(tmp_path)
+
+    class FakeT5:
+        name = "t5"
+        checkpoint = "mock-resume6-checkpoint"
+        settings = type("Settings", (), {"allow_download": False})()
+
+        def generate(self, cve, contexts):
+            return Workflow(
+                cve_id=cve.cve_id,
+                provider="t5",
+                raw_generation="Explore: inspect configuration\nExperiment: compare behavior",
+                generation_metadata={
+                    "workflow_source": "MODEL_GENERATED",
+                    "generation_status": "SUCCEEDED",
+                },
+                checkpoint_sha256=(
+                    "cc0619fed09cbb8b00c3f692af1d0cecd3bf7a07c46041222233682b9305dab9"
+                ),
+                checkpoint_provenance_status="HASHED",
+                steps=[
+                    WorkflowStep(
+                        id="explore-1", action="Explore step", detail="inspect configuration"
+                    ),
+                    WorkflowStep(
+                        id="experiment-2", action="Experiment step", detail="compare behavior"
+                    ),
+                ],
+            )
+
+    monkeypatch.setattr(
+        "vuln2action.pipeline.e2e.verify_resume6_checkpoint",
+        lambda path: {
+            "status": "VERIFIED",
+            "files": {
+                "final/model.safetensors": {
+                    "sha256": "cc0619fed09cbb8b00c3f692af1d0cecd3bf7a07c46041222233682b9305dab9"
+                }
+            },
+        },
+    )
+
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        generator=FakeT5(),
+        capec_xml_path=tmp_path / "capec.xml",
+    )
+    app.config["E2E_OUTPUT_ROOT"] = str(tmp_path / "runs")
+    app.config["E2E_MIN_AVAILABLE_MEMORY_BYTES"] = 0
+
+    response = app.test_client().post("/demo/run", data={"cve_id": "CVE-2021-41773"})
+
+    assert response.status_code == 200
+    assert b"MODEL_GENERATED" in response.data
+    assert b"INCONCLUSIVE" in response.data
+    assert b"missing phases" in response.data.lower()
+    assert b"Exploit" in response.data
+    assert b"compare behavior" in response.data
+    assert b"NOT_RUN" in response.data
+    assert list((tmp_path / "runs").iterdir())
+
+    created = app.test_client().post("/api/e2e/runs", json={"cve_id": "CVE-2021-41773"})
+    assert created.status_code == 201
+    run_id = created.get_json()["run_id"]
+    status = app.test_client().get(f"/api/e2e/runs/{run_id}")
+    workflow = app.test_client().get(f"/api/e2e/runs/{run_id}/workflow")
+    mapping = app.test_client().get(f"/api/e2e/runs/{run_id}/mapping")
+    final_report = app.test_client().get(f"/api/e2e/runs/{run_id}/final-report")
+    assert status.status_code == workflow.status_code == mapping.status_code == 200
+    assert final_report.status_code == 200
+    assert final_report.get_json()["reproduction_verdict"] == "NOT_RUN"
+    assert workflow.get_json()["raw_generation"].startswith("Explore:")
+    assert mapping.get_json()["direct_cve_mapping"]["is_verified_exploit"] is False
+    run_page = app.test_client().get(f"/demo/runs/{run_id}")
+    assert run_page.status_code == 200
+    assert b"Human mapping review" in run_page.data
+    assert b"Human workflow feedback" in run_page.data
+    assert b"Static lab preflight" in run_page.data
+    feedback = app.test_client().post(
+        f"/api/e2e/runs/{run_id}/feedback",
+        json={
+            "status": "HUMAN_REVIEWED",
+            "reviewer": "test-reviewer",
+            "rationale": "Structure checked; semantics remain unevaluated.",
+        },
+    )
+    assert feedback.status_code == 201
+    assert feedback.get_json()["training_export_status"] == "NOT_EXPORTED"
+    feedback_events = app.test_client().get(f"/api/e2e/runs/{run_id}/feedback")
+    assert feedback_events.status_code == 200
+    assert len(feedback_events.get_json()["events"]) == 1
+    rejected_review = app.test_client().post(
+        f"/api/e2e/runs/{run_id}/mapping-reviews",
+        json={
+            "edb_id": "EDB-999",
+            "decision": "ACCEPT",
+            "reviewer": "test-reviewer",
+            "rationale": "Unknown EDB record must be rejected.",
+        },
+    )
+    assert rejected_review.status_code == 422
+    approval = app.test_client().post(f"/api/e2e/runs/{run_id}/approve")
+    assert approval.status_code == 409
+    assert approval.get_json()["status"] == "EXECUTION_NOT_IMPLEMENTED"
 
 
 def test_gui_form_and_unknown_cve(tmp_path: Path):
@@ -613,7 +759,9 @@ def test_e2e_guided_demo_routes_and_navigation_render(tmp_path: Path) -> None:
     rendered_stage_two = html.unescape(stage_two.get_data(as_text=True))
     for step in parsed["steps"]:
         assert step["description"] in rendered_stage_two
-    saved_template = (Path(__file__).resolve().parents[2] / "gui/templates/saved_inference.html").read_text(encoding="utf-8")
+    saved_template = (
+        Path(__file__).resolve().parents[2] / "gui/templates/saved_inference.html"
+    ).read_text(encoding="utf-8")
     assert "The fuzzing adversary observes the target system" not in saved_template
     assert stage_three.status_code == 200
     assert b"NOT RUN" in stage_three.data
@@ -622,7 +770,9 @@ def test_e2e_guided_demo_routes_and_navigation_render(tmp_path: Path) -> None:
     assert evidence.status_code == 200
     assert b"SHA256SUMS and expected raw, parsed, and ZIP hashes verified" in evidence.data
     assert b"Lab execution: <strong>NOT RUN</strong>" in evidence.data
-    saved_template = (Path(__file__).resolve().parents[2] / "gui/templates/saved_inference.html").read_text(encoding="utf-8")
+    saved_template = (
+        Path(__file__).resolve().parents[2] / "gui/templates/saved_inference.html"
+    ).read_text(encoding="utf-8")
     assert "The fuzzing adversary observes the target system" not in saved_template
 
 
