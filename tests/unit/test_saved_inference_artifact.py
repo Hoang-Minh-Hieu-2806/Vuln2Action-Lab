@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+pytest.importorskip("flask")
+
 from gui.saved_inference import (
     SAVED_INFERENCE_CHECKPOINT_SHA256,
     SAVED_INFERENCE_CVE,
