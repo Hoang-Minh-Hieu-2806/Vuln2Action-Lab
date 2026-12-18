@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stage 1 — Vulnerability Data Preparation</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main id="main-content" class="e2e-main">
+  {% set demo_active = 'stage-1' %}{% include 'e2e_navigation.html' %}
+  <header class="e2e-hero stage-blue">
+    <p class="eyebrow">STAGE 1 · DATA PREPARATION</p>
+    <h1>Vulnerability data preparation</h1>
+    <p>The repository contains offline builders and local lookup data. This page reports the data currently loaded by the GUI; it does not run a dataset job.</p>
+  </header>
+
+  <section class="demo-grid">
+    <article class="demo-card accent-blue">
+      <p class="eyebrow">CURRENT GUI DATA</p>
+      <h2>{% if data.fixture %}Demo fixture{% else %}Configured dataset{% endif %}</h2>
+      <p><code>{{ data.dataset_label }}</code></p>
+      <dl class="compact-facts">
+        <dt>CVE rows</dt><dd>{{ data.cve_rows }}</dd>
+        <dt>CAPEC rows</dt><dd>{{ data.capec_rows }}</dd>
+        <dt>CVE–CAPEC candidate rows</dt><dd>{{ data.candidate_rows }}</dd>
+      </dl>
+      {% if data.fixture %}<p class="status-note warning-text">The repository marks this directory as a demo fixture. It is not the full research dataset and must not be used to claim paper-scale processing.</p>{% endif %}
+    </article>
+
+    <article class="demo-card accent-blue">
+      <p class="eyebrow">PRIMARY EXAMPLE</p>
+      <h2>{{ data.primary_case.cve_id or 'CVE-2021-44228' }}</h2>
+      {% if data.primary_case %}
+      <p>Present in the local retrieval benchmark{% if data.benchmark_labels %}: {{ data.benchmark_labels }}{% endif %}.</p>
+      <p><strong>Associated CWE labels in that benchmark:</strong> {{ data.primary_case.relevant|join(', ') if data.primary_case.relevant else 'none recorded' }}</p>
+      <p><strong>GUI fixture:</strong> {% if data.primary_cve_in_fixture %}CVE record present{% else %}CVE record absent; this page uses the separate local benchmark evidence{% endif %}.</p>
+      {% else %}
+      <p class="status-note">No local benchmark row was found for this CVE. The saved Stage 2 inference input remains a separate artifact and is not treated as Stage 1 retrieval evidence.</p>
+      {% endif %}
+    </article>
+
+    <article class="demo-card accent-blue">
+      <p class="eyebrow">CLEAN &amp; TRANSFORM</p>
+      <h2>Offline builders</h2>
+      <ul class="evidence-list">
+        <li><code>scripts/build_reproduction_dataset.py</code> — {% if data.builders.reproduction %}present; consumes local NVD/CWE/CAPEC/ExploitDB snapshots{% else %}missing{% endif %}</li>
+        <li><code>scripts/build_flow_dataset.py</code> — {% if data.builders.flows %}present; constructs phase-labelled flow rows{% else %}missing{% endif %}</li>
+        <li><code>scripts/build_t5_dataset.py</code> — {% if data.builders.t5_dataset %}present; serializes CAPEC execution-flow targets{% else %}missing{% endif %}</li>
+      </ul>
+      <p class="muted">The GUI does not execute these builders. Raw source snapshots are required for a reproducible rebuild.</p>
+    </article>
+
+    <article class="demo-card accent-blue">
+      <p class="eyebrow">FINE-TUNING DATASET</p>
+      <h2>{% if data.flow_dataset_present %}Local flow dataset found{% else %}Builder present; dataset absent here{% endif %}</h2>
+      <p>Current default dataset path: <code>{{ data.dataset_label }}/flow_dataset/flow_dataset.jsonl</code></p>
+      <p>The Stage 1 target format uses Explore, Experiment, and Exploit phases from CAPEC execution flows. These are pattern-level text targets, not CVE-specific validated procedures.</p>
+      <span class="status-chip {% if data.flow_dataset_present %}status-done{% else %}status-partial{% endif %}">{% if data.flow_dataset_present %}LOCAL ARTIFACT PRESENT{% else %}NOT PRESENT IN CURRENT GUI DATASET{% endif %}</span>
+    </article>
+  </section>
+
+  <section class="architecture-stage stage-blue compact-architecture">
+    <div class="flow-nodes">
+      <span><b>CVE / CWE / CAPEC</b><small>Catalogs + local benchmark</small><em class="status-partial">PARTIAL</em></span><span class="flow-arrow">→</span>
+      <span><b>Raw data</b><small>Local source snapshots</small><em class="status-partial">INPUT-DEPENDENT</em></span><span class="flow-arrow">→</span>
+      <span><b>Clean &amp; transform</b><small>Offline builder scripts</small><em class="status-done">IMPLEMENTED</em></span><span class="flow-arrow">→</span>
+      <span><b>Fine-tuning dataset</b><small>CAPEC-derived flow rows</small><em class="status-partial">PARTIAL HERE</em></span>
+    </div>
+  </section>
+  {% include 'e2e_navigation.html' %}
+</main>
+</body>
+</html>

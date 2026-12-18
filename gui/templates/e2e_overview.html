@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vul2Action — End-to-End Guided Demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main id="main-content" class="e2e-main">
+  {% set demo_active = 'overview' %}{% include 'e2e_navigation.html' %}
+  <header class="e2e-hero">
+    <p class="eyebrow">RESEARCH SYSTEM · GUIDED PRESENTATION</p>
+    <h1>Vul2Action — End-to-End Vulnerability-to-Action Framework</h1>
+    <p>From vulnerability intelligence to model-generated workflow structure. Follow the implemented components and inspect the evidence behind each claim.</p>
+    <div class="e2e-summary">
+      <span><i class="status-dot implemented"></i> Implemented components are backed by repository code or artifacts</span>
+      <span><i class="status-dot partial"></i> Partial components have explicit scope limits</span>
+      <span><i class="status-dot pending"></i> Not evaluated / not run / future work</span>
+    </div>
+  </header>
+
+  {% if artifact_error %}
+  <section class="demo-alert" role="alert">
+    <strong>Saved Resume6 evidence unavailable.</strong> {{ artifact_error }} No alternate workflow is shown.
+  </section>
+  {% endif %}
+
+  <section class="architecture" aria-label="Three-stage Vul2Action architecture">
+    <article class="architecture-stage stage-blue">
+      <div class="stage-heading"><span>01</span><div><p>STAGE 1</p><h2>Vulnerability Data Preparation</h2></div></div>
+      <div class="flow-nodes">
+        <a href="{{ url_for('e2e_stage_1') }}"><b>CVE + CWE</b><small>Local benchmark and catalogs</small><em class="status-partial">PARTIAL</em></a>
+        <span class="flow-arrow">→</span>
+        <a href="{{ url_for('e2e_stage_1') }}"><b>Raw vulnerability data</b><small>Local snapshots as builder inputs</small><em class="status-partial">INPUT-DEPENDENT</em></a>
+        <span class="flow-arrow">→</span>
+        <a href="{{ url_for('e2e_stage_1') }}"><b>Clean &amp; transform</b><small>Offline dataset builders</small><em class="status-done">IMPLEMENTED</em></a>
+        <span class="flow-arrow">→</span>
+        <a href="{{ url_for('e2e_stage_1') }}"><b>Fine-tuning dataset</b><small>CAPEC-derived flow target builder</small><em class="status-partial">BUILDER PRESENT</em></a>
+      </div>
+      <a class="stage-open" href="{{ url_for('e2e_stage_1') }}">Inspect Stage 1 →</a>
+    </article>
+
+    <article class="architecture-stage stage-green">
+      <div class="stage-heading"><span>02</span><div><p>STAGE 2</p><h2>Resume6 Model &amp; Workflow Generation</h2></div></div>
+      <div class="flow-nodes">
+        <a href="{{ url_for('e2e_stage_2') }}"><b>User query</b><small>CVE-2021-44228</small><em class="{% if artifact %}status-done{% else %}status-missing{% endif %}">{% if artifact %}INPUT VERIFIED{% else %}INPUT UNAVAILABLE{% endif %}</em></a>
+        <span class="flow-arrow">→</span>
+        <a href="{{ url_for('e2e_stage_2') }}"><b>Resume6 T5-base</b><small>Kaggle v3 · saved inference</small><em class="{% if artifact %}status-done{% else %}status-missing{% endif %}">{% if artifact %}ARTIFACT VERIFIED{% else %}UNAVAILABLE{% endif %}</em></a>
+        <span class="flow-arrow">→</span>
+        <a href="{{ url_for('e2e_stage_2') }}"><b>Parsed execution flow</b><small>Explore + Experiment</small><em class="status-partial">EXPLOIT MISSING</em></a>
+      </div>
+      <a class="stage-open" href="{{ url_for('e2e_stage_2') }}">Inspect actual saved output →</a>
+    </article>
+
+    <article class="architecture-stage stage-amber">
+      <div class="stage-heading"><span>03</span><div><p>STAGE 3</p><h2>Exploit Mapping &amp; Feedback Loop</h2></div></div>
+      <div class="flow-nodes">
+        <a href="{{ url_for('e2e_stage_3') }}"><b>Exploit mapping</b><small>Exact metadata + similarity candidates</small><em class="status-partial">PARTIAL</em></a>
+        <span class="flow-arrow">→</span>
+        <a href="{{ url_for('e2e_stage_3') }}"><b>Feedback dataset</b><small>Reviewer and lab labels</small><em class="status-missing">NOT IMPLEMENTED</em></a>
+        <span class="flow-arrow">→</span>
+        <a href="{{ url_for('e2e_stage_3') }}"><b>Retraining</b><small>Feedback-connected loop</small><em class="status-missing">NOT IMPLEMENTED</em></a>
+        <span class="flow-arrow">→</span>
+        <a href="{{ url_for('e2e_stage_3') }}"><b>Attack steps generation</b><small>Final target capability</small><em class="status-missing">NOT VERIFIED E2E</em></a>
+      </div>
+      <a class="stage-open" href="{{ url_for('e2e_stage_3') }}">Inspect Stage 3 and gaps →</a>
+    </article>
+  </section>
+
+  <section class="demo-limit-strip" aria-label="Key limitations">
+    <strong>Current result:</strong>
+    <span>Semantic correctness: NOT EVALUATED</span>
+    <span>CVE relevance: NOT EVALUATED</span>
+    <span>Lab execution: NOT RUN</span>
+    <a href="{{ url_for('e2e_evidence') }}">Evidence &amp; limitations →</a>
+  </section>
+  {% include 'e2e_navigation.html' %}
+</main>
+</body>
+</html>

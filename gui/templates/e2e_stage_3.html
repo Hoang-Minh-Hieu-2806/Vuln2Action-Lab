@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stage 3 — Exploit Mapping &amp; Feedback Loop</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main id="main-content" class="e2e-main">
+  {% set demo_active = 'stage-3' %}{% include 'e2e_navigation.html' %}
+  <header class="e2e-hero stage-amber">
+    <p class="eyebrow">STAGE 3 · MAPPING &amp; FEEDBACK</p>
+    <h1>Exploit mapping and feedback loop</h1>
+    <p>This stage combines available metadata and candidate retrieval with clearly marked research gaps. A match or similarity score is not proof that an exploit works for this CVE.</p>
+  </header>
+
+  <section class="demo-grid">
+    <article class="demo-card accent-amber">
+      <p class="eyebrow">DIRECT CVE → EXPLOITDB</p>
+      <h2>{{ mapping.direct.status }}{% if mapping.direct.match_count %} · {{ mapping.direct.match_count }} record(s){% endif %}</h2>
+      <p>Exact identifier matching against the ExploitDB metadata <code>codes</code> field.</p>
+      <dl class="compact-facts">
+        <dt>Metadata records loaded</dt><dd>{{ mapping.direct_record_count }}</dd>
+        <dt>Metadata hash status</dt><dd>{{ mapping.direct_metadata_hash_status }}</dd>
+        <dt>Verified exploit?</dt><dd>NO — metadata association only</dd>
+      </dl>
+      {% if mapping.direct.message %}<p class="muted">{{ mapping.direct.message }}</p>{% endif %}
+      {% if mapping.direct_data_error %}<p class="status-note warning-text">Metadata load issue: {{ mapping.direct_data_error }}</p>{% endif %}
+    </article>
+
+    <article class="demo-card accent-amber">
+      <p class="eyebrow">TECHNIQUE → EXPLOITDB</p>
+      <h2>{{ mapping.semantic_status }}</h2>
+      <p>Precomputed Word2Vec similarity candidates; the loader checks the mapping artifact manifest when available.</p>
+      <dl class="compact-facts">
+        <dt>Semantic technique rows</dt><dd>{{ mapping.semantic_technique_count }}</dd>
+        <dt>Current technique map rows</dt><dd>{{ mapping.technique_map_count }}</dd>
+        <dt>Interpretation</dt><dd>Candidate retrieval, not verified CVE exploit mapping</dd>
+      </dl>
+      {% if mapping.semantic_config.get('training_corpus_status') %}<p class="muted">Corpus provenance: {{ mapping.semantic_config.training_corpus_status }}</p>{% endif %}
+    </article>
+
+    <article class="demo-card accent-amber">
+      <p class="eyebrow">CWE → CAPEC</p>
+      <h2>{% if mapping.capec_relationships_available %}RELATIONSHIP CATALOG LOADED{% else %}UNAVAILABLE{% endif %}</h2>
+      <p>The existing application can rank CWE-linked CAPEC candidates. Candidate ranking is not ground truth and is not merged with ExploitDB evidence.</p>
+      {% if mapping.capec_relationship_error %}<p class="status-note warning-text">{{ mapping.capec_relationship_error }}</p>{% endif %}
+    </article>
+
+    <article class="demo-card accent-amber">
+      <p class="eyebrow">LAB VALIDATION</p>
+      <h2>NOT RUN</h2>
+      <p>Lab definition: {% if mapping.lab_definition_present %}present{% else %}missing{% endif %}. Verifier source: {% if mapping.lab_verifier_present %}present{% else %}missing{% endif %}.</p>
+      <p class="warning-text">No container was started and no exploit verification was performed. Future validation must capture target identity, both target observations, bounded logs, and cleanup status.</p>
+    </article>
+
+    <article class="demo-card status-missing-card">
+      <p class="eyebrow">FEEDBACK DATASET</p>
+      <h2>NOT IMPLEMENTED AS AN END-TO-END PIPELINE</h2>
+      <p>Intended inputs: model-generated workflow, reviewer assessment, lab evidence, outcome labels, and corrected annotations. No synthetic feedback rows are shown.</p>
+      <span class="status-chip status-missing">NO CONNECTED FEEDBACK DATASET BUILDER</span>
+    </article>
+
+    <article class="demo-card status-missing-card">
+      <p class="eyebrow">RETRAINING</p>
+      <h2>{% if mapping.t5_training_script_present %}TRAINING CODE EXISTS; FEEDBACK LOOP NOT CONNECTED{% else %}NOT IMPLEMENTED{% endif %}</h2>
+      <p>The repository has a T5 training entry point, but this demo does not retrain and no feedback-to-training loop is established.</p>
+      <span class="status-chip status-missing">NO TRAINING RUN IN THIS DEMO</span>
+    </article>
+
+    <article class="demo-card status-missing-card wide-card">
+      <p class="eyebrow">FINAL TARGET</p>
+      <h2>ATTACK STEPS GENERATION — TARGET CAPABILITY, NOT VERIFIED END-TO-END</h2>
+      <p>The saved Resume6 result is an incomplete model-generated flow. This panel deliberately contains no generated or repaired attack step.</p>
+    </article>
+  </section>
+
+  <section class="stage-flow stage-amber" aria-label="Stage 3 architecture">
+    <span>Execution flow</span><b>→</b><span>Exploit mapping <small>partial</small></span><b>→</b><span>Feedback dataset <small>not implemented</small></span><b>→</b><span>Retraining <small>not connected</small></span><b>→</b><span>Attack steps <small>not verified</small></span>
+  </section>
+  {% include 'e2e_navigation.html' %}
+</main>
+</body>
+</html>

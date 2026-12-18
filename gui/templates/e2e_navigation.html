@@ -1,0 +1,18 @@
+<nav class="e2e-navigation" aria-label="Guided demo stages">
+  <a class="{% if demo_active == 'overview' %}active{% endif %}" href="{{ url_for('e2e_overview') }}">Overview</a>
+  <a class="stage-one {% if demo_active == 'stage-1' %}active{% endif %}" href="{{ url_for('e2e_stage_1') }}">Stage 1 · Data</a>
+  <a class="stage-two {% if demo_active == 'stage-2' %}active{% endif %}" href="{{ url_for('e2e_stage_2') }}">Stage 2 · Model</a>
+  <a class="stage-three {% if demo_active == 'stage-3' %}active{% endif %}" href="{{ url_for('e2e_stage_3') }}">Stage 3 · Feedback</a>
+  <a class="{% if demo_active == 'evidence' %}active{% endif %}" href="{{ url_for('e2e_evidence') }}">Evidence &amp; Limits</a>
+</nav>
+<div class="e2e-pager" aria-label="Presentation navigation">
+  {% if demo_active == 'stage-1' %}<a href="{{ url_for('e2e_overview') }}">← Previous: Overview</a>{% endif %}
+  {% if demo_active == 'stage-2' %}<a href="{{ url_for('e2e_stage_1') }}">← Previous: Stage 1</a>{% endif %}
+  {% if demo_active == 'stage-3' %}<a href="{{ url_for('e2e_stage_2') }}">← Previous: Stage 2</a>{% endif %}
+  {% if demo_active == 'evidence' %}<a href="{{ url_for('e2e_stage_3') }}">← Previous: Stage 3</a>{% endif %}
+  {% if demo_active == 'overview' %}<a class="next" href="{{ url_for('e2e_stage_1') }}">Start guided walkthrough: Stage 1 →</a>{% endif %}
+  {% if demo_active == 'stage-1' %}<a class="next" href="{{ url_for('e2e_stage_2') }}">Next: Stage 2 →</a>{% endif %}
+  {% if demo_active == 'stage-2' %}<a class="next" href="{{ url_for('e2e_stage_3') }}">Next: Stage 3 →</a>{% endif %}
+  {% if demo_active == 'stage-3' %}<a class="next" href="{{ url_for('e2e_evidence') }}">Next: Evidence →</a>{% endif %}
+  {% if demo_active == 'evidence' %}<a class="next" href="{{ url_for('e2e_overview') }}">Return to Overview ↑</a>{% endif %}
+</div>

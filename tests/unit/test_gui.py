@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 
@@ -571,3 +572,75 @@ def test_gui_displays_saved_resume6_output_without_filling_missing_phase(tmp_pat
     assert "CVE relevance:</strong> NOT EVALUATED." in page
     assert "14d5fac215c8786dc6075aca735585260352ef8db36c1e5cf2e7eb04f95191b6" in page
     assert "The fuzzing adversary observes the target system" in page
+
+
+def test_e2e_guided_demo_routes_and_navigation_render(tmp_path: Path) -> None:
+    predictions, technique_map = _build_dataset(tmp_path)
+    (tmp_path / "DEMO_FIXTURE.md").write_text("fixture", encoding="utf-8")
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        saved_inference_path=Path(__file__).resolve().parents[2]
+        / "artifacts/model-generated/resume6-cve-2021-44228-p3.3",
+    )
+    client = app.test_client()
+
+    home = client.get("/")
+    overview = client.get("/demo")
+    stage_one = client.get("/demo/stage-1")
+    stage_two = client.get("/demo/stage-2")
+    stage_three = client.get("/demo/stage-3")
+    evidence = client.get("/demo/evidence")
+
+    assert home.status_code == 200 and b"Overview" in home.data
+    assert overview.status_code == 200
+    assert b"Vul2Action" in overview.data and b"STAGE 1" in overview.data
+    assert b"STAGE 2" in overview.data and b"STAGE 3" in overview.data
+    assert b"NOT IMPLEMENTED" in overview.data and b"NOT EVALUATED" in overview.data
+    assert stage_one.status_code == 200
+    assert b"Demo fixture" in stage_one.data and b"CVE-2021-44228" in stage_one.data
+    assert b"CVE record absent" in stage_one.data
+    assert stage_two.status_code == 200
+    assert b"SAVED MODEL-GENERATED RESULT" in stage_two.data
+    assert b"Actual inference ran on Kaggle version 3" in stage_two.data
+    assert b"Exploit is missing" in stage_two.data
+    assert b"Next: Stage 3" in stage_two.data
+    artifact_root = Path(__file__).resolve().parents[2] / (
+        "artifacts/model-generated/resume6-cve-2021-44228-p3.3"
+    )
+    parsed = json.loads((artifact_root / "parsed_workflow.json").read_text(encoding="utf-8"))
+    rendered_stage_two = html.unescape(stage_two.get_data(as_text=True))
+    for step in parsed["steps"]:
+        assert step["description"] in rendered_stage_two
+    saved_template = (Path(__file__).resolve().parents[2] / "gui/templates/saved_inference.html").read_text(encoding="utf-8")
+    assert "The fuzzing adversary observes the target system" not in saved_template
+    assert stage_three.status_code == 200
+    assert b"NOT RUN" in stage_three.data
+    assert b"NO CONNECTED FEEDBACK DATASET BUILDER" in stage_three.data
+    assert b"TARGET CAPABILITY, NOT VERIFIED END-TO-END" in stage_three.data
+    assert evidence.status_code == 200
+    assert b"SHA256SUMS and expected raw, parsed, and ZIP hashes verified" in evidence.data
+    assert b"Lab execution: <strong>NOT RUN</strong>" in evidence.data
+    saved_template = (Path(__file__).resolve().parents[2] / "gui/templates/saved_inference.html").read_text(encoding="utf-8")
+    assert "The fuzzing adversary observes the target system" not in saved_template
+
+
+def test_e2e_pages_do_not_fallback_when_saved_artifact_is_missing(tmp_path: Path) -> None:
+    predictions, technique_map = _build_dataset(tmp_path)
+    app = create_app(
+        tmp_path,
+        predictions_path=predictions,
+        technique_map_path=technique_map,
+        saved_inference_path=tmp_path / "missing-artifact",
+    )
+    client = app.test_client()
+
+    stage_two = client.get("/demo/stage-2")
+    evidence = client.get("/demo/evidence")
+
+    assert stage_two.status_code == 503
+    assert b"Saved inference artifact unavailable" in stage_two.data
+    assert b"No reference or generated workflow was substituted" in stage_two.data
+    assert evidence.status_code == 503
+    assert b"No alternate model output is substituted" in evidence.data

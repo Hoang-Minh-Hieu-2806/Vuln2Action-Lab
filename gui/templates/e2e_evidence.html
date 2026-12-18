@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evidence &amp; Limitations — Vul2Action</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main id="main-content" class="e2e-main">
+  {% set demo_active = 'evidence' %}{% include 'e2e_navigation.html' %}
+  <header class="e2e-hero">
+    <p class="eyebrow">EVIDENCE · LIMITATIONS</p>
+    <h1>What this demo proves — and what it does not</h1>
+    <p>The evidence panel is populated from the same integrity-checked Resume6 artifact used by Stage 2.</p>
+  </header>
+
+  {% if error %}
+  <section class="demo-alert" role="alert"><strong>Saved inference evidence unavailable.</strong> {{ error }} No alternate model output is substituted.</section>
+  {% else %}
+  <section class="demo-grid evidence-grid">
+    <article class="demo-card accent-green wide-card">
+      <p class="eyebrow">VERIFIED SAVED MODEL RESULT</p>
+      <h2>{{ artifact.inference_metadata.workflow_source }} · {{ artifact.cve_id }}</h2>
+      <p>Actual model inference was executed on Kaggle and the saved result is displayed locally. This GUI page does not run T5 inference.</p>
+      <dl class="compact-facts">
+        <dt>Model</dt><dd>Resume6 T5-base · {{ "{:,.0f}".format(artifact.model.parameters) }} parameters</dd>
+        <dt>Runtime</dt><dd>{{ artifact.environment.gpu_name_after }}</dd>
+        <dt>Kaggle version</dt><dd><a href="{{ artifact.kaggle_url }}" rel="noopener noreferrer">Version 3 source</a></dd>
+        <dt>Checkpoint manifest</dt><dd>{{ artifact.run_manifest.status }} · step {{ artifact.run_manifest.global_step }} · epoch {{ artifact.run_manifest.epoch }}</dd>
+        <dt>Generation time</dt><dd>{{ "%.3f"|format(artifact.inference_metadata.seconds) }} seconds</dd>
+        <dt>Artifact integrity</dt><dd>SHA256SUMS and expected raw, parsed, and ZIP hashes verified when this page loaded</dd>
+      </dl>
+    </article>
+    <article class="demo-card accent-green">
+      <p class="eyebrow">RAW GENERATION</p>
+      <h2>SHA-256</h2>
+      <code class="hash-wrap">{{ artifact.raw_sha256 }}</code>
+      <p><a href="{{ url_for('e2e_stage_2') }}#raw-title">Inspect exact raw text in Stage 2 →</a></p>
+    </article>
+    <article class="demo-card accent-green">
+      <p class="eyebrow">PARSED WORKFLOW</p>
+      <h2>SHA-256</h2>
+      <code class="hash-wrap">{{ artifact.parsed_sha256 }}</code>
+      <p>Status: {{ artifact.parsed_workflow.status }}. Explore and Experiment present; Exploit missing.</p>
+    </article>
+    <article class="demo-card accent-green wide-card">
+      <p class="eyebrow">SOURCE BUNDLE</p>
+      <h2>Artifact ZIP</h2>
+      <code class="hash-wrap">{{ artifact.bundle_sha256 }}</code>
+      <p>All listed output files are verified against <code>SHA256SUMS.txt</code>. The source run is linked at Kaggle version 3.</p>
+      <details><summary>View verified artifact file hashes</summary><ul class="hash-list">{% for name, digest in artifact.hashes.items()|sort %}<li><code>{{ name }}</code><br><code>{{ digest }}</code></li>{% endfor %}</ul></details>
+    </article>
+  </section>
+  {% endif %}
+
+  <section class="limitations-panel" aria-labelledby="limitations-title">
+    <p class="eyebrow">LIMITATIONS · VISIBLE AND IN SCOPE</p>
+    <h2 id="limitations-title">Interpret the result conservatively</h2>
+    <ul>
+      <li>The actual model output contains Explore and Experiment only; Exploit is missing.</li>
+      <li>Semantic correctness: <strong>NOT EVALUATED</strong>.</li>
+      <li>CVE relevance: <strong>NOT EVALUATED</strong>.</li>
+      <li>Lab execution: <strong>NOT RUN</strong>.</li>
+      <li>Exploit mapping contains metadata matches and/or semantic candidates; neither establishes exploitability.</li>
+      <li>Feedback-dataset construction and feedback-driven retraining are not established as an end-to-end process.</li>
+      <li>The local GUI displays a saved inference artifact; it does not perform live Resume6 inference.</li>
+    </ul>
+  </section>
+  {% include 'e2e_navigation.html' %}
+</main>
+</body>
+</html>

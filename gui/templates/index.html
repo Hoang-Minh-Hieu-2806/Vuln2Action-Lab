@@ -10,6 +10,7 @@
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
+{% set demo_active = '' %}{% include 'e2e_navigation.html' %}
 {% macro render_flow(flow) %}
 <div class="phases">
   {% for phase in flow %}

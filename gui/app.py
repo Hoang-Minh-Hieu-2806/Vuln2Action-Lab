@@ -115,9 +115,29 @@ def _load_benchmark_examples(path: Path, limit: int = 4) -> list[str]:
         ordered = sorted(cve_id for cve_id in ids if cve_id.startswith("CVE-"))
     return ordered[:limit]
 
+
+def _load_local_benchmark_case(path: Path, cve_id: str) -> tuple[dict[str, Any], str]:
+    """Read one local benchmark row without consulting the optional NVD client."""
+    if not path.is_file():
+        return {}, ""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return {}, ""
+    if not isinstance(payload, dict) or not isinstance(payload.get("cases"), list):
+        return {}, ""
+    for case in payload["cases"]:
+        if isinstance(case, dict) and str(case.get("cve_id", "")).strip().upper() == cve_id:
+            return case, str(payload.get("labels_source", ""))
+    return {}, str(payload.get("labels_source", ""))
+
 from flask import Flask, jsonify, render_template, request
 
-from gui.saved_inference import SavedInferenceArtifactError, load_saved_resume6_inference
+from gui.saved_inference import (
+    SAVED_INFERENCE_CVE,
+    SavedInferenceArtifactError,
+    load_saved_resume6_inference,
+)
 from vuln2action.connectors.catalog import parse_cpe
 from vuln2action.connectors.cve_resolution import CveResolver
 from vuln2action.connectors.nvd import NvdClient
@@ -736,6 +756,61 @@ def create_app(
 
     examples = _load_benchmark_examples(benchmark_file)
 
+    def load_demo_artifact() -> tuple[dict[str, Any] | None, str]:
+        try:
+            return load_saved_resume6_inference(app.config["SAVED_INFERENCE_PATH"]), ""
+        except SavedInferenceArtifactError as exc:
+            return None, str(exc)
+
+    def demo_dataset_context() -> dict[str, Any]:
+        benchmark_case, benchmark_labels = _load_local_benchmark_case(
+            benchmark_file, SAVED_INFERENCE_CVE
+        )
+        fixture_marker = root / "DEMO_FIXTURE.md"
+        flow_dataset = root / "flow_dataset" / "flow_dataset.jsonl"
+        try:
+            dataset_label = root.resolve().relative_to(_ROOT).as_posix()
+        except ValueError:
+            dataset_label = "configured local dataset directory"
+        return {
+            "dataset_label": dataset_label,
+            "fixture": fixture_marker.is_file(),
+            "cve_rows": len(dataset.cves),
+            "capec_rows": len(dataset.capecs),
+            "candidate_rows": len(dataset.candidates),
+            "primary_cve_in_fixture": SAVED_INFERENCE_CVE in dataset.cves,
+            "primary_case": benchmark_case,
+            "benchmark_labels": benchmark_labels,
+            "flow_dataset_present": flow_dataset.is_file(),
+            "builders": {
+                "reproduction": (_ROOT / "scripts" / "build_reproduction_dataset.py").is_file(),
+                "flows": (_ROOT / "scripts" / "build_flow_dataset.py").is_file(),
+                "t5_dataset": (_ROOT / "scripts" / "build_t5_dataset.py").is_file(),
+            },
+        }
+
+    def demo_mapping_context() -> dict[str, Any]:
+        direct = direct_mapper.map(SAVED_INFERENCE_CVE)
+        lab_root = _ROOT / "labs" / "cve-2021-41773-apache"
+        return {
+            "direct": direct,
+            "direct_record_count": direct_mapper.record_count,
+            "direct_metadata_hash_status": direct_mapper.metadata_artifact_hash_status,
+            "direct_data_error": direct_mapper.data_error,
+            "semantic_status": semantic_status,
+            "semantic_technique_count": len(semantic_index or {}),
+            "semantic_config": semantic_config,
+            "technique_map_count": len(technique_map),
+            "technique_map_path": str(technique_file),
+            "capec_relationships_available": capec_service is not None,
+            "capec_relationship_error": capec_service_error,
+            "lab_definition_present": (lab_root / "lab.yaml").is_file(),
+            "lab_verifier_present": (lab_root / "validation" / "verifier.py").is_file(),
+            "feedback_pipeline": False,
+            "feedback_retraining_pipeline": False,
+            "t5_training_script_present": (_ROOT / "scripts" / "train_t5.py").is_file(),
+        }
+
     @app.get("/")
     def index() -> str:
         return render_template(
@@ -747,13 +822,65 @@ def create_app(
             input_description="",
         )
 
+    @app.get("/demo")
+    def e2e_overview() -> str:
+        artifact, artifact_error = load_demo_artifact()
+        return render_template(
+            "e2e_overview.html",
+            demo_active="overview",
+            artifact=artifact,
+            artifact_error=artifact_error,
+        )
+
+    @app.get("/demo/stage-1")
+    def e2e_stage_1() -> str:
+        return render_template(
+            "e2e_stage_1.html",
+            demo_active="stage-1",
+            data=demo_dataset_context(),
+        )
+
+    def render_saved_inference() -> tuple[str, int] | str:
+        artifact, error = load_demo_artifact()
+        if error:
+            return render_template(
+                "saved_inference.html",
+                artifact=None,
+                error=error,
+                demo_active="stage-2",
+            ), 503
+        return render_template(
+            "saved_inference.html",
+            artifact=artifact,
+            error="",
+            demo_active="stage-2",
+        )
+
+    @app.get("/demo/stage-2")
+    def e2e_stage_2() -> tuple[str, int] | str:
+        return render_saved_inference()
+
+    @app.get("/demo/stage-3")
+    def e2e_stage_3() -> str:
+        return render_template(
+            "e2e_stage_3.html",
+            demo_active="stage-3",
+            mapping=demo_mapping_context(),
+        )
+
+    @app.get("/demo/evidence")
+    def e2e_evidence() -> tuple[str, int] | str:
+        artifact, error = load_demo_artifact()
+        return render_template(
+            "e2e_evidence.html",
+            demo_active="evidence",
+            artifact=artifact,
+            error=error,
+        ), 503 if error else 200
+
     @app.get("/saved-inference/resume6-cve-2021-44228")
     def saved_inference() -> tuple[str, int] | str:
-        try:
-            artifact = load_saved_resume6_inference(app.config["SAVED_INFERENCE_PATH"])
-        except SavedInferenceArtifactError as exc:
-            return render_template("saved_inference.html", artifact=None, error=str(exc)), 503
-        return render_template("saved_inference.html", artifact=artifact, error="")
+        return render_saved_inference()
 
     @app.post("/analyze")
     def analyze_form() -> str:
