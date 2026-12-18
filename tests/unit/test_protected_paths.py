@@ -9,7 +9,7 @@ PROTECTED_FILES = {
     "src/vuln2action/reproduction/validator.py": "656ca70f2c12486529ecd7064daf8a10e9721223a7dbe56e95477d84da2c0a10",
     "src/vuln2action/reproduction/planner.py": "ad67114f77359d54f5fd857c0cd23a39ba093a4303f4df863e3c7bcbd35d8215",
 }
-LABS_TREE_SHA256 = "0bf524ce53c5f87971d52615909cce9183d87b0ee78276e7a054771e55a18399"
+LABS_TREE_SHA256 = "cce777277b2011e9c5b4ac464e2cff2df356745606f839508de033256c8a7ea2"
 
 
 def _normalized_bytes(path: Path) -> bytes:

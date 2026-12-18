@@ -4,6 +4,8 @@ import json
 
 import pytest
 
+pytest.importorskip("flask")
+
 from gui.app import create_app
 
 

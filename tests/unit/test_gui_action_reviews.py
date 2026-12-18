@@ -4,6 +4,8 @@ import json
 
 import pytest
 
+pytest.importorskip("flask")
+
 from gui.app import create_app
 from tests.unit.test_action_review_store import setup
 from tests.unit.test_gui import _build_dataset
