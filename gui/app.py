@@ -333,6 +333,8 @@ def create_app(
     capec_status_policy: str | None = None,
     enable_generation: bool = True,
     saved_inference_path: str | Path | None = None,
+    stage2_checkpoint: str | Path | None = None,
+    stage2_generator: Any | None = None,
 ) -> Flask:
     root = Path(dataset_dir)
     try:
@@ -443,6 +445,37 @@ def create_app(
                 )
                 generator_mode = "unavailable_checkpoint"
 
+    stage2_service = None
+    stage2_error = ""
+    requested_stage2 = (
+        stage2_generator
+        if stage2_generator is not None
+        else stage2_checkpoint
+        if stage2_checkpoint is not None
+        else os.environ.get("V2A_GUI_STAGE2_CHECKPOINT", "").strip()
+    )
+    if stage2_generator is not None:
+        stage2_service = stage2_generator
+        stage2_mode = "enabled_injected"
+    elif not requested_stage2:
+        stage2_mode = "not_configured"
+    else:
+        stage2_candidate = Path(requested_stage2)
+        if stage2_candidate.is_file():
+            stage2_candidate = stage2_candidate.parent
+        if stage2_candidate.is_dir() and (stage2_candidate / "model.safetensors").is_file():
+            try:
+                from vuln2action.generation.stage2 import Stage2TechniqueGenerator
+            except ImportError:
+                stage2_mode = "unavailable_dependency"
+                stage2_error = "Optional T5 dependencies are not installed; Stage 2 is unavailable."
+            else:
+                stage2_service = Stage2TechniqueGenerator(checkpoint=stage2_candidate)
+                stage2_mode = "enabled_explicit"
+        else:
+            stage2_mode = "unavailable_checkpoint"
+            stage2_error = "Configured Stage-2 checkpoint is missing or incomplete."
+
     app = Flask(__name__, template_folder=str(Path(__file__).parent / "templates"))
     app.jinja_env.filters["http_url"] = _validated_http_url
     app.config["DATASET_DIR"] = str(root)
@@ -465,6 +498,10 @@ def create_app(
     )
     app.config["E2E_OUTPUT_ROOT"] = str(_ROOT / "artifacts" / "e2e_runs")
     app.config["E2E_MIN_AVAILABLE_MEMORY_BYTES"] = 4 * 1024**3
+    app.config["STAGE2_OUTPUT_ROOT"] = str(_ROOT / "artifacts" / "stage2_runs")
+    app.config["STAGE2_GENERATOR"] = stage2_service
+    app.config["STAGE2_GENERATOR_MODE"] = stage2_mode
+    app.config["STAGE2_GENERATOR_ERROR"] = stage2_error
 
     def analyze(cve_id: str, description: str, *, run_generation: bool = True) -> dict[str, Any]:
         resolution = resolver.resolve(cve_id) if cve_id else None
@@ -979,6 +1016,7 @@ def create_app(
                 "action_preview": payload.get("action_preview"),
                 "review": review,
                 "preflight": preflight,
+                "stage2": read_stage2_suggestions(run_id),
                 "evidence": evidence,
                 "evidence_source": "LOCAL_STATIC_DEMO",
                 "execution_status": "EXECUTION_NOT_IMPLEMENTED",
@@ -1024,6 +1062,45 @@ def create_app(
             return json.loads(content), ""
         except (OSError, UnicodeError, ValueError, KeyError, TypeError):
             return None, "Run artifact is missing, malformed, or failed integrity verification."
+
+    def read_stage2_suggestions(run_id: str) -> dict[str, Any] | None:
+        """Reload persisted Stage-2 suggestions only when their digest still matches."""
+        import hashlib
+
+        if not re.fullmatch(r"\d{8}T\d{6}-[0-9a-f]{12}", run_id):
+            return None
+        root = Path(app.config["STAGE2_OUTPUT_ROOT"]).resolve()
+        run_dir = root / run_id
+        data_path = run_dir / "stage2_suggestions.json"
+        digest_path = run_dir / "stage2_suggestions.sha256"
+        try:
+            if run_dir.is_symlink() or not run_dir.is_dir() or not run_dir.is_relative_to(root):
+                return None
+            if data_path.is_symlink() or digest_path.is_symlink():
+                return None
+            content = data_path.read_bytes()
+            if (
+                hashlib.sha256(content).hexdigest()
+                != digest_path.read_text(encoding="ascii").strip()
+            ):
+                return None
+            return json.loads(content)
+        except (OSError, UnicodeError, ValueError):
+            return None
+
+    def write_stage2_suggestions(run_id: str, suggestions: dict[str, Any]) -> None:
+        import hashlib
+
+        run_dir = Path(app.config["STAGE2_OUTPUT_ROOT"]) / run_id
+        run_dir.mkdir(parents=True, exist_ok=True)
+        content = (json.dumps(suggestions, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+        target = run_dir / "stage2_suggestions.json"
+        temporary = target.with_suffix(".json.tmp")
+        temporary.write_bytes(content)
+        temporary.replace(target)
+        (run_dir / "stage2_suggestions.sha256").write_text(
+            hashlib.sha256(content).hexdigest() + "\n", encoding="ascii"
+        )
 
     def demo_mapping_context() -> dict[str, Any]:
         direct = direct_mapper.map(SAVED_INFERENCE_CVE)
@@ -1091,6 +1168,8 @@ def create_app(
                 cve_id=cve_id,
                 examples=["CVE-2021-41773", *examples],
                 t5_available=generator is not None,
+                stage2_available=app.config["STAGE2_GENERATOR"] is not None,
+                stage2_error="",
             ), status
         return render_template(
             "demo_workspace.html",
@@ -1099,6 +1178,8 @@ def create_app(
             cve_id=cve_id,
             examples=["CVE-2021-41773", *examples],
             t5_available=generator is not None,
+            stage2_available=app.config["STAGE2_GENERATOR"] is not None,
+            stage2_error="",
         )
 
     @app.get("/demo/workspace/runs/<run_id>")
@@ -1111,6 +1192,8 @@ def create_app(
             cve_id=report["cve_id"] if report else "CVE-2021-41773",
             examples=["CVE-2021-41773", *examples],
             t5_available=generator is not None,
+            stage2_available=app.config["STAGE2_GENERATOR"] is not None,
+            stage2_error="",
         ), 200 if report else 409
 
     @app.get("/demo/workspace/runs/<run_id>/download/<kind>")
@@ -1138,6 +1221,56 @@ def create_app(
                 "Content-Disposition": f'attachment; filename="vuln2action-{run_id}-{kind}.{extension}"'
             },
         )
+
+    @app.post("/demo/workspace/runs/<run_id>/stage2")
+    def demo_workspace_stage2(run_id: str) -> Any:
+        origin = request.headers.get("Origin") or request.headers.get("Referer")
+        if (
+            request.remote_addr not in {"127.0.0.1", "::1"}
+            or urlsplit(request.host_url).hostname not in {"localhost", "127.0.0.1", "::1"}
+            or request.headers.get("Sec-Fetch-Site") == "cross-site"
+            or origin
+            and urlsplit(origin).netloc != urlsplit(request.host_url).netloc
+        ):
+            return jsonify({"error": "LOCAL_DEMO_ONLY"}), 403
+        payload, error = read_e2e_artifact(run_id, "run_metadata.json")
+        if payload is None or payload.get("demo_kind") != "STATIC_WORKSPACE":
+            return jsonify({"error": error or "Run không thuộc demo workspace."}), 404
+        report, report_error = static_demo_report(run_id)
+        if report is None:
+            return jsonify({"error": report_error}), 409
+        service = app.config.get("STAGE2_GENERATOR")
+        page = {
+            "report": report,
+            "error": "",
+            "cve_id": report["cve_id"],
+            "examples": ["CVE-2021-41773", *examples],
+            "t5_available": generator is not None,
+            "stage2_available": service is not None,
+        }
+        if service is None:
+            return render_template(
+                "demo_workspace.html",
+                **page,
+                stage2_error="Stage 2 checkpoint chưa được cấu hình (--stage2-checkpoint).",
+            ), 503
+        resolution = resolver.resolve(payload["cve_id"])
+        if resolution.cve is None:
+            return render_template(
+                "demo_workspace.html", **page, stage2_error="CVE không khả dụng cho Stage 2."
+            ), 409
+        try:
+            suggestions = service.suggest(resolution.cve)
+            suggestions["run_id"] = run_id
+            suggestions["created_at"] = datetime.now(UTC).isoformat()
+            write_stage2_suggestions(run_id, suggestions)
+        except (RuntimeError, ValueError, OSError) as exc:
+            return render_template(
+                "demo_workspace.html",
+                **page,
+                stage2_error=f"Stage 2 không chạy được: {type(exc).__name__}.",
+            ), 503
+        return redirect(url_for("demo_workspace_result", run_id=run_id), code=303)
 
     @app.get("/demo/stage-1")
     def e2e_stage_1() -> str:
@@ -1553,6 +1686,7 @@ def create_app(
                 "exploitdb_semantic": semantic_status,
                 "generator": generator_mode,
                 "generator_available": generator is not None,
+                "stage2_generator": app.config["STAGE2_GENERATOR_MODE"],
             }
         ), 200
 
@@ -1570,9 +1704,18 @@ def main(argv: list[str] | None = None) -> int:
             "GUI runs in reference-only demo mode and never loads a checkpoint."
         ),
     )
+    parser.add_argument(
+        "--stage2-checkpoint",
+        default=None,
+        help=(
+            "Optional Stage-2 T5 checkpoint directory for exploit-technique "
+            "candidate suggestions (also $V2A_GUI_STAGE2_CHECKPOINT). "
+            "Suggestions are labelled candidates, never verified mappings."
+        ),
+    )
     parser.add_argument("--port", type=int, default=5000)
     args = parser.parse_args(argv)
-    app = create_app(checkpoint_path=args.checkpoint)
+    app = create_app(checkpoint_path=args.checkpoint, stage2_checkpoint=args.stage2_checkpoint)
     app.run(host="127.0.0.1", port=args.port, debug=False)
     return 0
 

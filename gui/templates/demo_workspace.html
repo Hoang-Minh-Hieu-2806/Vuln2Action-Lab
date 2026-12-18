@@ -78,6 +78,28 @@
     {% if report.preflight %}<p>Static lab preflight: <strong>{{ report.preflight.status }}</strong> · image lock: <strong>{{ report.preflight.image_lock.status }}</strong> · Docker invoked: {{ report.preflight.checks.docker_invoked }}.</p><p class="warning-text">Digest/platform của ba image chưa được xác minh. Approval, nếu có, cũng không có nghĩa lab đã chạy.</p>{% else %}<p>Không có lab preflight tương ứng.</p>{% endif %}
   </section>
 
+  <section class="panel" aria-labelledby="demo-stage2-heading">
+    <h2 id="demo-stage2-heading">5b · Stage 2 exploit-technique suggestions</h2>
+    {% if report.stage2 %}
+      <p><span class="badge badge-warn">STAGE2_MODEL_OUTPUT</span> Candidate từ Stage-2 T5 checkpoint · <strong>chưa xác minh</strong> · checkpoint <code>{{ report.stage2.checkpoint_sha256 or 'unavailable' }}</code> · tạo lúc {{ report.stage2.created_at }}</p>
+      <p class="warning-text">Đây là gợi ý candidate do model sinh, không phải mapping CVE→CAPEC/ExploitDB đã xác minh.</p>
+      <ul>
+      {% for phase, items in report.stage2.phases.items() %}
+        {% if items %}<li><strong>{{ phase }}</strong><ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul></li>{% endif %}
+      {% endfor %}
+      </ul>
+      <details><summary>Raw Stage 2 output</summary><pre class="raw-generation">{{ report.stage2.raw_text }}</pre></details>
+    {% elif stage2_available %}
+      <form method="post" action="{{ url_for('demo_workspace_stage2', run_id=report.run_id) }}">
+        <button type="submit">Chạy Stage 2 mapping suggestions (T5)</button>
+        <p class="hint">Chạy Stage-2 checkpoint cục bộ. Kết quả là candidate được lưu lại, không phải mapping đã xác minh.</p>
+      </form>
+    {% else %}
+      <p class="muted">Stage 2 checkpoint chưa được cấu hình trên GUI này (--stage2-checkpoint).</p>
+    {% endif %}
+    {% if stage2_error %}<p class="warning-text" role="alert">{{ stage2_error }}</p>{% endif %}
+  </section>
+
   <section class="panel" aria-labelledby="demo-evidence-heading">
     <h2 id="demo-evidence-heading">6 · Evidence</h2>
     <p>Run ID: <code>{{ report.run_id }}</code> · tạo lúc {{ report.created_at }} · nguồn {{ report.evidence_source }}.</p>

@@ -105,6 +105,69 @@ def test_tampered_run_evidence_blocks_page_and_download(client):
     assert web.get(location + "/download/json").status_code == 409
 
 
+class _FakeStage2:
+    name = "t5-stage2"
+
+    def __init__(self):
+        self.calls = []
+
+    def suggest(self, cve):
+        self.calls.append(cve.cve_id)
+        return {
+            "status": "STAGE2_MODEL_OUTPUT",
+            "verified_mapping": False,
+            "cve_id": cve.cve_id,
+            "phases": {"Explore": ["recon candidate"], "Experiment": [], "Exploit": []},
+            "raw_text": "Explore: recon candidate",
+            "checkpoint_id": "fake",
+            "checkpoint_sha256": "deadbeef",
+        }
+
+
+def _stage2_app(tmp_path, fake):
+    app = create_app(enable_generation=False, enable_nvd_lookup=False, stage2_generator=fake)
+    app.config["E2E_OUTPUT_ROOT"] = str(tmp_path / "runs")
+    app.config["STAGE2_OUTPUT_ROOT"] = str(tmp_path / "stage2")
+    return app
+
+
+def test_stage2_suggestions_persist_reload_and_detect_tampering(tmp_path):
+    fake = _FakeStage2()
+    web = _stage2_app(tmp_path, fake).test_client()
+    location, _ = start(web)
+    run_id = location.rsplit("/", 1)[-1]
+    assert "Chạy Stage 2 mapping suggestions" in web.get(location).text
+    assert web.post(location + "/stage2").status_code == 303
+    assert fake.calls == ["CVE-2021-41773"]
+    page = web.get(location)
+    assert "STAGE2_MODEL_OUTPUT" in page.text
+    assert "recon candidate" in page.text
+    # A fresh app instance re-reads the persisted file, never session state.
+    restarted = _stage2_app(tmp_path, None)
+    assert "recon candidate" in restarted.test_client().get(location).text
+    # Tampering with the persisted suggestions hides them (digest mismatch).
+    path = tmp_path / "stage2" / run_id / "stage2_suggestions.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["phases"]["Explore"] = ["tampered"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert "tampered" not in restarted.test_client().get(location).text
+
+
+def test_stage2_route_requires_local_request(tmp_path):
+    web = _stage2_app(tmp_path, _FakeStage2()).test_client()
+    location, _ = start(web)
+    response = web.post(location + "/stage2", headers={"Origin": "https://evil.example"})
+    assert response.status_code == 403
+
+
+def test_stage2_route_reports_unconfigured_checkpoint(tmp_path):
+    web = _stage2_app(tmp_path, None).test_client()
+    location, _ = start(web)
+    response = web.post(location + "/stage2")
+    assert response.status_code == 503
+    assert "Stage 2 checkpoint chưa được cấu hình" in response.text
+
+
 @pytest.mark.parametrize(
     "kwargs",
     [

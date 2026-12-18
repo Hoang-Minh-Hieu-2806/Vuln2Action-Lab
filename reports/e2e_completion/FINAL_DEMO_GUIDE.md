@@ -72,6 +72,16 @@ Các trạng thái khác có thể xuất hiện: `BLOCKED_IMAGE_IDENTITY`, `BLO
 - Checkpoint được kiểm tra tồn tại (config, tokenizer, weights) trước khi load; không có checkpoint thì GUI hiển thị lý do và dùng fallback có nhãn, **không giả vờ** T5 đã sinh kết quả.
 - Trong repository hiện tại, `data/external/t5_stage1_resume6_output` chỉ có manifest/config (không có weights), nên demo mặc định là `DEMO_FALLBACK`. Muốn chứng minh T5 thật phải truyền `--checkpoint` tới thư mục checkpoint đầy đủ.
 
+## 6b. Stage 2 (exploit-technique suggestions)
+
+- Bật bằng `--stage2-checkpoint <dir>` hoặc `$V2A_GUI_STAGE2_CHECKPOINT` (không có thì GUI vẫn chạy, chỉ ẩn phần này).
+- Checkpoint Stage 2 không nằm trong repo; lấy từ Kaggle kernel `ttalgies/v2a-t5-stage2-train-only`:
+  `kaggle kernels output ttalgies/v2a-t5-stage2-train-only -p <thư-mục>` rồi trỏ tới `<thư-mục>\t5_stage2_outputs\final`.
+- Trên trang kết quả của một run demo, bấm **“Chạy Stage 2 mapping suggestions (T5)”**. Kết quả hiển thị badge `STAGE2_MODEL_OUTPUT`, checkpoint SHA-256, technique theo phase Explore/Experiment/Exploit và raw output.
+- Nhấn mạnh khi nói: đây là **candidate do model sinh**, không phải mapping CVE→CAPEC/ExploitDB đã xác minh; kết quả được lưu kèm SHA-256 và đọc lại từ đĩa.
+- Cần RAM trống ≥ 4 GB (dùng chung preflight với Stage 1). Inference CPU mất khoảng 1–3 phút.
+- Kết quả đã kiểm chứng 2026-12-18: checkpoint SHA-256 `2ccfae42a6022e16d5edfd6a65c15ef76a1330f129a635e7fc474764c09de048`, output dạng `Explore: <tên technique>; ... Experiment: ... Exploit: ...`.
+
 ## 7. Cách giải thích CWE/CAPEC mapping
 
 - **CWE** là nhãn có sẵn trong snapshot benchmark cục bộ (directly verified mapping) — với CVE-2021-41773 là CWE-22.
