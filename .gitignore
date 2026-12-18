@@ -73,3 +73,5 @@ graphify-out/*
 docker-compose.override.yml
 *.log
 
+
+artifacts/stage2_runs/
