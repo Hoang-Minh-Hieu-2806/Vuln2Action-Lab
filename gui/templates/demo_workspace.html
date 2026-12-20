@@ -36,6 +36,7 @@
   {% set a = report.analysis %}
   <section class="panel result" aria-labelledby="demo-analysis-heading">
     <h2 id="demo-analysis-heading">2 · Vulnerability analysis</h2>
+    {% if report.demo_split %}<p><span class="badge badge-warn">{{ report.demo_split }}</span> Sample selected from the fixed test split; it was never used for training.</p>{% endif %}
     <div class="badges"><span class="badge badge-benchmark">{{ a.record_kind }}</span><span class="badge badge-neutral">{{ a.resolution.provider }}</span></div>
     <h3>{{ report.cve_id }}</h3>
     <p>{{ a.description }}</p>

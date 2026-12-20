@@ -12,11 +12,12 @@ Từ thư mục repository `Vuln2Action-Lab`:
 
 ```powershell
 pip install -e ".[gui]"
-python gui/app.py
+python gui/app.py --demo-benchmark evaluation/datasets/demo_seed45_test.json
 ```
 
 Mở trình duyệt tại: `http://127.0.0.1:5000/demo/workspace`
 
+- `--demo-benchmark` thêm 2 CVE được chọn từ **seed-45 test split** (không dùng để train) vào GUI, có badge `seed-45 test (group-disjoint)` trên trang kết quả.
 - GUI chỉ bind `127.0.0.1` (localhost), các thao tác ghi run bị chặn nếu request đến từ host/Origin khác.
 - Muốn đổi cổng: `python gui/app.py --port 5001`.
 - Chạy T5 inference thật (tùy chọn, tốn tài nguyên): `python gui/app.py --checkpoint <thư-mục-checkpoint>` hoặc đặt biến môi trường `V2A_GUI_CHECKPOINT`. Không có hai tùy chọn này thì GUI không bao giờ load checkpoint.
@@ -31,15 +32,23 @@ Mở trình duyệt tại: `http://127.0.0.1:5000/demo/workspace`
 
 ## 3. CVE dùng để demo
 
-**CVE-2021-41773** (Apache HTTP Server 2.4.49 — path traversal, CWE-22).
+Ba CVE, mỗi CVE một vai trò rõ ràng:
 
-- Có sẵn trong retrieval benchmark cục bộ và có lab Apache tương ứng trong `labs/cve-2021-41773-apache`.
-- Có thể thử CVE khác trong benchmark (ví dụ CVE-2021-44228) nhưng chỉ có phần phân tích, không có workflow/lab → trang hiển thị chế độ analysis-only.
-- CVE không có trong benchmark (ví dụ CVE-2099-9999) → lỗi 404 rõ ràng; CVE sai định dạng → lỗi 422. Không metadata nào được tự sinh.
+| CVE | Vai trò | Split |
+|---|---|---|
+| `CVE-2023-40299` | Demo **chất lượng model: ca tốt** (CAPEC-640, ROUGE-L 0,2134; BLEU 0,0977) | seed-45 **test** |
+| `CVE-2021-27780` | Demo **chất lượng model: ca fail** (CAPEC-231, ROUGE-L 0,0787; BLEU 0,0049) | seed-45 **test** |
+| `CVE-2021-41773` | Demo **hạ tầng lab Apache** (workflow, action review, preflight) — **không** phải mẫu đánh giá model | ngoài test |
+
+- 2 CVE test được chọn từ 1.549 rows của seed-45 group-disjoint test, mỗi CVE một CAPEC nhóm khác nhau; file `evaluation/datasets/demo_seed45_test.json` ghi lại rule chọn và hash nguồn.
+- CVE-2021-41773 có sẵn trong retrieval benchmark và lab Apache, nhưng **không nằm trong test set** → chỉ dùng cho phần lab, nói rõ với thầy.
+- CVE khác trong benchmark (ví dụ CVE-2021-44228): analysis-only.
+- CVE không có trong benchmark (ví dụ CVE-2099-9999): lỗi 404 rõ ràng; sai định dạng: 422. Không metadata nào được tự sinh.
 
 ## 4. Kịch bản demo từng bước
 
-1. **Vulnerability Input** — mở `/demo/workspace`, nhập `CVE-2021-41773`, bấm “Chạy demo cục bộ”.
+0. **Demo chất lượng model (test set)** — nhập `CVE-2023-40299` (ca tốt) và `CVE-2021-27780` (ca fail). Cả hai hiện badge `seed-45 test (group-disjoint)` + “never used for training”. Giải thích: đây là mẫu lấy từ test split, không phải train.
+1. **Vulnerability Input** — mở `/demo/workspace`, nhập `CVE-2021-41773`, bấm “Run local demo”.
 2. **Vulnerability Analysis** — trang kết quả hiển thị mô tả CVE, nguồn dữ liệu (`source_uri`, provider `local_retrieval_benchmark`), CWE, CAPEC candidate, ExploitDB metadata.
 3. **T5 Workflow Generation** — khối workflow hiển thị `workflow_source` và lý do. Trên máy không có checkpoint, nguồn là `DEMO_FALLBACK` (reference workflow), không phải T5.
 4. **Workflow Visualization** — từng bước: action, target, parameters, expected result, evidence requirement, safety status. Xem JSON trong `<details>` hoặc tải `workflow JSON`.
@@ -64,6 +73,16 @@ Với CVE-2021-41773 trên GUI không bật checkpoint:
 | Export | JSON/Markdown/workflow JSON đều tải được (`200`, `Content-Disposition: attachment`) |
 
 Các trạng thái khác có thể xuất hiện: `BLOCKED_IMAGE_IDENTITY`, `BLOCKED_ACTION_REVIEW`, `BLOCKED_BOTH`, `STATIC_READINESS_COMPLETE`, `EXECUTION_NOT_IMPLEMENTED`.
+
+## 5b. Kết quả theo nhóm (nói gì với thầy)
+
+Nguồn: `reports/e2e_completion/grouped_generation_results.md` (script `scripts/grouped_generation_eval.py`, chạy trên 1.549 test rows).
+
+- **Nhóm hệ thống làm tốt:** CAPEC-76 (n=431) BLEU 0,2516 / ROUGE-L 0,4727 (chỉ 33% weak); flow 4 step (n=1.019) ROUGE-L 0,2973.
+- **Nhóm fail:** CAPEC-127, CAPEC-653, CAPEC-111, CAPEC-95, CAPEC-43 (đều ~100% weak, ROUGE-L 0,14–0,19); flow 5 step (ROUGE-L 0,1407); target dài > Q3 (0,1498, 98% weak).
+- **Failure mode:** 499 rows bị lặp phase Explore (ROUGE-L 0,1946), 48 rows lặp Experiment (0,1554), 63 rows thiếu hẳn Exploit (0,1466).
+- **Liên kết với đặc tính CVE:** CVE ánh xạ vào CAPEC có flow 4 bước, mô tả ngắn/trung bình → hệ thống ổn; CVE thuộc nhóm CAPEC nhiều bước phức tạp hoặc target dài → hệ thống fail, gợi ý thiếu/sai bước.
+- **Ca demo đối chiếu:** `CVE-2023-40299` (ROUGE-L 0,2134) vs `CVE-2021-27780` (ROUGE-L 0,0787) — cùng test set, khác nhóm, cho thấy rõ "nhóm nào dễ/khó".
 
 ## 6. Cách giải thích T5 generation
 

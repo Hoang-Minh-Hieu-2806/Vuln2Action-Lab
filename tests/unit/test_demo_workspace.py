@@ -1,6 +1,7 @@
 """GUI demo uses local CVE data and persisted static evidence only."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -182,3 +183,21 @@ def test_workspace_write_requires_local_request(client, kwargs):
     response = web.post("/demo/workspace", data={"cve_id": "CVE-2021-41773"}, **kwargs)
     assert response.status_code == 403
     assert not runs.exists()
+
+
+def test_seed45_test_demo_cve_shows_split_badge(tmp_path):
+    demo = Path(__file__).resolve().parents[2] / "evaluation" / "datasets" / "demo_seed45_test.json"
+    app = create_app(
+        enable_generation=False,
+        enable_nvd_lookup=False,
+        demo_benchmark_path=demo,
+    )
+    app.config["E2E_OUTPUT_ROOT"] = str(tmp_path / "runs")
+    web = app.test_client()
+    location, _ = start(web, "CVE-2023-40299")
+    page = web.get(location)
+    assert page.status_code == 200
+    assert "seed-45 test" in page.text
+    assert "never used for training" in page.text
+    report = web.get(location + "/download/json").get_json()
+    assert report["demo_split"] == "seed-45 test (group-disjoint)"

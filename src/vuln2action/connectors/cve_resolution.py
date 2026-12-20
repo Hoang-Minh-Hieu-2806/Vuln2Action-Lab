@@ -65,15 +65,18 @@ class CveResolver:
         sample_source_uri: str = "data/samples/sample_cves.json",
         nvd_client: NvdClient | None = None,
         enable_nvd: bool = False,
+        extra_benchmark_paths: tuple[str | Path, ...] = (),
     ) -> None:
         self.reproduction_records = reproduction_records
         self.reproduction_source_uri = reproduction_source_uri
         self.sample_records = sample_records or {}
         self.sample_source_uri = sample_source_uri
         self.benchmark_path = Path(benchmark_path)
+        self.extra_benchmark_paths = tuple(Path(path) for path in extra_benchmark_paths)
         self.nvd_client = nvd_client
         self.enable_nvd = enable_nvd
         self._benchmark_records: dict[str, tuple[CveRecord, dict[str, Any], str]] | None = None
+        self._benchmark_sources: dict[str, str] = {}
 
     @staticmethod
     def _now() -> str:
@@ -82,27 +85,31 @@ class CveResolver:
     def _benchmark(self) -> dict[str, tuple[CveRecord, dict[str, Any], str]]:
         if self._benchmark_records is not None:
             return self._benchmark_records
-        payload = json.loads(self.benchmark_path.read_text(encoding="utf-8"))
-        if not isinstance(payload, dict) or not isinstance(payload.get("cases"), list):
-            raise TypeError(f"Invalid CVE retrieval benchmark: {self.benchmark_path}")
-        label_source = str(payload.get("labels_source", ""))
-        description = str(payload.get("description", ""))
         records: dict[str, tuple[CveRecord, dict[str, Any], str]] = {}
-        for case in payload["cases"]:
-            if not isinstance(case, dict):
-                continue
-            cve_id = str(case.get("cve_id", "")).strip().upper()
-            summary = str(case.get("query", "")).strip()
-            if not _CVE_ID.fullmatch(cve_id) or not summary:
-                continue
-            relevant = case.get("relevant")
-            cwe_ids = [
-                value.strip().upper()
-                for value in (relevant if isinstance(relevant, list) else [])
-                if isinstance(value, str) and re.fullmatch(r"CWE-\d+", value.strip(), re.IGNORECASE)
-            ]
-            record = CveRecord(cve_id=cve_id, description=summary, cwe=cwe_ids)
-            records[cve_id] = (record, case, label_source or description)
+        # The primary benchmark wins on duplicate CVE ids; extra files only add.
+        for path in (self.benchmark_path, *self.extra_benchmark_paths):
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(payload, dict) or not isinstance(payload.get("cases"), list):
+                raise TypeError(f"Invalid CVE retrieval benchmark: {path}")
+            label_source = str(payload.get("labels_source", ""))
+            description = str(payload.get("description", ""))
+            for case in payload["cases"]:
+                if not isinstance(case, dict):
+                    continue
+                cve_id = str(case.get("cve_id", "")).strip().upper()
+                summary = str(case.get("query", "")).strip()
+                if not _CVE_ID.fullmatch(cve_id) or not summary or cve_id in records:
+                    continue
+                relevant = case.get("relevant")
+                cwe_ids = [
+                    value.strip().upper()
+                    for value in (relevant if isinstance(relevant, list) else [])
+                    if isinstance(value, str)
+                    and re.fullmatch(r"CWE-\d+", value.strip(), re.IGNORECASE)
+                ]
+                record = CveRecord(cve_id=cve_id, description=summary, cwe=cwe_ids)
+                records[cve_id] = (record, case, label_source or description)
+                self._benchmark_sources[cve_id] = path.as_posix()
         self._benchmark_records = records
         return records
 
@@ -153,7 +160,7 @@ class CveResolver:
                 status="RESOLVED_LOCAL",
                 cve=record,
                 provider="local_retrieval_benchmark",
-                source_uri=self.benchmark_path.as_posix(),
+                source_uri=self._benchmark_sources.get(requested, self.benchmark_path.as_posix()),
                 source_record_id=str(case.get("case_id", requested)),
                 source_snapshot=match.group(1) if match else "",
                 cwe_source=label_source,

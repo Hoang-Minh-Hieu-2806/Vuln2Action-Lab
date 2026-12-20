@@ -335,6 +335,7 @@ def create_app(
     saved_inference_path: str | Path | None = None,
     stage2_checkpoint: str | Path | None = None,
     stage2_generator: Any | None = None,
+    demo_benchmark_path: str | Path | None = None,
 ) -> Flask:
     root = Path(dataset_dir)
     try:
@@ -390,6 +391,7 @@ def create_app(
         if benchmark_path is not None
         else _ROOT / "evaluation" / "datasets" / "retrieval_benchmark.json"
     )
+    demo_benchmark_file = Path(demo_benchmark_path) if demo_benchmark_path is not None else None
     use_nvd = (
         enable_nvd_lookup
         if enable_nvd_lookup is not None
@@ -399,6 +401,7 @@ def create_app(
         reproduction_records=dataset.cves,
         reproduction_source_uri=(root / "cves.jsonl").as_posix(),
         benchmark_path=benchmark_file,
+        extra_benchmark_paths=(demo_benchmark_file,) if demo_benchmark_file else (),
         nvd_client=nvd_client
         if nvd_client is not None
         else (NvdClient(timeout=10.0, max_retries=1) if use_nvd else None),
@@ -499,6 +502,7 @@ def create_app(
     app.config["E2E_OUTPUT_ROOT"] = str(_ROOT / "artifacts" / "e2e_runs")
     app.config["E2E_MIN_AVAILABLE_MEMORY_BYTES"] = 4 * 1024**3
     app.config["STAGE2_OUTPUT_ROOT"] = str(_ROOT / "artifacts" / "stage2_runs")
+    app.config["DEMO_BENCHMARK_PATH"] = str(demo_benchmark_file) if demo_benchmark_file else ""
     app.config["STAGE2_GENERATOR"] = stage2_service
     app.config["STAGE2_GENERATOR_MODE"] = stage2_mode
     app.config["STAGE2_GENERATOR_ERROR"] = stage2_error
@@ -899,6 +903,8 @@ def create_app(
         if not re.fullmatch(r"CVE-\d{4}-\d{4,}", cve_id):
             return None, "Enter a CVE ID in the form CVE-YYYY-NNNN.", 422
         benchmark_case, _ = _load_local_benchmark_case(benchmark_file, cve_id)
+        if not benchmark_case and demo_benchmark_file:
+            benchmark_case, _ = _load_local_benchmark_case(demo_benchmark_file, cve_id)
         if not benchmark_case:
             return None, f"{cve_id} is not in the local CVE benchmark.", 404
         resolution = resolver.resolve(cve_id)
@@ -935,6 +941,7 @@ def create_app(
             "run_id": run_id,
             "created_at": datetime.now(UTC).isoformat(),
             "demo_kind": "STATIC_WORKSPACE",
+            "demo_split": str(benchmark_case.get("dataset_split", "")),
             "cve_id": cve_id,
             "state": "STATIC_DEMO" if workflow else "ANALYSIS_ONLY",
             "workflow_source": "DEMO_FALLBACK" if workflow else "UNAVAILABLE",
@@ -1007,6 +1014,7 @@ def create_app(
                 "run_id": run_id,
                 "created_at": payload["created_at"],
                 "cve_id": payload["cve_id"],
+                "demo_split": payload.get("demo_split", ""),
                 "analysis": payload["demo_analysis"],
                 "workflow_source": payload["workflow_source"],
                 "generation_status": payload["generation_status"],
@@ -1713,9 +1721,22 @@ def main(argv: list[str] | None = None) -> int:
             "Suggestions are labelled candidates, never verified mappings."
         ),
     )
+    parser.add_argument(
+        "--demo-benchmark",
+        default=None,
+        help=(
+            "Optional extra benchmark JSON with demo CVEs selected from the fixed test "
+            "split (e.g. evaluation/datasets/demo_seed45_test.json). The main benchmark "
+            "still takes precedence for duplicate CVE ids."
+        ),
+    )
     parser.add_argument("--port", type=int, default=5000)
     args = parser.parse_args(argv)
-    app = create_app(checkpoint_path=args.checkpoint, stage2_checkpoint=args.stage2_checkpoint)
+    app = create_app(
+        checkpoint_path=args.checkpoint,
+        stage2_checkpoint=args.stage2_checkpoint,
+        demo_benchmark_path=args.demo_benchmark,
+    )
     app.run(host="127.0.0.1", port=args.port, debug=False)
     return 0
 

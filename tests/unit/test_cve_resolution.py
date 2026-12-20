@@ -145,3 +145,31 @@ def test_optional_nvd_rejects_mismatched_record_id(benchmark: Path):
 
     assert result.status == "SOURCE_UNAVAILABLE"
     assert "returned 'CVE-2099-54321'" in result.message
+
+
+def test_extra_benchmark_paths_add_records_without_overriding_primary(
+    benchmark: Path, tmp_path: Path
+):
+    extra = tmp_path / "demo_seed45_test.json"
+    extra.write_text(
+        '{"description":"demo test split","labels_source":"seed-45 test",'
+        '"cases":[{"case_id":"RET-TEST-001","cve_id":"CVE-2023-40299",'
+        '"query":"Kong Insomnia description.","relevant":[]},'
+        '{"case_id":"RET-OVERRIDE","cve_id":"CVE-2021-44228",'
+        '"query":"should not win","relevant":["CWE-1"]}]}',
+        encoding="utf-8",
+    )
+    resolver = CveResolver(
+        reproduction_records={},
+        benchmark_path=benchmark,
+        extra_benchmark_paths=(extra,),
+    )
+
+    added = resolver.resolve("CVE-2023-40299")
+    assert added.provider == "local_retrieval_benchmark"
+    assert added.cve.description == "Kong Insomnia description."
+    assert added.source_uri == extra.as_posix()
+
+    primary = resolver.resolve("CVE-2021-44228")
+    assert primary.cve.description == "Apache Log4j2 JNDI description."
+    assert primary.source_uri == benchmark.as_posix()

@@ -1,0 +1,45 @@
+{
+  "version": "1.0.0",
+  "description": "Two demo CVEs selected from the seed-45 group-disjoint TEST split of the Stage-1 T5 flow dataset; never used for training.",
+  "labels_source": "flow_test.jsonl (ttalgies/v2a-stage1-seed45-split) joined with the Resume6 fixed-test predictions; CAPEC labels come from the flow dataset",
+  "k": 3,
+  "dataset_split": "seed-45 test (group-disjoint)",
+  "selection": {
+    "rule": "one comparatively strong CVE and one clear failure from different CAPEC groups",
+    "predictions_sha256": "556f623f2f526993ed350de0e68af0be52e7a31c3825bb01a127159ea9b2eb8f",
+    "flow_test_sha256": "05d67c98323a48f72025aa9d3f2dccc8197257a2b931511d7004e11e38c34800",
+    "test_rows": 1549
+  },
+  "cases": [
+    {
+      "case_id": "RET-TEST-001",
+      "cve_id": "CVE-2023-40299",
+      "query": "Kong Insomnia 2023.4.0 on macOS allows attackers to execute code and access restricted files, or make requests for TCC permissions, by using the DYLD_INSERT_LIBRARIES environment variable.",
+      "relevant": [],
+      "dataset_split": "seed-45 test (group-disjoint)",
+      "capec_id": "CAPEC-640",
+      "capec_name": "Inclusion of Code in Existing Process",
+      "selection_role": "comparatively strong output",
+      "measured": {
+        "bleu_sentence": 0.0977,
+        "rougeL_f1": 0.2134,
+        "reference_chars": 898
+      }
+    },
+    {
+      "case_id": "RET-TEST-002",
+      "cve_id": "CVE-2021-27780",
+      "query": "The software may be vulnerable to both Un-Auth XML interaction and unauthenticated device enrollment.",
+      "relevant": [],
+      "dataset_split": "seed-45 test (group-disjoint)",
+      "capec_id": "CAPEC-231",
+      "capec_name": "Oversized Serialized Data Payloads",
+      "selection_role": "clear failure (worst ROUGE-L)",
+      "measured": {
+        "bleu_sentence": 0.0049,
+        "rougeL_f1": 0.0787,
+        "reference_chars": 297
+      }
+    }
+  ]
+}
