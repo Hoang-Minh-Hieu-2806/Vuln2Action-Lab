@@ -40,6 +40,8 @@ def test_real_local_cve_end_to_end_static_demo_reload_and_exports(client):
         "NOT_RUN",
         "report JSON",
         "report Markdown",
+        "PoC draft",
+        "NOT_EXECUTED",
     ):
         assert marker in page.text
     run_id = location.rsplit("/", 1)[-1]
@@ -47,12 +49,17 @@ def test_real_local_cve_end_to_end_static_demo_reload_and_exports(client):
     json_response = web.get(location + "/download/json")
     markdown_response = web.get(location + "/download/md")
     workflow_response = web.get(location + "/download/workflow")
+    poc_response = web.get(location + "/download/poc")
     assert (
         json_response.status_code
         == markdown_response.status_code
         == workflow_response.status_code
+        == poc_response.status_code
         == 200
     )
+    poc = poc_response.get_json()
+    assert poc["execution_status"] == "NOT_EXECUTED"
+    assert poc["steps"] and all("127.0.0.1" in step["command"] for step in poc["steps"])
     assert "attachment" in json_response.headers["Content-Disposition"]
     report = json_response.get_json()
     assert report["analysis"]["resolution"]["provider"] == "local_retrieval_benchmark"
@@ -92,6 +99,7 @@ def test_other_real_benchmark_cve_is_analysis_only(client):
     assert report["preflight"] is None
     assert report["execution_status"] == "EXECUTION_NOT_IMPLEMENTED"
     assert web.get(location + "/download/workflow").status_code == 404
+    assert web.get(location + "/download/poc").status_code == 404
 
 
 def test_tampered_run_evidence_blocks_page_and_download(client):

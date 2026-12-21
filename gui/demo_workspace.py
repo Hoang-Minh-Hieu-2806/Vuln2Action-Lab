@@ -164,5 +164,12 @@ def markdown_report(report: dict) -> str:
         f"- `{item['file']}` SHA-256 `{item['sha256']}` — {item['integrity']}"
         for item in report["evidence"]
     )
+    if report.get("poc"):
+        rows += ["", "## PoC draft (reference only, NOT executed)", ""]
+        rows.append(f"Probes target `{line(report['poc']['lab_base_url'])}` only.")
+        rows.extend(
+            f"{step['number']}. {line(step['action'])}: `{line(step['command'])}`"
+            for step in report["poc"]["steps"]
+        )
     rows.extend(["", "No image, container, exploit, or CVE reproduction was verified.", ""])
     return "\n".join(rows)

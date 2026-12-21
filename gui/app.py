@@ -145,6 +145,7 @@ from vuln2action.connectors.nvd import NvdClient
 from vuln2action.domain import EvidenceBundle
 from vuln2action.exploitdb import DirectCveMapper, build_exploitdb_view, load_semantic_index
 from vuln2action.generation.flow_dataset import PHASES, phase_steps
+from vuln2action.generation.poc import build_poc_draft
 from vuln2action.mapping import (
     capec_sort_key,
     load_selection_dataset,
@@ -1021,6 +1022,13 @@ def create_app(
                 "generation_reason": payload["generation_reason"],
                 "workflow": workflow.model_dump(mode="json") if workflow else None,
                 "workflow_steps": workflow_view(workflow),
+                "poc": build_poc_draft(
+                    workflow,
+                    getattr(workflow, "lab_id", None),
+                    payload.get("demo_analysis", {}).get("description", ""),
+                )
+                if workflow
+                else None,
                 "action_preview": payload.get("action_preview"),
                 "review": review,
                 "preflight": preflight,
@@ -1206,22 +1214,30 @@ def create_app(
 
     @app.get("/demo/workspace/runs/<run_id>/download/<kind>")
     def demo_workspace_download(run_id: str, kind: str) -> Any:
-        if kind not in {"json", "md", "workflow"}:
+        if kind not in {"json", "md", "workflow", "poc"}:
             return jsonify({"error": "Unsupported report format."}), 404
         report, error = static_demo_report(run_id)
         if report is None:
             return jsonify({"error": error}), 409
         if kind == "workflow" and report["workflow"] is None:
             return jsonify({"error": "Workflow unavailable."}), 404
+        if kind == "poc" and report["poc"] is None:
+            return jsonify({"error": "PoC draft unavailable."}), 404
         body = (
             json.dumps(
-                report["workflow"] if kind == "workflow" else report, indent=2, ensure_ascii=False
+                report["workflow"]
+                if kind == "workflow"
+                else report["poc"]
+                if kind == "poc"
+                else report,
+                indent=2,
+                ensure_ascii=False,
             )
             + "\n"
             if kind != "md"
             else markdown_report(report)
         )
-        extension = "json" if kind == "workflow" else kind
+        extension = "json" if kind in {"workflow", "poc"} else kind
         return Response(
             body,
             mimetype="application/json" if kind != "md" else "text/markdown",
