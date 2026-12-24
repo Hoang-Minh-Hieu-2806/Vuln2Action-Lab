@@ -41,6 +41,8 @@ def test_real_local_cve_end_to_end_static_demo_reload_and_exports(client):
         "report JSON",
         "report Markdown",
         "PoC draft",
+        "Generated exploit code",
+        "Download exploit code (.py)",
         "NOT_EXECUTED",
     ):
         assert marker in page.text
@@ -50,13 +52,20 @@ def test_real_local_cve_end_to_end_static_demo_reload_and_exports(client):
     markdown_response = web.get(location + "/download/md")
     workflow_response = web.get(location + "/download/workflow")
     poc_response = web.get(location + "/download/poc")
+    exploit_response = web.get(location + "/download/exploit")
     assert (
         json_response.status_code
         == markdown_response.status_code
         == workflow_response.status_code
         == poc_response.status_code
+        == exploit_response.status_code
         == 200
     )
+    assert exploit_response.mimetype == "text/x-python"
+    assert "attachment" in exploit_response.headers["Content-Disposition"]
+    assert ".py" in exploit_response.headers["Content-Disposition"]
+    assert "Generated reference exploit code for CVE-2021-41773" in exploit_response.text
+    compile(exploit_response.text, "generated_exploit.py", "exec")
     poc = poc_response.get_json()
     assert poc["execution_status"] == "NOT_EXECUTED"
     assert poc["steps"] and all("127.0.0.1" in step["command"] for step in poc["steps"])
@@ -68,8 +77,11 @@ def test_real_local_cve_end_to_end_static_demo_reload_and_exports(client):
     assert report["action_preview"]["status"] == "WORKFLOW_INCOMPLETE"
     assert report["review"]["readiness"] == "BLOCKED_BOTH"
     assert report["execution_status"] == "EXECUTION_NOT_IMPLEMENTED"
+    assert report["exploit_code"]["execution_status"] == "NOT_EXECUTED"
+    assert report["exploit_code"]["vulnerability_class"] == "path_traversal"
     assert all(item["integrity"] == "MATCH" for item in report["evidence"])
     assert "snippet" not in json_response.text.lower()
+    assert "Generated exploit code" in markdown_response.text
     assert "No image, container, exploit" in markdown_response.text
     assert workflow_response.get_json()["provider"] == "reference_workflow"
     assert web.get(f"/demo/runs/{run_id}/actions").status_code == 200
@@ -100,6 +112,7 @@ def test_other_real_benchmark_cve_is_analysis_only(client):
     assert report["execution_status"] == "EXECUTION_NOT_IMPLEMENTED"
     assert web.get(location + "/download/workflow").status_code == 404
     assert web.get(location + "/download/poc").status_code == 404
+    assert web.get(location + "/download/exploit").status_code == 404
 
 
 def test_tampered_run_evidence_blocks_page_and_download(client):

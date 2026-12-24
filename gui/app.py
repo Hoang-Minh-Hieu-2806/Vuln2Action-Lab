@@ -144,6 +144,7 @@ from vuln2action.connectors.cve_resolution import CveResolver
 from vuln2action.connectors.nvd import NvdClient
 from vuln2action.domain import EvidenceBundle
 from vuln2action.exploitdb import DirectCveMapper, build_exploitdb_view, load_semantic_index
+from vuln2action.generation.exploit_code import build_exploit_code
 from vuln2action.generation.flow_dataset import PHASES, phase_steps
 from vuln2action.generation.poc import build_poc_draft
 from vuln2action.mapping import (
@@ -1011,12 +1012,15 @@ def create_app(
                 }
             if payload.get("execution_status") != "EXECUTION_NOT_IMPLEMENTED":
                 return None, "Run execution status is invalid."
+            analysis = payload["demo_analysis"]
+            capec = analysis.get("capec", {})
+            cwe = analysis.get("cwe", {})
             return {
                 "run_id": run_id,
                 "created_at": payload["created_at"],
                 "cve_id": payload["cve_id"],
                 "demo_split": payload.get("demo_split", ""),
-                "analysis": payload["demo_analysis"],
+                "analysis": analysis,
                 "workflow_source": payload["workflow_source"],
                 "generation_status": payload["generation_status"],
                 "generation_reason": payload["generation_reason"],
@@ -1025,7 +1029,17 @@ def create_app(
                 "poc": build_poc_draft(
                     workflow,
                     getattr(workflow, "lab_id", None),
-                    payload.get("demo_analysis", {}).get("description", ""),
+                    analysis.get("description", ""),
+                )
+                if workflow
+                else None,
+                "exploit_code": build_exploit_code(
+                    workflow,
+                    analysis.get("description", ""),
+                    cwe_ids=tuple(cwe.get("cwe_ids") or ()),
+                    capec_name=capec.get("selected_capec_name")
+                    or capec.get("selected_capec_id")
+                    or "",
                 )
                 if workflow
                 else None,
@@ -1214,7 +1228,7 @@ def create_app(
 
     @app.get("/demo/workspace/runs/<run_id>/download/<kind>")
     def demo_workspace_download(run_id: str, kind: str) -> Any:
-        if kind not in {"json", "md", "workflow", "poc"}:
+        if kind not in {"json", "md", "workflow", "poc", "exploit"}:
             return jsonify({"error": "Unsupported report format."}), 404
         report, error = static_demo_report(run_id)
         if report is None:
@@ -1223,6 +1237,19 @@ def create_app(
             return jsonify({"error": "Workflow unavailable."}), 404
         if kind == "poc" and report["poc"] is None:
             return jsonify({"error": "PoC draft unavailable."}), 404
+        if kind == "exploit" and report["exploit_code"] is None:
+            return jsonify({"error": "Generated exploit code unavailable."}), 404
+        if kind == "exploit":
+            code = report["exploit_code"]
+            return Response(
+                code["script"],
+                mimetype="text/x-python",
+                headers={
+                    "Content-Disposition": (
+                        f'attachment; filename="vuln2action-{run_id}-{code["filename"]}"'
+                    )
+                },
+            )
         body = (
             json.dumps(
                 report["workflow"]

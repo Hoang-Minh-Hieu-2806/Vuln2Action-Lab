@@ -78,6 +78,20 @@
     {% else %}<p class="muted">No workflow, so no PoC draft.</p>{% endif %}
   </section>
 
+  <section class="panel" aria-labelledby="demo-exploit-heading">
+    <h2 id="demo-exploit-heading">4c · Generated exploit code (reference only)</h2>
+    {% if report.exploit_code %}
+      {% set c = report.exploit_code %}
+      <p><span class="badge badge-warn">NOT_EXECUTED</span> {{ c.safety }}</p>
+      <p>Source: <strong>{{ c.source }}</strong> · class: <code>{{ c.vulnerability_class }}</code> ({{ c.class_basis }}) · language: <code>{{ c.language }}</code> · default target: <code>{{ c.default_target }}</code>.</p>
+      <p class="warning-text">{{ c.provenance }} {{ c.correspondence }}</p>
+      <details><summary>View generated Python exploit reference ({{ c.script|length }} chars)</summary><pre class="raw-generation"><code>{{ c.script }}</code></pre></details>
+      <details><summary>Workflow step → generated code correspondence</summary><div class="demo-table-wrap"><table class="demo-table"><thead><tr><th>#</th><th>Workflow action</th><th>Mapped code</th><th>Role</th></tr></thead><tbody>{% for step in c.steps %}<tr><td>{{ step.number }}</td><td>{{ step.action }}</td><td><code>{{ step.mapped_to }}</code></td><td>{{ step.role }}</td></tr>{% endfor %}</tbody></table></div></details>
+      <details><summary>What this generated code does not claim</summary><ul>{% for item in c.not_claimed %}<li>{{ item }}</li>{% endfor %}</ul></details>
+      <a class="saved-result-link" href="{{ url_for('demo_workspace_download', run_id=report.run_id, kind='exploit') }}">Download exploit code (.py)</a>
+    {% else %}<p class="muted">No workflow, so no generated exploit code.</p>{% endif %}
+  </section>
+
   <section class="panel" aria-labelledby="demo-review-heading">
     <h2 id="demo-review-heading">5 · Action Review &amp; preflight</h2>
     {% if report.action_preview %}

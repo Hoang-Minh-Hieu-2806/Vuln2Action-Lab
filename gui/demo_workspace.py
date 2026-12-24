@@ -171,5 +171,18 @@ def markdown_report(report: dict) -> str:
             f"{step['number']}. {line(step['action'])}: `{line(step['command'])}`"
             for step in report["poc"]["steps"]
         )
+    if report.get("exploit_code"):
+        code = report["exploit_code"]
+        rows += [
+            "",
+            "## Generated exploit code (reference only, NOT_EXECUTED)",
+            "",
+            f"Class: `{line(code['vulnerability_class'])}` · source: {line(code['source'])}",
+            f"Safety: {line(code['safety'])}",
+            "",
+            "```python",
+            code["script"].rstrip(),
+            "```",
+        ]
     rows.extend(["", "No image, container, exploit, or CVE reproduction was verified.", ""])
     return "\n".join(rows)
