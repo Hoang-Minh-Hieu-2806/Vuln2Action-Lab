@@ -163,8 +163,8 @@ Ghi chú về protocol:
 
 ### 5.3. Đánh giá con người và LLM-judge
 
-- **Đánh giá con người:** chưa có điểm (NOT EVALUATED, N=0). Kế hoạch: 20 CVE với 1 reviewer cố vấn, không phải 3 chuyên gia như paper. Paper báo cáo đúng 86,9%; đồ án không tái tạo con số này.
-- **LLM-judge:** 3 lần chấm của cùng một judge model, không có reviewer người. Đây là bổ sung, không thay thế đánh giá con người (`reports/llm-judge-evaluation/report.md`).
+- **Đánh giá con người:** chưa có điểm (**NOT EVALUATED, N=0 reviewer**). Gói pilot 20 CVE test T8 đã sẵn sàng (`reports/human-evaluation/`, zip gửi reviewer `artifacts/human-eval/reviewer-packet-t8test-20-20261225.zip`) nhưng hiện không có người chấm. Không có 3 chuyên gia, không tái tạo Table 6 và không dùng con số 86,9% của paper.
+- **LLM-judge (bổ sung, không phải người):** 3 pass của cùng một judge model trên 20 case text-only, 0 reviewer người (`reports/llm-judge-evaluation/report.md`). Điểm trung bình 1–5: Correctness 1,80; Completeness 1,68; Clarity 3,65; Technical consistency 1,78 (N=60 ratings/dimension; không có điểm 5). Đây là tín hiệu thăm dò, cùng model family, không ground truth, **NOT COMPARABLE** với Table 6 và không thay thế human evaluation. Cách nói an toàn: “supplementary automated LLM-judge; human reviewers: 0”.
 
 ### 5.4. Kết quả theo nhóm CAPEC, năm CVE và độ dài mô tả (tập test, 8.303 CVE)
 

@@ -31,7 +31,10 @@ readiness dimensions into one status.
 - Leakage 11,083/11,089: not generalization, not independent evaluation,
   not paper-comparable, not successful paper reproduction.
 - Checkpoint-4158 weights are not local; epoch-5 checkpoint-3465 is local.
-- Human evaluation blocked: no authoritative `splits.json`, no advisor contact.
+- Human evaluation: **N=0 reviewer**. Pilot packet 20 CVE test T8 is ready
+  (`reports/human-evaluation/`, zip `artifacts/human-eval/reviewer-packet-t8test-20-20261225.zip`)
+  but no human reviewer is available; no scores were filled. Supplementary
+  LLM-judge (3 passes, one model family) is not human evaluation and not Table 6.
 - Group-split manifest verified: 171 disjoint groups, overlap 0. Fixed test was
   evaluated once: BLEU 0.1640 / ROUGE-L F1 0.2808 on 8,303 rows. The test has
   17 CAPEC-level reference targets and the model has 18 unique outputs; the
@@ -53,8 +56,9 @@ Defend the engineering and caveated negative-result story only. Do **not** claim
 
 - Dataset diversity: only 176 distinct CAPEC flow targets cover 55,420 rows;
   rebuild with per-CVE exploit-grounded targets before claiming generalization.
-- Human evaluation: T3 blocked; needs authoritative `splits.json`, 20 workflow
-  outputs and 3 reviewers.
+- Human evaluation: N=0; if a reviewer becomes available, send the prepared
+  20-case T8 pilot packet (`artifacts/human-eval/reviewer-packet-t8test-20-20261225.zip`)
+  and report it as a 1-reviewer pilot, not the paper's 3-expert Table 6.
 - Docker CI verification: GitHub Actions run #19 on commit `56d4bd0` is success;
   local Docker validation was not run.
 - PoC/exploit reference cho 3 CVE test T8 là template tĩnh read-only (`NOT_EXECUTED`/`STATIC_ONLY`), không phải exploit chạy được; probe chỉ chạy trên mini-lab tổng hợp localhost.
