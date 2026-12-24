@@ -1,0 +1,46 @@
+{
+  "status": "COMPLETE",
+  "kernel": "ttalgies/v2a-t5-stage2-v2-train-only",
+  "version": 1,
+  "dataset": "ttalgies/v2a-stage2-v2-seed46-split",
+  "target_field": "target_exploit_flow",
+  "model_name": "t5-base",
+  "split_manifest_sha256": "673531308f514afc14b1ae81bdd13c4152a405f129f3506b97f3d35d21e00afe",
+  "rows": {"train": 51299, "validation": 2009, "test": 2112},
+  "training": {
+    "global_step": 4010,
+    "epoch": 5.0,
+    "train_loss": 1.4028830194859732,
+    "train_runtime_seconds": 31170.5897,
+    "train_samples_per_second": 82.288,
+    "train_steps_per_second": 1.286,
+    "scheduled_epochs": 50.0,
+    "stop_after_epoch": 5.0,
+    "max_input_length": 512,
+    "max_target_length": 512,
+    "per_device_batch_size": 4,
+    "gradient_accumulation_steps": 8,
+    "learning_rate": 5e-05,
+    "fp16": false,
+    "gradient_checkpointing": true,
+    "seed": 42,
+    "eval_during_training": true,
+    "eval_steps": 100000,
+    "validation_loss_available": false,
+    "note": "eval_steps=100000 means no validation-loss evaluation was logged during training; the fixed test split is evaluated once in the separate eval kernel."
+  },
+  "files_sha256": {
+    "training_config.json": "dd3fdc0ec168ab657fc653b38f2a017f0f53f3675aecab6a9e7bbb83a0052c0d",
+    "final/model.safetensors": "1ec41a66e0f1710d83feada9e43ac65d5e3144bda62fdcc600c53333e75dd111",
+    "final/config.json": "6d1e6b5e18e81fe67a7553fe646fdd421e734b7cb3263c68cb6f27db3761ee5e",
+    "final/tokenizer.json": "681ea40876d5ffe83d0f158f123980f10439d9062b0febedf8bcc3e94a16ec0a",
+    "final/tokenizer_config.json": "2632d1edd2266f6ca61b44dd2a5b74492fa009b9c793a294a80b724aef34ba3b"
+  },
+  "artifacts": {
+    "kaggle_train_output_dataset": "ttalgies/v2a-stage2-v2-seed46-train-output",
+    "local_train_output": "data/external/t5_stage2_v2_train_output/t5_stage2_v2_outputs",
+    "checkpoint_manifest": "data/external/t5_stage2_v2_train_output/t5_stage2_v2_outputs/checkpoint_manifest.json",
+    "kernel_log": "data/external/t5_stage2_v2_train_download/v2a-t5-stage2-v2-train-only.log"
+  },
+  "note": "Weights hash verified locally against downloaded checkpoint_manifest.json. Test metrics are not in this report; they come from the separate eval kernel and must be verified before updating the alignment matrix."
+}
