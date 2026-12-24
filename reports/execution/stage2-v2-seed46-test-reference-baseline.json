@@ -1,0 +1,35 @@
+{
+  "split": "seed 46 test",
+  "rows": 2112,
+  "unique_capec": 17,
+  "unique_references": 17,
+  "reference_top1_share": 0.5511,
+  "reference_top5_share": 0.8935,
+  "majority_reference_baseline": {
+    "sentence_bleu": 0.5708,
+    "rougeL_f1": 0.6055
+  },
+  "top5_capec": [
+    [
+      "CAPEC-15",
+      1164
+    ],
+    [
+      "CAPEC-459",
+      437
+    ],
+    [
+      "CAPEC-183",
+      104
+    ],
+    [
+      "CAPEC-50",
+      94
+    ],
+    [
+      "CAPEC-136",
+      88
+    ]
+  ],
+  "note": "Reference-only baseline on test seed 46; computed without model predictions."
+}

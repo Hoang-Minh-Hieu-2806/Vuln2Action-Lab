@@ -27,6 +27,10 @@ rõ ràng trước khi train/eval trên Kaggle. Không tuyên bố COMPLETE trư
      172 group; 176 CAPEC/target; `GROUP_DISJOINT`, 0 overlap.
    - Manifest SHA-256 `673531308f514afc14b1ae81bdd13c4152a405f129f3506b97f3d35d21e00afe`.
    - Target words: mean 206,1; P50 196; P90 349; max 564.
+   - Test seed 46 có 17 CAPEC / 17 reference text khác nhau; top-1 reference chiếm
+     55,11%, top-5 chiếm 89,35%. Majority-reference baseline (chưa có model) đạt
+     BLEU 0,5708 / ROUGE-L 0,6055 — dùng làm mốc so sánh, không phải kết quả model.
+     Artifact: `reports/execution/stage2-v2-seed46-test-reference-baseline.json`.
    - Local full dataset: `data/external/stage2_v2_seed46_kaggle/` (gitignored);
      Kaggle upload projection (185 MB): `data/external/stage2_v2_seed46_kaggle_upload/`.
    - Report: `reports/execution/stage2-v2-dataset-report.json`.
