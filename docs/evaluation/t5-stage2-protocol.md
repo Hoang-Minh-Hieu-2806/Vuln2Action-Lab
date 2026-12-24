@@ -120,8 +120,35 @@ vẫn group-disjoint, với target `target_exploit_flow` thay vì rút gọn
 - Notebooks: `notebooks/kaggle/t5_stage2_v2_train/` (train-only, `--stop-after-epoch 5`,
   `max_input_length=512`, `max_target_length=512`, FP32) và
   `notebooks/kaggle/t5_stage2_v2_eval/` (chấm test seed 46 đúng 1 lần).
-- Trạng thái: dataset/split đã tạo; **chưa train/eval**. Chỉ được ghi kết quả
-  sau khi kernel train và eval COMPLETE, kèm `eval_manifest.json` và hash.
+- Trạng thái: train + eval **COMPLETE**; seed 46 **CLOSED** (chấm đúng 1 lần).
+- Artifact: `data/external/t5_stage2_v2_eval_output/`; bản tracked:
+  `reports/execution/stage2-v2-eval-{metrics,manifest,status}.json`,
+  `reports/execution/stage2-v2-training-report-2026-12-25.md`,
+  `reports/execution/stage2-v2-eval-report-2026-12-25.md`,
+  `reports/execution/stage2-v2-test-metrics-breakdown.json`.
+
+### Kết quả test seed 46 (2.112 rows, chấm đúng 1 lần)
+
+| Metric | Giá trị |
+|---|---:|
+| Sentence BLEU | **0,1605** |
+| Corpus BLEU | 0,1676 |
+| ROUGE-1 F1 | 0,3240 |
+| ROUGE-2 F1 | 0,1365 |
+| ROUGE-L F1 | **0,2259** |
+| Exact match | 0 |
+| Unique predictions / references | 15 / 17 |
+
+- Membership: 2.112/2.112 prediction thuộc test seed 46; 0 train/validation.
+- Hash metrics/predictions/eval_status khớp `eval_manifest.json`.
+- Majority-reference baseline seed 46: BLEU **0,5708** / ROUGE-L **0,6055** —
+  model **thấp hơn baseline** và thấp hơn seed 43 cũ; không tuyên bố cải thiện.
+- 1.368/2.112 prediction có đủ 3 phase marker; 744 prediction (35,23%) thiếu phase
+  Exploit. Phase (cả hai non-empty): Explore BLEU 0,1758/ROUGE-L 0,2480 (n=1.674);
+  Experiment 0,1298/0,1880 (n=1.994); Exploit 0,0426/0,1492 (n=799).
+- Checkpoint: `final/model.safetensors` SHA-256 `1ec41a66…d111`; epoch 5/4010 step,
+  train_loss 1,4029, runtime ~8h39m. Không có validation loss trong log
+  (`eval_steps=100000`).
 
 ## Nghiêm cấm
 

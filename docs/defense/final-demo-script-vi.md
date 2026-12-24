@@ -68,7 +68,7 @@ Phải nói chính xác:
 - Paper Table 5 T5 BLEU 0,7589; đồ án T8 group-test BLEU 0,1640, ROUGE-L F1 0,2808, 8.303 mẫu test, 18 output khác nhau, 0/8.303 exact match.
 - Theo nhóm: CAPEC-588 tốt nhất (BLEU 0,4995); CAPEC-540 và CAPEC-7 thấp dù nhận đúng nhãn cao; nhóm nhỏ thất bại. Kết quả chỉ là điểm số, không gợi ý bước khai thác đúng.
 - CAPEC 87/100 là benchmark vòng tròn; bộ độc lập 21 trường hợp quá nhỏ.
-- Stage 2 (BLEU 0,2817) là task khác, không so trực tiếp Stage 1.
+- Stage 2 v2 seed 46 (BLEU 0,1605 / ROUGE-L 0,2259) thấp hơn baseline đa số 0,5708/0,6055; seed 43 cũ 0,2817/0,3711; đều là task khác, không so trực tiếp Stage 1.
 - Human evaluation N=0; FLAN-T5 chưa chạy; phép đo CPU rule-based riêng không tương đương A100.
 
 ## 6. Lab artifact tùy chọn (30 giây)

@@ -1,5 +1,11 @@
 # Stage-2 v2 preparation — 2026-12-24
 
+> Update 2026-12-25: train + eval seed 46 đã COMPLETE. Kết quả test 2.112 dòng:
+> BLEU 0,1605 / ROUGE-L 0,2259, thấp hơn majority-reference baseline
+> 0,5708/0,6055; 15 output / 17 reference; 744/2.112 output thiếu phase Exploit.
+> Chi tiết: `reports/execution/stage2-v2-eval-report-2026-12-25.md`,
+> `stage2-v2-training-report-2026-12-25.md`, `stage2-v2-test-metrics-breakdown.json`.
+
 Mục tiêu: đóng các gap implementation của Stage 2 (§2.3 p.7) bằng code local + protocol
 rõ ràng trước khi train/eval trên Kaggle. Không tuyên bố COMPLETE trước khi có artifact test.
 

@@ -1,0 +1,25 @@
+{
+  "status": "COMPLETE",
+  "checkpoint": "/kaggle/input/v2a-stage2-v2-seed46-train-output/final",
+  "split": "test",
+  "target_field": "target_exploit_flow",
+  "include_capec": false,
+  "input": {
+    "path": "/kaggle/working/group_split_test_eval_data/flow_test.jsonl",
+    "sha256": "5dc92d99235aab552264a64be7daafd32a583043aa2900431922d3778dfc0ebb"
+  },
+  "files": {
+    "metrics.json": {
+      "bytes": 812,
+      "sha256": "7f7ccbfb482b3f755de699d93c0d7b6e00d166e2768c09d5fa0c23d7c2bca02b"
+    },
+    "predictions.jsonl": {
+      "bytes": 6626212,
+      "sha256": "ff4e7b3bae1ab8f42daa9868ee975082ded1a56d3f3be561e49d82d0ff388aaa"
+    },
+    "eval_status.json": {
+      "bytes": 273,
+      "sha256": "9f48fb8276c243d27a6d1b6ed0d73e761ca829fdace58b778d45cdaac693cc24"
+    }
+  }
+}

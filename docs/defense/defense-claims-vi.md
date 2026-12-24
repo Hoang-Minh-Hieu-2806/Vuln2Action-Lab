@@ -82,7 +82,7 @@ Không được dùng các cụm sau:
 
 Câu nói thống nhất:
 
-"Kết quả group-disjoint đầu tiên trên test cố định là BLEU 0,1640 / ROUGE-L F1 0,2808 với 8.303 dòng, và stage-2 là BLEU 0,2817 / ROUGE-L F1 0,3711 với 10.117 dòng. Cả hai có artifact và hash, không leakage giữa các split, nhưng không paper-comparable, không human evaluation và không chứng minh generalization rộng."
+"Kết quả group-disjoint trên test cố định: Stage 1 T8 đạt BLEU 0,1640 / ROUGE-L F1 0,2808 với 8.303 dòng. Stage 2 v2 (target_exploit_flow, seed 46) đạt BLEU 0,1605 / ROUGE-L F1 0,2259 với 2.112 dòng, thấp hơn baseline đa số 0,5708/0,6055; bản seed 43 cũ đạt 0,2817/0,3711 và cũng dưới baseline. Tất cả có artifact và hash, không leakage giữa split, nhưng không paper-comparable, không human evaluation và không chứng minh generalization hay chất lượng."
 
 Bằng chứng:
 
@@ -101,7 +101,7 @@ Không được nói: generalization ổn định, paper-comparable, đã tune l
 | Leakage | "not generalization, not independent evaluation"; "không chứng minh generalization" | leakage statements in research docs | Giữ nguyên; không tự tái kiểm toán | `docs/defense/limitations-slide.md:31,44`; `docs/paper-deviation-report-vi.md:61,67` | ALIGNED |
 | Demo semantics | "SIMULATED", "reference flow", "Docker lab validation not run" | frozen demo artifacts + verifier + GUI source | Giữ nguyên | `docs/defense/limitations-slide.md:15-22`; `docs/defense/demo-script-vi.md`; `reports/defense/rehearsal-01.md` | ALIGNED |
 | Forbidden phrase scan | Only negated forms found ("not full paper reproduction", "không chứng minh generalization") | grep over `docs/defense/`, `README.md`, `reports/` | Không cần sửa | scan at Final Defense Gate | NO CONTRADICTION FOUND |
-| Group-disjoint test | "BLEU 0,1640 / ROUGE-L 0,2808; stage-2 0,2817 / 0,3711; group-disjoint, không paper-comparable" | T8 + stage-2 metrics artifacts and README files | Giữ nguyên; không tune test đã tiêu | `reports/execution/t8-group-split-retrain-report.md`; `data/external/t5_stage2_full_eval_output/README.md` | ALIGNED |
+| Group-disjoint test | "Stage 1: BLEU 0,1640 / ROUGE-L 0,2808 (8.303); Stage 2 v2 seed 46: 0,1605 / 0,2259 (2.112), dưới baseline 0,5708/0,6055; seed 43 cũ 0,2817/0,3711; không paper-comparable" | T8 + Stage 2 v2 artifacts (`stage2-v2-eval-report-2026-12-25.md`, `stage2-v2-test-metrics-breakdown.json`) | Giữ nguyên; không tune test đã tiêu | `reports/execution/t8-group-split-retrain-report.md`; `reports/execution/stage2-v2-eval-report-2026-12-25.md` | ALIGNED |
 
 Claim 1 được cập nhật để T8 fixed test là kết quả chính; Claim 1b giữ observed validation có leakage như tài liệu lịch sử. Claim 4 khớp artifact sau merge `5a64783`.
 

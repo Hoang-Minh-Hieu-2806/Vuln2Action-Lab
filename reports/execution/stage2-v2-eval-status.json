@@ -1,0 +1,10 @@
+{
+  "status": "COMPLETE",
+  "checkpoint": "/kaggle/input/v2a-stage2-v2-seed46-train-output/final",
+  "split": "test",
+  "target_field": "target_exploit_flow",
+  "rows_total": 2112,
+  "rows_written": 2112,
+  "metrics": "metrics.json",
+  "predictions": "predictions.jsonl"
+}

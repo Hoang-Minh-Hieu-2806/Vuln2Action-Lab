@@ -39,8 +39,11 @@ readiness dimensions into one status.
   evaluated once: BLEU 0.1640 / ROUGE-L F1 0.2808 on 8,303 rows. The test has
   17 CAPEC-level reference targets and the model has 18 unique outputs; the
   row-level unique ratio alone does not prove severe mode collapse. Some CAPEC
-  groups have concentrated outputs. Stage-2 fixed test: BLEU
-  0.2817 / ROUGE-L F1 0.3711 on 10,117 rows. Neither is paper-comparable.
+  groups have concentrated outputs. Stage-2 v2 seed-46 fixed test: BLEU
+  0.1605 / ROUGE-L F1 0.2259 on 2,112 rows, below majority-reference baseline
+  (0.5708 / 0.6055), 15 unique outputs / 17 references, 744/2,112 outputs omit
+  the Exploit phase; historical seed-43 was 0.2817 / 0.3711 (10,117 rows).
+  Neither is paper-comparable or evidence of quality.
 
 ## 4. Defense — READY WITH LIMITATIONS
 
