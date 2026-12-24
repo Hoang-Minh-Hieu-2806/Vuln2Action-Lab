@@ -58,6 +58,27 @@ predictions SHA-256 `2ada2f35…44a3a45`. Đối chiếu: 10.117 CVE id đều t
 Khác task với stage 1 (`target_exploit_techniques` thay vì full flow `target`), nên **không so
 trực tiếp** với 0,1640 của stage 1 hay 0,7589 của paper. Không phải human evaluation.
 
+### Chẩn đoán bổ sung (2026-12-24)
+
+Phân tích lại `predictions.jsonl` bằng `evaluation/generation/metrics.py`, không chạy
+inference mới (`checkpoint` Stage 2 không có trong checkout):
+
+- 10.117 rows / 10.117 CVE; 32 prediction khác nhau; 13 reference khác nhau; 0 exact match.
+- Top-1 prediction chiếm 33,90%; top-5 chiếm 71,91%. Top-1 reference chiếm 53,38%;
+  top-5 reference chiếm 95,58%.
+- Majority-reference baseline (đoán reference phổ biến nhất cho mọi row): BLEU 0,5459,
+  ROUGE-L F1 0,5863 — **cao hơn** model (0,2817 / 0,3711).
+- Chia phase (cả prediction và reference cùng non-empty): Explore BLEU 0,5502 /
+  ROUGE-L 0,5729 (n=7.426); Experiment 0,2531 / 0,3004 (n=8.961); Exploit 0,0159 /
+  0,0626 (n=5.808). Phase Exploit gần như không khớp.
+- Cả 10.117 output có đủ 3 phase marker đúng thứ tự; parser của `stage2.py` cho
+  non-empty Explore 8.055, Experiment 9.161, Exploit 7.777 rows.
+
+Chi tiết: `reports/execution/stage2-numeric-evaluation-2026-12-24.md`,
+`reports/execution/stage2-test-metrics-breakdown.json`. Metric 0,2817/0,3711 vì vậy
+không chứng minh Stage 2 vượt baseline; trạng thái vẫn là PARTIAL và không so được
+với paper.
+
 ## Thứ tự chạy
 
 ```powershell

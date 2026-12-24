@@ -1,0 +1,142 @@
+{
+  "source": "data/external/t5_stage2_full_eval_output/t5_stage2_test_eval/predictions.jsonl",
+  "rows": 10117,
+  "unique_cve": 10117,
+  "unique_predictions": 32,
+  "unique_references": 13,
+  "exact_match": 0,
+  "prediction_top1_frequency": 3430,
+  "prediction_top1_share": 0.339,
+  "prediction_top5_share": 0.7191,
+  "recorded_metrics": {
+    "checkpoint": "/kaggle/input/datasets/ttalgies/v2a-stage2-train-output/final",
+    "split": "validation",
+    "target_field": "target_exploit_techniques",
+    "include_capec": false,
+    "rows": 10117,
+    "bleu": 0.2817193797270746,
+    "bleu_sentence": 0.2817193797270746,
+    "bleu_corpus": 0.363115132144527,
+    "bleu_corpus_100": 36.3115132144527,
+    "rouge1_precision": 0.4987309714413519,
+    "rouge1_recall": 0.41877627907702825,
+    "rouge1_f1": 0.4333300433621422,
+    "rouge2_precision": 0.3509927693884701,
+    "rouge2_recall": 0.2754932167924343,
+    "rouge2_f1": 0.2991696600046213,
+    "rougeL_precision": 0.4345565195416054,
+    "rougeL_recall": 0.35335566902508303,
+    "rougeL_f1": 0.37113714701505,
+    "rouge1": 0.4333300433621422,
+    "rouge2": 0.2991696600046213,
+    "rougeL": 0.37113714701505,
+    "fp16": false,
+    "num_beams": 4
+  },
+  "recomputed_local_metrics": {
+    "sentence_bleu_mean": 0.2829,
+    "corpus_bleu": 0.3646,
+    "rouge1_f1_mean": 0.4331,
+    "rouge2_f1_mean": 0.2992,
+    "rougeL_f1_mean": 0.371
+  },
+  "phase_metrics": {
+    "Explore": {
+      "n": 7426,
+      "bleu_mean": 0.5502,
+      "rougeL_f1_mean": 0.5729
+    },
+    "Experiment": {
+      "n": 8961,
+      "bleu_mean": 0.2531,
+      "rougeL_f1_mean": 0.3004
+    },
+    "Exploit": {
+      "n": 5808,
+      "bleu_mean": 0.0159,
+      "rougeL_f1_mean": 0.0626
+    }
+  },
+  "flow_diagnostics": {
+    "bleu": {
+      "mean": 0.2829,
+      "n": 10117
+    },
+    "rouge1": {
+      "mean": 0.4331,
+      "n": 10117
+    },
+    "rouge2": {
+      "mean": 0.2992,
+      "n": 10117
+    },
+    "rougeL": {
+      "mean": 0.371,
+      "n": 10117
+    },
+    "phase_order_accuracy": {
+      "mean": 0.815,
+      "n": 10117
+    },
+    "phase_order_accuracy_dedup": {
+      "mean": 0.815,
+      "n": 10117
+    },
+    "phase_coverage": {
+      "mean": 0.9135,
+      "n": 10117
+    },
+    "output_validity": {
+      "mean": 0.7405,
+      "n": 10117
+    },
+    "repetition_rate": {
+      "mean": 0.0294,
+      "n": 10117
+    },
+    "missing_phases": {
+      "mean": 0.2595,
+      "n": 10117
+    },
+    "unigram_f1": {
+      "mean": 0.4331,
+      "n": 10117
+    },
+    "phase_recall_explore": {
+      "mean": 0.5911,
+      "n": 10117
+    },
+    "phase_recall_experiment": {
+      "mean": 0.0064,
+      "n": 8135
+    },
+    "phase_recall_exploit": {
+      "mean": 0.0086,
+      "n": 5957
+    }
+  },
+  "majority_reference_baseline": {
+    "reference": "Explore: SIX-webboard 2.01 - File Retrieval; Thruk Monitoring Web Interface 3.06 - Path Traversal; Real Web Pentesting Tutorial Step by Step - [Persian] Experiment: WordPress Plugin Simple Post 1.1 - 'Text field' Stored Cross-Site Scripting (XSS); Drupal 4.x - URL-Encoded Input HTML Injection; The Rat CMS - 'viewarticle.php' Multiple Cross-Site Scripting Vulnerabilities Exploit: Million Dollar Text Links 1.0 - Arbitrary Authentication Bypass; Simple Forum 3.2 - File Disclosure / Cross-Site Scripting",
+    "rows_with_that_reference": 5400,
+    "share": 0.5338,
+    "sentence_bleu": 0.5459,
+    "rougeL_f1": 0.5863
+  },
+  "stage2_parser_nonempty_rows": {
+    "Explore": 8055,
+    "Experiment": 9161,
+    "Exploit": 7777
+  },
+  "stage2_parser_total_rows": 10117,
+  "note": "Recomputed offline from saved predictions with evaluation/generation/metrics.py. Not new inference; checkpoint weights are not in this checkout. Seed-43 test split only.",
+  "phase_sequence_diagnostics": {
+    "all_predictions_exact_three_phase_order": 10117,
+    "all_references_exact_three_phase_order": 10117,
+    "rows": 10117,
+    "unique_prediction_phase_sequences": 1,
+    "unique_reference_phase_sequences": 1,
+    "exact_phase_sequence_match_rows": 10117,
+    "note": "Phase sequence computed with (Explore|Experiment|Exploit)\\s*: so empty phase bodies are still counted; evaluation/generation/metrics.py _PHASE_MARKER consumes the whitespace before the next marker and undercounts consecutive empty phases. Use this block for Stage-2 phase order."
+  },
+  "reference_top5_share": 0.9558
+}

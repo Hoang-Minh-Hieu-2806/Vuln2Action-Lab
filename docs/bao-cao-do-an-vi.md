@@ -12,7 +12,7 @@ Kết quả chính, đều thấp hơn paper:
 
 - CAPEC Top-1: Word2Vec 87/100 trên bộ 100 CVE (paper 89/100). Bộ này có nhãn vòng tròn nên không dùng làm bằng chứng xếp hạng. Trên bộ độc lập 21 trường hợp: TF-IDF 0,3333, Word2Vec 0,1905.
 - T5 Stage 1 (sinh luồng): BLEU sentence 0,1640 trên 8.303 CVE thuộc test nhóm (5 epoch, không trùng nhóm train/validation). Kết quả seed 45 (BLEU 0,1080, 30 epoch) có trạng thái **provenance chưa xác minh**, không dùng làm bằng chứng test.
-- T5 Stage 2 (trên mô tả ExploitDB): BLEU 0,2817 trên 10.117 dòng test seed 43; khác task với Stage 1.
+- T5 Stage 2 (trên mô tả ExploitDB): BLEU 0,2817 trên 10.117 dòng test seed 43; khác task với Stage 1. Chẩn đoán bổ sung: chỉ 32 output khác nhau, 13 reference khác nhau, phase Exploit gần như không khớp (BLEU 0,0159), và BLEU/ROUGE thấp hơn baseline đoán reference phổ biến nhất (BLEU 0,5459; ROUGE-L 0,5863). Vì vậy không coi 0,2817 là bằng chứng Stage 2 vượt baseline.
 - Đánh giá con người: chưa thực hiện (N=0 reviewer).
 
 Paper báo cáo BLEU 0,7589. Đồ án không đạt được con số này và không tái tạo đầy đủ paper.
@@ -26,7 +26,7 @@ Paper báo cáo BLEU 0,7589. Đồ án không đạt được con số này và 
 | Stage 1 resume, seed 44 | BLEU 0,1390; ROUGE-L F1 0,2563; 5.352 rows | `data/external/t5_stage1_resume_eval_output/t5_stage1_resume_test_eval/metrics.json` | Số khớp. `metrics.json` ghi `split: validation` |
 | Stage 1 epoch 30, seed 45 | BLEU 0,1080; ROUGE-L F1 0,2601; 1.549 rows | `data/external/t5_stage1_resume6_eval_output/metrics.json` và `reports/demo-readiness/02-seed45-provenance-investigation.md` | Số khớp. **PROVENANCE_UNVERIFIED**: metrics ghi `validation`, không có manifest đánh giá và danh sách nguồn. Không gọi là test |
 | Checkpoint epoch 30 (weight SHA-256) | `cc0619fe…dab9` | `artifacts/model-generated/resume6-cve-2021-44228-p3.3/artifact_manifest.json` | Khớp. Hash trọng số, chưa phải kiểm tra suy luận |
-| Stage 2 test seed 43 | BLEU 0,2817; ROUGE-L F1 0,3711; 10.117 rows | `data/external/t5_stage2_full_eval_output/t5_stage2_test_eval/metrics.json`; `docs/evaluation/t5-stage2-protocol.md` | Hash `predictions.jsonl`, `metrics.json`, `eval_status.json` khớp manifest sau khi bỏ CR của Windows. Đã tải `ttalgies/v2a-stage2-split` (`data/external/stage2_split_kaggle/`): hash `split_manifest.json` = `ebd8adea…`; 44.684 / 619 / 10.117 CVE; `GROUP_DISJOINT`, 0 overlap train/val/test; 10.117/10.117 dự đoán thuộc test, 0 thuộc train/validation. Metrics ghi `split: validation` (nhãn lịch sử) |
+| Stage 2 test seed 43 | BLEU 0,2817; ROUGE-L F1 0,3711; 10.117 rows | `data/external/t5_stage2_full_eval_output/t5_stage2_test_eval/metrics.json`; `docs/evaluation/t5-stage2-protocol.md`; `reports/execution/stage2-numeric-evaluation-2026-12-24.md` | Hash `predictions.jsonl`, `metrics.json`, `eval_status.json` khớp manifest sau khi bỏ CR của Windows. Đã tải `ttalgies/v2a-stage2-split` (`data/external/stage2_split_kaggle/`): hash `split_manifest.json` = `ebd8adea…`; 44.684 / 619 / 10.117 CVE; `GROUP_DISJOINT`, 0 overlap train/val/test; 10.117/10.117 dự đoán thuộc test, 0 thuộc train/validation. Metrics ghi `split: validation` (nhãn lịch sử). Chẩn đoán thêm: 32 output / 13 reference, 0 exact match, baseline đa số BLEU 0,5459 / ROUGE-L 0,5863 cao hơn model; Exploit-phase BLEU 0,0159 / ROUGE-L 0,0626 |
 | CAPEC 100 CVE | TF-IDF 86/100; Word2Vec 87/100 | `docs/capec-selection-report-vi.md` | Khớp. Nhãn vòng tròn (CVE2CAPEC) |
 | CAPEC bộ độc lập 21 | TF-IDF 0,3333; Word2Vec 0,1905; coverage 12/21 | `reports/execution/paper-alignment-matrix.md` | Khớp, không chạy lại trong lượt này |
 | SBERT mapping mean cosine | 0,5098 | `docs/evaluation/t5-stage2-protocol.md` | Khớp. Chỉ mô tả + `file_path` |
@@ -103,7 +103,8 @@ Stage 2 gồm hai phần:
 - **Ánh xạ:** mỗi technique được ghép với mô tả ExploitDB gần nhất.
   - Word2Vec + cosine: 665 technique ánh xạ 100% sang 45.538 mô tả (1999–2023); cosine TB 0,8907. Đây là độ tương đồng văn bản, không đo chất lượng exploit.
   - SBERT (`all-MiniLM-L6-v2`), ngưỡng 0,0 đóng băng trước khi đánh giá: mean cosine 0,5098. Đầu ra gồm mô tả và `file_path`.
-- **T5 trên mô tả:** T5 được huấn luyện trên `target_exploit_techniques` (mô tả ExploitDB thay cho technique), dừng sau 5 epoch, test seed 43 (10.117 dòng). Kết quả BLEU 0,2817. Đây là task khác với Stage 1 nên không so trực tiếp.
+- **T5 trên mô tả:** T5 được huấn luyện trên `target_exploit_techniques` (mô tả ExploitDB thay cho technique), dừng sau 5 epoch, test seed 43 (10.117 dòng). Kết quả BLEU 0,2817; ROUGE-L F1 0,3711. Đây là task khác với Stage 1 nên không so trực tiếp.
+- **Chẩn đoán chất lượng Stage 2 (2026-12-24):** phân tích lại 10.117 prediction đã lưu cho thấy chỉ có 32 output khác nhau và 13 reference khác nhau, 0 exact match; top-1 prediction chiếm 33,90%, top-5 chiếm 71,91%. Nếu đoán reference phổ biến nhất (53,38% số dòng) cho mọi CVE thì đã đạt BLEU 0,5459 / ROUGE-L 0,5863, cao hơn model. Chia phase: Explore 0,5502/0,5729 (n=7.426), Experiment 0,2531/0,3004 (n=8.961), Exploit 0,0159/0,0626 (n=5.808). Vì vậy 0,2817/0,3711 không chứng minh Stage 2 học được ánh xạ CVE → technique; phase Exploit gần như không khớp. Wrapper runtime `generation/stage2.py` chỉ trả candidate với `verified_mapping: false`; không có trọng số Stage 2 trong repo nên chưa chạy lại inference cục bộ. Chi tiết: `reports/execution/stage2-numeric-evaluation-2026-12-24.md`.
 
 Paper còn bước truy xuất mã từ GitLab ExploitDB bằng SBERT (§2.4). Repo đã có module truy xuất có điều kiện, đã thử một bản ghi, nhưng **chưa có benchmark truy xuất và chưa có precision/recall**. Vì vậy §2.4 chỉ đạt mức một phần.
 
@@ -236,6 +237,7 @@ Không dùng `CVE-2021-44228` làm mẫu demo của protocol này, vì CVE này 
 7. **Lab thực thi chỉ có một CVE hoàn chỉnh (`cve-001`).** `cve-002` và `cve-003` là placeholder. CI run #81 đã pass Docker lab integration cho commit mục tiêu; không chạy Docker cục bộ trong đợt kiểm tra này.
 8. **Seed đã đóng.** Seed 42, 43, 44, 45 đều đã dùng cho test; thí nghiệm mới phải dùng seed 46.
 9. **Checkpoint.** Chỉ có hash trọng số và manifest; không có file trọng số đầy đủ trong repo, nên chưa kiểm tra suy luận lại trong lượt này.
+10. **Stage 2 không vượt baseline tầm thường.** Test seed 43 chỉ có 13 reference text cho 10.117 CVE; model cho 32 output, 0 exact match, BLEU/ROUGE thấp hơn việc đoán reference phổ biến nhất cho mọi dòng, và phase Exploit gần 0. Vì vậy không dùng metric Stage 2 để tuyên bố chất lượng ánh xạ technique.
 
 ## 8. Kết luận
 
@@ -259,9 +261,9 @@ Hướng tiếp theo:
 - Ma trận đối chiếu: `reports/execution/paper-alignment-matrix.md`.
 - Stage 1: `docs/t5-stage1-final-vi.md`, `docs/t5-stage1-paper10-eval-vi.md`, `reports/execution/t8-group-split-retrain-report.md`.
 - Điều tra seed 45: `reports/demo-readiness/02-seed45-provenance-investigation.md`.
-- Stage 2: `docs/evaluation/t5-stage2-protocol.md`, `docs/stage2-exploit-mapping-report-vi.md`.
+- Stage 2: `docs/evaluation/t5-stage2-protocol.md`, `docs/stage2-exploit-mapping-report-vi.md`, `reports/execution/stage2-numeric-evaluation-2026-12-24.md`, `reports/execution/stage2-test-metrics-breakdown.json`.
 - CAPEC: `docs/capec-selection-report-vi.md`.
 - Truy xuất ExploitDB: `reports/execution/exploitdb-code-retrieval-report.md`.
-- Đánh giá con người: `reports/execution/human-evaluation-status-20261215.md`.
+- Đánh giá con người: `reports/execution/human-evaluation-status-20261224.md`, gói pilot 20 CVE T8 test `reports/human-evaluation/README.md` (N=0 reviewer, score sheet trống).
 - Gói demo exploit/PoC (3 CVE test, mini-lab tổng hợp): `docs/poc-demo-package-vi.md`, `artifacts/test-poc-demo/`, `labs/mini-lab-test-set/`.
 - Kịch bản demo cuối kỳ: `docs/defense/final-demo-script-vi.md`.

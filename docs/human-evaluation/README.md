@@ -41,6 +41,18 @@ Current blocker: no authoritative `splits.json["human_eval_20"]` and no three
 reviewers were available at audit time. The candidate package remains blank and
 is not evidence for any human-evaluation score.
 
+## T5 pilot package from T8 test (20 cases, actual model output)
+
+`reports/human-evaluation/` contains a ready-to-send single-reviewer pilot:
+20 distinct CVEs from the T8 group-disjoint test split, actual T5 generated
+flows, a separate reference key, a blank 20-row score sheet and verified
+LF-normalized package hashes. Status is `READY_FOR_REVIEW` but
+**NOT EVALUATED, N=0 reviewer** — no scores have been filled. If one advisor
+scores it, report it as **pilot evaluation — 1 reviewer**, not as the paper's
+three-expert Table 6 consensus. Details and instructions:
+`reports/human-evaluation/README.md`,
+`reports/execution/human-evaluation-status-20261224.md`.
+
 ## Non-claims
 
 - Three reviewer slots are reserved but empty; no expert has scored anything yet.
