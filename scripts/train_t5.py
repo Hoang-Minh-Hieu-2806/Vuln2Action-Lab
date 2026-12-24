@@ -138,6 +138,7 @@ def main(argv: list[str] | None = None) -> int:
             "target_techniques",
             "target_exploit",
             "target_exploit_techniques",
+            "target_exploit_flow",
         ],
         default="target_techniques",
     )

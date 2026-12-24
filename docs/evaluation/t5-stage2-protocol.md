@@ -94,8 +94,37 @@ kaggle kernels push -p notebooks/kaggle/t5_stage2_eval
 kaggle kernels output ttalgies/v2a-t5-stage2-eval-only -p data/external/t5_stage2_outputs
 ```
 
+## Stage-2 v2 — protocol paper-aligned (seed 46)
+
+Seed 43 đã CLOSED, không dùng lại để tune. Đợt v2 tạo holdout mới **seed 46**,
+vẫn group-disjoint, với target `target_exploit_flow` thay vì rút gọn
+`target_exploit_techniques`.
+
+- Technique extraction: `flow_dataset.extract_techniques` / `row_techniques`
+  giữ đúng thứ tự phase Explore→Experiment→Exploit và thứ tự step/technique,
+  chỉ giữ lần xuất hiện đầu tiên khi dedup.
+- Mapping: `scripts/build_stage2_v2_dataset.py --mapper word2vec` (mặc định,
+  theo paper) trên 665 technique → 46.710 ExploitDB description; so sánh
+  TF-IDF vs Word2Vec ở `reports/execution/stage2-mapper-comparison-2026-12-24.md`.
+  Top-1 agreement chỉ 0,90%; đây là similarity văn bản, không phải mapping đã xác minh.
+- Enrichment: mỗi technique được thay bằng mô tả ExploitDB trong
+  `target_exploit_flow` (giữ step description và thứ tự). Target dài trung bình
+  206,1 từ, P90 349, max 564.
+- Split: `GROUP_DISJOINT`, 172 group, **51.299 train / 2.009 validation / 2.112 test**;
+  176 CAPEC/target; 0 overlap nhóm/CVE giữa 3 tập.
+  Manifest SHA-256 `673531308f514afc14b1ae81bdd13c4152a405f129f3506b97f3d35d21e00afe`.
+- Dataset đầy đủ (local, gitignored): `data/external/stage2_v2_seed46_kaggle/`;
+  bản projection 185 MB cho Kaggle: `data/external/stage2_v2_seed46_kaggle_upload/`
+  (giữ `cve_id`, `capec_id`, `capec_name`, `split`, `input`, `target_exploit_flow`).
+  Report: `reports/execution/stage2-v2-dataset-report.json`.
+- Notebooks: `notebooks/kaggle/t5_stage2_v2_train/` (train-only, `--stop-after-epoch 5`,
+  `max_input_length=512`, `max_target_length=512`, FP32) và
+  `notebooks/kaggle/t5_stage2_v2_eval/` (chấm test seed 46 đúng 1 lần).
+- Trạng thái: dataset/split đã tạo; **chưa train/eval**. Chỉ được ghi kết quả
+  sau khi kernel train và eval COMPLETE, kèm `eval_manifest.json` và hash.
+
 ## Nghiêm cấm
 
-- Không tune trên test seed 43 đã chấm.
+- Không tune trên test seed 43 đã chấm; seed 46 chỉ chấm 1 lần sau khi protocol chốt.
 - Không gọi kết quả stage 2 là paper-comparable hay human evaluation.
 - Không nói SBERT đã hoàn thành §2.4 (vẫn thiếu retrieve code từ ExploitDB).

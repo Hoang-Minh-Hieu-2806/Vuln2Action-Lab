@@ -44,6 +44,43 @@ def _step_with_techniques(step: CapecStep) -> str:
     return description
 
 
+def extract_techniques(capec: CapecRecord) -> dict[str, list[str]]:
+    """Extract ordered, first-occurrence-unique techniques per phase.
+
+    Phase order is the paper's Explore/Experiment/Exploit order. Within a phase,
+    MITRE's step order and technique order are preserved.
+    """
+    grouped = phase_steps(capec)
+    extracted: dict[str, list[str]] = {}
+    for phase in PHASES:
+        seen: set[str] = set()
+        items: list[str] = []
+        for step in grouped[phase]:
+            for technique in step.techniques:
+                cleaned = _clean(technique)
+                if cleaned and cleaned not in seen:
+                    seen.add(cleaned)
+                    items.append(cleaned)
+        extracted[phase] = items
+    return extracted
+
+
+def row_techniques(row: dict[str, Any]) -> list[str]:
+    """Ordered, first-occurrence-unique techniques from a flow row's phases."""
+    by_phase = {phase.get("phase"): phase for phase in row.get("phases", [])}
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for phase_name in PHASES:
+        phase = by_phase.get(phase_name, {})
+        for step in phase.get("steps", []):
+            for technique in step.get("techniques", []):
+                cleaned = _clean(str(technique))
+                if cleaned and cleaned not in seen:
+                    seen.add(cleaned)
+                    ordered.append(cleaned)
+    return ordered
+
+
 def flow_targets(capec: CapecRecord) -> dict[str, str]:
     """Return full, description-only, and technique-only targets."""
     grouped = phase_steps(capec)
@@ -95,6 +132,7 @@ def build_flow_row(cve: CveRecord, capec: CapecRecord, split: str) -> dict[str, 
         "split": split,
         "input": cve.description,
         **targets,
+        "techniques_by_phase": extract_techniques(capec),
         "phases": phases,
         "step_count": len(capec.execution_flow),
         "technique_count": technique_count,
@@ -117,21 +155,26 @@ def enrich_flow_row(
     """Replace flow techniques with their closest ExploitDB descriptions."""
     full_parts: list[str] = []
     technique_parts: list[str] = []
+    aligned_parts: list[str] = []
     exploit_rows: list[dict[str, Any]] = []
     for phase in row["phases"]:
         phase_name = phase["phase"]
         step_texts: list[str] = []
+        aligned_step_texts: list[str] = []
         exploit_texts: list[str] = []
         for step in phase["steps"]:
             step_desc = _clean(step["description"])
             mapped_for_step: list[str] = []
+            aligned_for_step: list[str] = []
             for technique in step["techniques"]:
                 match = mapping.get(technique)
                 if match is None:
                     mapped_for_step.append(technique)
+                    aligned_for_step.append(_clean(technique))
                     continue
                 description = _truncate_words(match.description, max_exploit_words)
                 mapped_for_step.append(description)
+                aligned_for_step.append(_clean(match.description))
                 exploit_texts.append(description)
                 exploit_rows.append(
                     {
@@ -144,15 +187,20 @@ def enrich_flow_row(
                     }
                 )
             step_text = step_desc
+            aligned_step = step_desc
             if mapped_for_step:
                 step_text = f"{step_text} (Exploits: {'; '.join(mapped_for_step)})"
+                aligned_step = f"{aligned_step} (Exploits: {'; '.join(aligned_for_step)})"
             step_texts.append(step_text)
+            aligned_step_texts.append(aligned_step)
         full_parts.append(f"{phase_name}: {' '.join(step_texts)}".strip())
+        aligned_parts.append(f"{phase_name}: {' '.join(aligned_step_texts)}".strip())
         unique_exploits = list(dict.fromkeys(exploit_texts))[:max_exploits_per_phase]
         technique_parts.append(f"{phase_name}: {'; '.join(unique_exploits)}".strip())
     enriched = dict(row)
     enriched["target_exploit"] = " ".join(full_parts)
     enriched["target_exploit_techniques"] = " ".join(technique_parts)
+    enriched["target_exploit_flow"] = " ".join(aligned_parts)
     enriched["exploits"] = exploit_rows
     return enriched
 

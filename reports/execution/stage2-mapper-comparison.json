@@ -1,0 +1,62 @@
+{
+  "status": "COMPLETE",
+  "inputs": {
+    "flow_jsonl": [
+      {
+        "path": "data/external/stage2_split_kaggle/flow_train.jsonl",
+        "sha256": "f2bade0088b7d73b60e51122f25673c54453ed06da57fd549299a43b05627ed7"
+      },
+      {
+        "path": "data/external/stage2_split_kaggle/flow_validation.jsonl",
+        "sha256": "026c9cec8f5690271ab5a28600c42c4895f868e265a792fbb15883654a778e49"
+      },
+      {
+        "path": "data/external/stage2_split_kaggle/flow_test.jsonl",
+        "sha256": "cd425dec5524cd8f302ed8f23e6fe8006b66441e6dbc8b6a99a677e5b2ced24c"
+      }
+    ],
+    "row_count": 55420,
+    "exploitdb": "data/external/exploitdb/metadata.jsonl",
+    "exploitdb_sha256": "be51bb83b3e125931298e12760c4ca7d37e5dfb597adb6275c98a94b818f7f3f",
+    "exploitdb_descriptions": 46710
+  },
+  "techniques": 665,
+  "mappers": {
+    "word2vec": {
+      "mapped": 665,
+      "coverage": 1.0,
+      "score_mean": 0.8778,
+      "score_median": 0.8804,
+      "score_min": 0.7766,
+      "score_max": 0.9884,
+      "config": {
+        "vector_size": 100,
+        "window": 5,
+        "epochs": 10,
+        "seed": 42
+      }
+    },
+    "tfidf": {
+      "mapped": 665,
+      "coverage": 1.0,
+      "score_mean": 0.1307,
+      "score_median": 0.1189,
+      "score_min": 0.027,
+      "score_max": 0.3885,
+      "config": {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "sublinear_tf": true
+      }
+    }
+  },
+  "comparison": {
+    "shared_techniques": 665,
+    "top1_same_exploit_id": 6,
+    "top1_agreement_rate": 0.009,
+    "top1_same_description": 6
+  },
+  "note": "Text-level similarity comparison for the Stage-2 mapper choice; not a verified CVE-to-ExploitDB association and not a quality guarantee."
+}

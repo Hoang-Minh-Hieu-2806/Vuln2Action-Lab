@@ -1,0 +1,91 @@
+{
+  "source": {
+    "source_dir": "data/external/stage2_split_kaggle",
+    "flow_sha256": {
+      "flow_train.jsonl": "f2bade0088b7d73b60e51122f25673c54453ed06da57fd549299a43b05627ed7",
+      "flow_validation.jsonl": "026c9cec8f5690271ab5a28600c42c4895f868e265a792fbb15883654a778e49",
+      "flow_test.jsonl": "cd425dec5524cd8f302ed8f23e6fe8006b66441e6dbc8b6a99a677e5b2ced24c"
+    },
+    "exploitdb": "data/external/exploitdb/metadata.jsonl",
+    "exploitdb_sha256": "be51bb83b3e125931298e12760c4ca7d37e5dfb597adb6275c98a94b818f7f3f",
+    "exploitdb_descriptions": 46710
+  },
+  "mapper": "word2vec",
+  "mapping": {
+    "techniques": 665,
+    "mapped_techniques": 665,
+    "score_mean": 0.8778,
+    "score_median": 0.8804
+  },
+  "rows": 55420,
+  "train": 51299,
+  "validation": 2009,
+  "test": 2112,
+  "unique_capec": 176,
+  "unique_targets": 176,
+  "target_field": "target_exploit_flow",
+  "target_exploit_flow_words": {
+    "count": 55420,
+    "mean": 206.1,
+    "p50": 196,
+    "p90": 349,
+    "max": 564
+  },
+  "split": {
+    "seed": 46,
+    "threshold": 0.85,
+    "manifest_sha256": "673531308f514afc14b1ae81bdd13c4152a405f129f3506b97f3d35d21e00afe",
+    "leakage": {
+      "exact_duplicate_groups": 160,
+      "cve_multi_target_groups": 0,
+      "cve_split_overlap": 0,
+      "near_duplicate_pairs_merged": 4,
+      "shared_groups_train_validation": 0,
+      "shared_groups_train_test": 0,
+      "shared_groups_validation_test": 0,
+      "status": "GROUP_DISJOINT"
+    }
+  },
+  "note": "Stage-2 v2 uses ordered technique extraction and replacement by mapped ExploitDB descriptions. Mapping is semantic/lexical similarity, not a verified CVE-to-exploit association.",
+  "kaggle_upload": {
+    "directory": "data/external/stage2_v2_seed46_kaggle_upload",
+    "projection": "rows contain cve_id, capec_id, capec_name, split, input, target_exploit_flow; full rows remain in data/external/stage2_v2_seed46_kaggle",
+    "files": {
+      "flow_train.jsonl": {
+        "bytes": 99719145,
+        "sha256": "17c57bad8680b852f5378acbc8abf2cc71c50cfe300822976e40a85e67d96e63",
+        "rows": 51299
+      },
+      "flow_validation.jsonl": {
+        "bytes": 3401405,
+        "sha256": "f72f4ab36b9eee6b7eaeb6b36b86386d615ecdb22f301112afe23b52f668ee03",
+        "rows": 2009
+      },
+      "flow_test.jsonl": {
+        "bytes": 3577757,
+        "sha256": "5dc92d99235aab552264a64be7daafd32a583043aa2900431922d3778dfc0ebb",
+        "rows": 2112
+      },
+      "split_manifest.json": {
+        "bytes": 1360088,
+        "sha256": "673531308f514afc14b1ae81bdd13c4152a405f129f3506b97f3d35d21e00afe"
+      },
+      "split_assignments.jsonl": {
+        "bytes": 86153918,
+        "sha256": "9a7775d4689991bba996c88a45674e72792d11364eed9ab48c32932669ed21cb"
+      },
+      "leakage_report.json": {
+        "bytes": 280,
+        "sha256": "00154793ca3e932f6954a58bc61c075bbc970366e4fb82b19afc4123de21bfd9"
+      },
+      "flow_stats.json": {
+        "bytes": 1723,
+        "sha256": "cd186fe649464d959d1cdb524cd7b4a379d9af88394de521300cbb240bb425f0"
+      },
+      "dataset-metadata.json": {
+        "bytes": 157,
+        "sha256": "e5a59ca5c4852892ebf558cb4c429dff813961767a7f28c05324a2a1887739df"
+      }
+    }
+  }
+}

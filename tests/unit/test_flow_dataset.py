@@ -4,7 +4,11 @@ import json
 from pathlib import Path
 
 from vuln2action.domain import CapecRecord, CapecStep, CveRecord
-from vuln2action.generation.flow_dataset import build_flow_dataset, enrich_flow_row
+from vuln2action.generation.flow_dataset import (
+    build_flow_dataset,
+    enrich_flow_row,
+    extract_techniques,
+)
 from vuln2action.mapping.exploit import ExploitMatch
 from vuln2action.utils.filesystem import write_json, write_jsonl
 
@@ -116,5 +120,25 @@ def test_enrich_flow_row_replaces_techniques_with_exploit_descriptions():
 
     assert "Crawl every link" in enriched["target_exploit"]
     assert "Crawl every link" in enriched["target_exploit_techniques"]
+    assert "Crawl every link" in enriched["target_exploit_flow"]
+    assert "Techniques: Spidering" not in enriched["target_exploit_flow"]
     assert enriched["exploits"][0]["exploit_id"] == "EDB-1"
     assert enriched["exploits"][0]["technique"] == "Spidering"
+
+
+def test_extract_techniques_preserves_order_and_deduplicates():
+    capec = CapecRecord(
+        capec_id="CAPEC-1",
+        name="Order test",
+        description="test",
+        execution_flow=[
+            CapecStep(step=2, phase="Explore", description="second", techniques=["b", "a"]),
+            CapecStep(step=1, phase="Explore", description="first", techniques=["a", "c"]),
+            CapecStep(step=3, phase="Exploit", description="last", techniques=["d", "b"]),
+        ],
+    )
+    extracted = extract_techniques(capec)
+    assert list(extracted) == ["Explore", "Experiment", "Exploit"]
+    assert extracted["Explore"] == ["b", "a", "c"]
+    assert extracted["Experiment"] == []
+    assert extracted["Exploit"] == ["d", "b"]
