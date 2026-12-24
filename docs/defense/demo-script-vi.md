@@ -1,5 +1,7 @@
 # Kịch bản demo bảo vệ — Vuln2Action-Lab
 
+> Kịch bản chính thức (2026-12-24) là `docs/defense/final-demo-script-vi.md`: dùng 3 mẫu test T8 đã xác minh và artifact `artifacts/test-poc-demo/` + mini-lab tổng hợp. Tài liệu dưới đây là kịch bản demo freeze lịch sử.
+
 Kịch bản này chỉ dùng artifact đã freeze:
 
 - Demo run ID: `final-cve001-20261123T065251Z`.

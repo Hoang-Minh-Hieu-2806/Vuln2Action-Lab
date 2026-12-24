@@ -1,6 +1,6 @@
 # T8 group-split retrain report — Vuln2Action-Lab
 
-Status: **MANIFEST VERIFIED — RETRAIN QUEUED — METRICS PENDING**
+Status: **COMPLETE — fixed TEST evaluated once (section 5)**
 
 ## 1. Protocol
 

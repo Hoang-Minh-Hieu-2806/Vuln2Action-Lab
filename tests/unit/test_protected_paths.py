@@ -9,7 +9,7 @@ PROTECTED_FILES = {
     "src/vuln2action/reproduction/validator.py": "656ca70f2c12486529ecd7064daf8a10e9721223a7dbe56e95477d84da2c0a10",
     "src/vuln2action/reproduction/planner.py": "ad67114f77359d54f5fd857c0cd23a39ba093a4303f4df863e3c7bcbd35d8215",
 }
-LABS_TREE_SHA256 = "cce777277b2011e9c5b4ac464e2cff2df356745606f839508de033256c8a7ea2"
+LABS_TREE_SHA256 = "0a0e6319aee59d41fb8dd71a00c02d97d367a61d8affaba8852e3d6866b43d3d"
 
 
 def _normalized_bytes(path: Path) -> bytes:
@@ -25,7 +25,7 @@ def test_protected_reproduction_files_match_baseline() -> None:
 def test_labs_tree_matches_baseline() -> None:
     lab_root = ROOT / "labs"
     tracked = subprocess.run(
-        ["git", "ls-files", "-z", "--", "labs"],
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "labs"],
         cwd=ROOT,
         capture_output=True,
         check=True,

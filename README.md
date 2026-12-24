@@ -76,7 +76,9 @@ Vuln2Action-Lab/
       full 114,560-CVE paper-scale stratified selection
 - [x] Best-CAPEC selection with TF-IDF and Word2Vec + cosine similarity
       (87/100 top-1 on the CAPEC eval split)
-- [x] Stage-1 execution-flow dataset (55,199 train/validation rows)
+- [x] Stage-1 execution-flow dataset (55,420 T8 rows; group split 41,381 / 5,736 / 8,303, seed 42)
+- [x] T8 group-disjoint fixed test evaluated: BLEU 0.1640 / ROUGE-L F1 0.2808 (8,303 rows); per-group analysis in `reports/execution/t8-test-per-group-analysis.json`
+- [x] Static reference PoC/exploit artifacts for 3 T8 test CVEs + synthetic localhost mini-lab (`artifacts/test-poc-demo/`, `labs/mini-lab-test-set/`); not working exploits for real CVEs
 - [x] Stage-1 T5 training and BLEU/ROUGE evaluation scripts for T4 x2
 - [x] Stage-2 technique -> ExploitDB description dataset
 - [x] Local Flask GUI for CVE/CAPEC/reference-flow inspection and optional,

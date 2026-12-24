@@ -95,27 +95,35 @@ def test_unknown_or_invalid_cve_reports_clear_error_without_creating_run(client)
     unknown = web.post("/demo/workspace", data={"cve_id": "CVE-2099-9999"})
     invalid = web.post("/demo/workspace", data={"cve_id": "bad"})
     assert unknown.status_code == 404
-    assert "is not in the local CVE benchmark or seed-45 test demo set" in unknown.text
+    assert "is not in the local CVE benchmark or T8 test demo set" in unknown.text
     assert invalid.status_code == 422
     assert "CVE ID" in invalid.text
     assert not runs.exists()
 
 
-def test_other_real_benchmark_cve_is_analysis_only(client):
+def test_other_real_benchmark_cve_gets_static_reference_outputs(client):
     web, _ = client
     location, _ = start(web, "CVE-2021-44228")
+    page = web.get(location)
+    assert page.status_code == 200
+    assert "Not a T8 test sample" in page.text
+    assert "Static reference only; no lab configured or started" in page.text
     report = web.get(location + "/download/json").get_json()
     assert report["cve_id"] == "CVE-2021-44228"
     assert report["demo_split"] == ""
-    assert report["workflow"] is None
+    assert report["workflow_source"] == "DEMO_FALLBACK"
+    assert report["workflow"]["provider"] == "reference_workflow"
+    assert report["workflow"]["lab_id"] == ""
     assert report["preflight"] is None
-    assert report["execution_status"] == "EXECUTION_NOT_IMPLEMENTED"
-    page = web.get(location)
-    assert page.status_code == 200
-    assert "Not a seed-45 test sample" in page.text
-    assert web.get(location + "/download/workflow").status_code == 404
-    assert web.get(location + "/download/poc").status_code == 404
-    assert web.get(location + "/download/exploit").status_code == 404
+    assert report["review"] is None
+    assert report["poc"]["execution_status"] == "NOT_EXECUTED"
+    assert report["exploit_code"]["execution_status"] == "NOT_EXECUTED"
+    assert report["exploit_code"]["vulnerability_class"] == "command_injection"
+    assert web.get(location + "/download/workflow").status_code == 200
+    assert web.get(location + "/download/poc").status_code == 200
+    exploit_response = web.get(location + "/download/exploit")
+    assert exploit_response.status_code == 200
+    compile(exploit_response.text, "generated_exploit.py", "exec")
 
 
 def test_tampered_run_evidence_blocks_page_and_download(client):
@@ -209,27 +217,57 @@ def test_workspace_write_requires_local_request(client, kwargs):
     assert not runs.exists()
 
 
-def test_seed45_test_demo_cve_shows_split_badge(tmp_path):
+def test_t8_test_demo_cve_shows_split_badge(tmp_path):
     app = create_app(enable_generation=False, enable_nvd_lookup=False)
     app.config["E2E_OUTPUT_ROOT"] = str(tmp_path / "runs")
     web = app.test_client()
-    location, _ = start(web, "CVE-2023-40299")
+    location, _ = start(web, "CVE-2000-1205")
     page = web.get(location)
     assert page.status_code == 200
-    assert "seed-45 test" in page.text
+    assert "T8 test (group-disjoint, seed 42)" in page.text
     assert "never used for training" in page.text
     report = web.get(location + "/download/json").get_json()
-    assert report["demo_split"] == "seed-45 test (group-disjoint)"
+    assert report["demo_split"] == "T8 test (group-disjoint, seed 42)"
 
 
-def test_default_demo_workspace_opens_on_seed45_test_samples(client):
+def test_default_demo_workspace_opens_on_t8_test_samples(client):
     web, _ = client
     page = web.get("/demo/workspace")
     assert page.status_code == 200
-    assert 'value="CVE-2023-40299"' in page.text
-    assert "CVE-2021-27780" in page.text
-    assert "seed-45 group-disjoint test split" in page.text
+    assert 'value="CVE-2000-1205"' in page.text
+    assert "CVE-1999-0022" in page.text
+    assert "CVE-2002-2305" in page.text
+    assert "T8 seed-42 group-disjoint test split" in page.text
     assert "CVE-2021-41773 is the Apache lab demo only" in page.text
+
+
+def test_legacy_seed45_demo_benchmark_is_labelled_unverified(tmp_path):
+    legacy = tmp_path / "legacy.json"
+    legacy.write_text(
+        json.dumps(
+            {
+                "cases": [
+                    {
+                        "cve_id": "CVE-2000-1205",
+                        "query": "Legacy demo label check only.",
+                        "dataset_split": "seed-45 legacy (PROVENANCE_UNVERIFIED)",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    app = create_app(
+        enable_generation=False,
+        enable_nvd_lookup=False,
+        demo_benchmark_path=legacy,
+    )
+    app.config["E2E_OUTPUT_ROOT"] = str(tmp_path / "runs")
+    web = app.test_client()
+    location, _ = start(web, "CVE-2000-1205")
+    page = web.get(location)
+    assert "seed-45 legacy (PROVENANCE_UNVERIFIED)" in page.text
+    assert "do not present as test evidence" in page.text
 
 
 class _StubNvd:
@@ -266,7 +304,7 @@ def test_arbitrary_cve_from_optional_nvd_lookup(tmp_path):
     page = web.get(location)
     assert page.status_code == 200
     assert "NVD API 2.0" in page.text
-    assert "Not a seed-45 test sample" in page.text
+    assert "Not a T8 test sample" in page.text
     json_response = web.get(location + "/download/json")
     report = json_response.get_json()
     assert stub.calls == ["CVE-2026-12345"]
@@ -277,8 +315,14 @@ def test_arbitrary_cve_from_optional_nvd_lookup(tmp_path):
     assert report["analysis"]["resolution"]["source_record_id"] == "CVE-2026-12345"
     assert report["analysis"]["description"] == "NVD description for arbitrary CVE."
     assert report["analysis"]["cwe"]["cwe_ids"] == ["CWE-78"]
-    assert report["workflow"] is None
-    assert web.get(location + "/download/workflow").status_code == 404
+    assert report["workflow"]["provider"] == "reference_workflow"
+    assert report["workflow"]["cve_id"] == "CVE-2026-12345"
+    assert report["poc"]["execution_status"] == "NOT_EXECUTED"
+    assert report["exploit_code"]["execution_status"] == "NOT_EXECUTED"
+    assert report["exploit_code"]["vulnerability_class"] == "command_injection"
+    assert web.get(location + "/download/workflow").status_code == 200
+    assert web.get(location + "/download/poc").status_code == 200
+    assert web.get(location + "/download/exploit").status_code == 200
 
 
 def test_arbitrary_cve_with_unverified_description_fallback(client):
@@ -294,7 +338,7 @@ def test_arbitrary_cve_with_unverified_description_fallback(client):
     assert page.status_code == 200
     assert "UNVERIFIED DESCRIPTION INPUT" in page.text
     assert "user_input" in page.text
-    assert "Not a seed-45 test sample" in page.text
+    assert "Not a T8 test sample" in page.text
     json_response = web.get(location + "/download/json")
     report = json_response.get_json()
     assert report["cve_id"] == "CVE-2099-9999"
@@ -303,7 +347,12 @@ def test_arbitrary_cve_with_unverified_description_fallback(client):
     assert report["analysis"]["resolution"]["provider"] == "user_input"
     assert report["analysis"]["description"] == description
     assert report["analysis"]["cwe"]["cwe_ids"] == []
-    assert report["workflow"] is None
-    assert report["execution_status"] == "EXECUTION_NOT_IMPLEMENTED"
-    assert "snippet" not in json_response.text.lower()
-    assert web.get(location + "/download/workflow").status_code == 404
+    assert report["workflow"]["provider"] == "reference_workflow"
+    assert report["workflow"]["lab_id"] == ""
+    assert description in report["workflow"]["steps"][0]["detail"]
+    assert report["poc"]["execution_status"] == "NOT_EXECUTED"
+    assert report["exploit_code"]["execution_status"] == "NOT_EXECUTED"
+    assert report["exploit_code"]["source"] == "GENERATED_TEMPLATE"
+    assert web.get(location + "/download/workflow").status_code == 200
+    assert web.get(location + "/download/poc").status_code == 200
+    assert web.get(location + "/download/exploit").status_code == 200

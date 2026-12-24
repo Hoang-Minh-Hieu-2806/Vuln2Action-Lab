@@ -74,7 +74,11 @@ def workflow_view(workflow: Workflow | None) -> list[dict]:
             "number": index,
             "id": step.id,
             "action": step.action,
-            "target": "Local Apache comparison lab (not started)",
+            "target": (
+                "Local Apache comparison lab (not started)"
+                if workflow.lab_id
+                else "Static reference only; no lab configured or started"
+            ),
             "parameters": {},
             "expected_result": "Planned comparison only; no observation was collected.",
             "evidence_requirement": "A separately authorized run and recorded observations.",

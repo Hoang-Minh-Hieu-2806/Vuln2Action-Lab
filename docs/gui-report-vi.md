@@ -71,7 +71,8 @@ Ví dụ `/health` trong checkout hiện tại: `"cves":3, "capecs":615, "predic
 
 ## 4. An toàn và provenance
 
-- Read-only: không có endpoint chạy lệnh, không tải, không thực thi exploit/PoC.
+- Read-only: không có endpoint chạy lệnh, không tải, không thực thi exploit/PoC. Từ bản cập nhật demo workspace, GUI sinh thêm PoC draft và exploit code reference dạng template tĩnh `NOT_EXECUTED`/`STATIC_ONLY` cho CVE nhập vào (kể cả ngoài lab), không chạy chúng; với CVE ngoài `CVE-2021-41773`, workflow là reference 4 bước `DEMO_FALLBACK`.
+- Mẫu mặc định là `demo_t8_test.json` với ba CVE test T8 đã xác minh (`CVE-2000-1205`, `CVE-1999-0022`, `CVE-2002-2305`); artifact tương ứng nằm trong `artifacts/test-poc-demo/`. File `demo_seed45_test.json` cũ (seed 45 chưa xác minh, thuộc train T8) không còn được GUI nạp mặc định.
 - **Không render raw PoC source code** trong HTML. Nếu artifact stage-2 có
   `exploit_code_snippet`, GUI chỉ hiển thị metadata của reference (ExploitDB ID, technique,
   link nguồn, ghi chú "raw snippet withheld") và không đưa snippet vào HTML.

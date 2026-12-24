@@ -1,0 +1,270 @@
+{
+  "rows": 8303,
+  "per_capec": {
+    "CAPEC-540": {
+      "n": 2912,
+      "bleu_sentence_mean": 0.07087520232294249,
+      "rougeL_f1_mean": 0.1997080524127599,
+      "label_recovered_pct": 88.39285714285714,
+      "phases_complete_pct": 99.34752747252747
+    },
+    "CAPEC-79": {
+      "n": 205,
+      "bleu_sentence_mean": 0.0656941417667107,
+      "rougeL_f1_mean": 0.18431209446209618,
+      "label_recovered_pct": 20.48780487804878,
+      "phases_complete_pct": 91.70731707317074
+    },
+    "CAPEC-588": {
+      "n": 2138,
+      "bleu_sentence_mean": 0.4994784718965807,
+      "rougeL_f1_mean": 0.6036720935123988,
+      "label_recovered_pct": 95.79045837231057,
+      "phases_complete_pct": 61.739943872778305
+    },
+    "CAPEC-20": {
+      "n": 66,
+      "bleu_sentence_mean": 0.006144784907470485,
+      "rougeL_f1_mean": 0.07013498040438394,
+      "label_recovered_pct": 0.0,
+      "phases_complete_pct": 95.45454545454545
+    },
+    "CAPEC-7": {
+      "n": 2207,
+      "bleu_sentence_mean": 0.02423702984014215,
+      "rougeL_f1_mean": 0.14084993061906287,
+      "label_recovered_pct": 0.18124150430448574,
+      "phases_complete_pct": 99.63751699139102
+    },
+    "CAPEC-31": {
+      "n": 114,
+      "bleu_sentence_mean": 0.056968001963709894,
+      "rougeL_f1_mean": 0.1413526358933077,
+      "label_recovered_pct": 0.8771929824561403,
+      "phases_complete_pct": 74.56140350877193
+    },
+    "CAPEC-459": {
+      "n": 437,
+      "bleu_sentence_mean": 0.019656426960899684,
+      "rougeL_f1_mean": 0.14143746600807747,
+      "label_recovered_pct": 0.0,
+      "phases_complete_pct": 74.37070938215103
+    },
+    "CAPEC-127": {
+      "n": 70,
+      "bleu_sentence_mean": 0.03261198496332796,
+      "rougeL_f1_mean": 0.15526512522672983,
+      "label_recovered_pct": 0.0,
+      "phases_complete_pct": 95.71428571428572
+    },
+    "CAPEC-50": {
+      "n": 94,
+      "bleu_sentence_mean": 0.007761386606687036,
+      "rougeL_f1_mean": 0.09368626961207324,
+      "label_recovered_pct": 0.0,
+      "phases_complete_pct": 75.53191489361703
+    },
+    "CAPEC-95": {
+      "n": 24,
+      "bleu_sentence_mean": 0.03347416776117043,
+      "rougeL_f1_mean": 0.1649591634858669,
+      "label_recovered_pct": 0.0,
+      "phases_complete_pct": 83.33333333333334
+    },
+    "CAPEC-141": {
+      "n": 5,
+      "bleu_sentence_mean": 0.0648691591128462,
+      "rougeL_f1_mean": 0.13688582432552607,
+      "label_recovered_pct": 0.0,
+      "phases_complete_pct": 100.0
+    },
+    "CAPEC-97": {
+      "n": 10,
+      "bleu_sentence_mean": 0.012036659855561994,
+      "rougeL_f1_mean": 0.12302050465739203,
+      "label_recovered_pct": 0.0,
+      "phases_complete_pct": 100.0
+    },
+    "CAPEC-647": {
+      "n": 10,
+      "bleu_sentence_mean": 0.027401412175596475,
+      "rougeL_f1_mean": 0.1274408286796346,
+      "label_recovered_pct": 0.0,
+      "phases_complete_pct": 100.0
+    },
+    "CAPEC-34": {
+      "n": 4,
+      "bleu_sentence_mean": 0.05446665827363323,
+      "rougeL_f1_mean": 0.15933792628707882,
+      "label_recovered_pct": 0.0,
+      "phases_complete_pct": 100.0
+    },
+    "CAPEC-94": {
+      "n": 2,
+      "bleu_sentence_mean": 0.07263621683289546,
+      "rougeL_f1_mean": 0.1724941724941725,
+      "label_recovered_pct": 0.0,
+      "phases_complete_pct": 100.0
+    },
+    "CAPEC-160": {
+      "n": 4,
+      "bleu_sentence_mean": 0.03492650049456876,
+      "rougeL_f1_mean": 0.12911625325282367,
+      "label_recovered_pct": 0.0,
+      "phases_complete_pct": 50.0
+    },
+    "CAPEC-692": {
+      "n": 1,
+      "bleu_sentence_mean": 0.0569700228231729,
+      "rougeL_f1_mean": 0.15415821501014199,
+      "label_recovered_pct": 0.0,
+      "phases_complete_pct": 100.0
+    }
+  },
+  "per_year": {
+    "1999": {
+      "n": 2,
+      "bleu": 0.07431592039591728,
+      "rougeL": 0.19526627218934914,
+      "recovered_pct": 100.0
+    },
+    "2000": {
+      "n": 2,
+      "bleu": 0.4146282666378224,
+      "rougeL": 0.539620914146209,
+      "recovered_pct": 50.0
+    },
+    "2002": {
+      "n": 7,
+      "bleu": 0.2953819133759409,
+      "rougeL": 0.40154094994044104,
+      "recovered_pct": 57.14285714285714
+    },
+    "2003": {
+      "n": 5,
+      "bleu": 0.11872768817854223,
+      "rougeL": 0.23291492987392018,
+      "recovered_pct": 20.0
+    },
+    "2004": {
+      "n": 10,
+      "bleu": 0.23597902765925943,
+      "rougeL": 0.348869239271006,
+      "recovered_pct": 70.0
+    },
+    "2005": {
+      "n": 16,
+      "bleu": 0.1762189315919766,
+      "rougeL": 0.28802701600039976,
+      "recovered_pct": 31.25
+    },
+    "2006": {
+      "n": 37,
+      "bleu": 0.183249352978759,
+      "rougeL": 0.2992193795427432,
+      "recovered_pct": 32.432432432432435
+    },
+    "2007": {
+      "n": 61,
+      "bleu": 0.14510089353222444,
+      "rougeL": 0.26068172540279616,
+      "recovered_pct": 26.229508196721312
+    },
+    "2008": {
+      "n": 471,
+      "bleu": 0.08465592926612125,
+      "rougeL": 0.20011886224972433,
+      "recovered_pct": 12.738853503184714
+    },
+    "2009": {
+      "n": 225,
+      "bleu": 0.14763597285070165,
+      "rougeL": 0.26317775764114576,
+      "recovered_pct": 25.333333333333336
+    },
+    "2010": {
+      "n": 191,
+      "bleu": 0.11192640056127802,
+      "rougeL": 0.22662059684358948,
+      "recovered_pct": 17.801047120418847
+    },
+    "2011": {
+      "n": 99,
+      "bleu": 0.2574181729620158,
+      "rougeL": 0.37333906651415066,
+      "recovered_pct": 66.66666666666666
+    },
+    "2012": {
+      "n": 107,
+      "bleu": 0.25032136717033476,
+      "rougeL": 0.3610085971824175,
+      "recovered_pct": 52.336448598130836
+    },
+    "2013": {
+      "n": 86,
+      "bleu": 0.2946523483842527,
+      "rougeL": 0.40473562407436836,
+      "recovered_pct": 60.46511627906976
+    },
+    "2014": {
+      "n": 145,
+      "bleu": 0.25775692526116295,
+      "rougeL": 0.37205335764989933,
+      "recovered_pct": 60.0
+    },
+    "2015": {
+      "n": 181,
+      "bleu": 0.23063594555517455,
+      "rougeL": 0.3429092366486926,
+      "recovered_pct": 51.93370165745856
+    },
+    "2016": {
+      "n": 240,
+      "bleu": 0.17338526227959783,
+      "rougeL": 0.2897681497399705,
+      "recovered_pct": 67.08333333333333
+    },
+    "2017": {
+      "n": 707,
+      "bleu": 0.16702742010355598,
+      "rougeL": 0.28358994081900757,
+      "recovered_pct": 62.800565770862804
+    },
+    "2018": {
+      "n": 786,
+      "bleu": 0.15350751916655528,
+      "rougeL": 0.27059166256659145,
+      "recovered_pct": 69.3384223918575
+    },
+    "2019": {
+      "n": 720,
+      "bleu": 0.18655350281267563,
+      "rougeL": 0.304358956361615,
+      "recovered_pct": 72.63888888888889
+    },
+    "2020": {
+      "n": 856,
+      "bleu": 0.19358106519847068,
+      "rougeL": 0.3107415021868876,
+      "recovered_pct": 66.58878504672897
+    },
+    "2021": {
+      "n": 912,
+      "bleu": 0.19273991767044935,
+      "rougeL": 0.30914350980250144,
+      "recovered_pct": 65.89912280701753
+    },
+    "2022": {
+      "n": 1273,
+      "bleu": 0.12566161334986792,
+      "rougeL": 0.24312963468970286,
+      "recovered_pct": 46.190102120974075
+    },
+    "2023": {
+      "n": 1164,
+      "bleu": 0.14608313680521265,
+      "rougeL": 0.2653641143772357,
+      "recovered_pct": 58.67697594501718
+    }
+  }
+}

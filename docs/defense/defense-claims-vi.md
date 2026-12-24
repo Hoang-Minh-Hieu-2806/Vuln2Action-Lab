@@ -1,9 +1,24 @@
 # Defense claims — Vuln2Action-Lab
 
-Ba nhóm claim dưới đây là cách nói thống nhất cho toàn bộ nhóm khi bảo vệ. Mọi câu đều
+Các nhóm claim dưới đây là cách nói thống nhất cho toàn bộ nhóm khi bảo vệ. Mọi câu đều
 phải có artifact backing. Không thêm kết luận vượt quá bằng chứng.
 
-## Claim 1 — T5 observed validation
+## Claim 1 — T5 Stage 1 group-disjoint fixed test (primary)
+
+Câu nói thống nhất:
+
+"Kết quả test chính của T5 Stage 1 là BLEU sentence 0,1640 và ROUGE-L F1 0,2808 trên 8.303 CVE thuộc test nhóm T8 (seed 42, 5 epoch). Đây không phải paper-comparable và không chứng minh generalization rộng."
+
+Bằng chứng:
+
+- `data/external/t8_full_eval_output/t5_group_split_test_eval/metrics.json`
+- `data/external/t8_group_split/split_assignments.jsonl`
+- `reports/execution/t8-test-per-group-analysis.json` (8.303/8.303 dòng thuộc test, 0 train/validation)
+- `reports/execution/t8-group-split-retrain-report.md`
+
+Không được nói: paper-comparable, generalization proven, đã tune lại test sau khi chấm.
+
+## Claim 1b — T5 observed validation (leaked, historical)
 
 Câu nói thống nhất:
 
@@ -88,4 +103,19 @@ Không được nói: generalization ổn định, paper-comparable, đã tune l
 | Forbidden phrase scan | Only negated forms found ("not full paper reproduction", "không chứng minh generalization") | grep over `docs/defense/`, `README.md`, `reports/` | Không cần sửa | scan at Final Defense Gate | NO CONTRADICTION FOUND |
 | Group-disjoint test | "BLEU 0,1640 / ROUGE-L 0,2808; stage-2 0,2817 / 0,3711; group-disjoint, không paper-comparable" | T8 + stage-2 metrics artifacts and README files | Giữ nguyên; không tune test đã tiêu | `reports/execution/t8-group-split-retrain-report.md`; `data/external/t5_stage2_full_eval_output/README.md` | ALIGNED |
 
-Claim 1–3 giữ nguyên; Claim 4 được thêm mới để khớp artifact sau merge `5a64783`.
+Claim 1 được cập nhật để T8 fixed test là kết quả chính; Claim 1b giữ observed validation có leakage như tài liệu lịch sử. Claim 4 khớp artifact sau merge `5a64783`.
+
+## Claim 5 — PoC/exploit reference và mini-lab
+
+Câu nói thống nhất:
+
+"Ba mẫu test T8 (CVE-2000-1205, CVE-1999-0022, CVE-2002-2305) có flow `MODEL_GENERATED` và reference exploit/PoC tĩnh `GENERATED_TEMPLATE`, `NOT_EXECUTED`, `STATIC_ONLY`. Hai probe read-only chỉ chạy trên mini-lab tổng hợp localhost (`SYNTHETIC_MINI_LAB`, `real_cve_reproduced: false`), không phải exploit chạy được cho CVE thật."
+
+Bằng chứng:
+
+- `artifacts/test-poc-demo/` (manifest + `files_sha256` khớp)
+- `artifacts/test-poc-demo/lab_verification.json`
+- `labs/mini-lab-test-set/app.py`
+- `docs/poc-demo-package-vi.md`
+
+Không được nói: đã khai thác CVE thật, đã kiểm chứng trên phần mềm thật, exploit chạy được.

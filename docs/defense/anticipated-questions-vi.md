@@ -18,7 +18,7 @@ Khác dataset, checkpoint/training protocol và cách split/evaluate. BLEU .7589
 
 ### 5. Hệ thống có sinh exploit chạy được không?
 
-Không tuyên bố như vậy. T5 sinh workflow dạng text. Repo có thể fetch và hiển thị một số PoC reference từ ExploitDB với source/hash; không tự thực thi. Lab cve-001 là toy vulnerable/patched fixture, không phải khai thác một CVE thực.
+Không tuyên bố như vậy. T5 sinh workflow dạng text. Repo có thể fetch và hiển thị một số PoC reference từ ExploitDB với source/hash; không tự thực thi. Với 3 CVE test T8, repo đã sinh reference template/PoC read-only có nhãn `GENERATED_TEMPLATE`/`NOT_EXECUTED`/`STATIC_ONLY` trong `artifacts/test-poc-demo/`. Hai probe chỉ chạy trên mini-lab tổng hợp localhost (`SYNTHETIC_MINI_LAB`, `real_cve_reproduced: false`), không phải exploit chạy được cho CVE thật. Lab cve-001 là toy vulnerable/patched fixture, không phải khai thác một CVE thực.
 
 ### 6. Paper có SBERT retrieval, repo đã làm chưa?
 

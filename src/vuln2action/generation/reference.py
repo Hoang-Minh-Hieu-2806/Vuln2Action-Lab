@@ -38,3 +38,40 @@ class ReferenceWorkflowGenerator(GenerationProvider):
                 ),
             ],
         )
+
+
+class GenericReferenceWorkflowGenerator(GenerationProvider):
+    name = "reference_workflow"
+
+    def generate(self, cve: CveRecord, contexts: list[RetrievedContext]) -> Workflow:
+        del contexts
+        summary = " ".join(cve.description.split())[:180] or "reported vulnerability record"
+        return Workflow(
+            cve_id=cve.cve_id,
+            provider=self.name,
+            lab_id="",
+            context_summary="Static reference workflow derived from the CVE text; not model output.",
+            safety="STATIC_REFERENCE_ONLY; no model inference, lab, container, or target was contacted.",
+            steps=[
+                WorkflowStep(
+                    id="review-input",
+                    action="Review the reported vulnerable behavior",
+                    detail=f"Inspect the reported behavior for {cve.cve_id}: {summary}",
+                ),
+                WorkflowStep(
+                    id="baseline-check",
+                    action="Capture a local baseline response",
+                    detail="Use only an authorized isolated loopback lab; record the baseline response.",
+                ),
+                WorkflowStep(
+                    id="benign-probe",
+                    action="Run a benign verification probe",
+                    detail="Use the non-destructive probe shown in the PoC draft and compare the result.",
+                ),
+                WorkflowStep(
+                    id="record-observation",
+                    action="Record observations and stop",
+                    detail="Persist evidence and stop; never claim exploitability without a separate authorized run.",
+                ),
+            ],
+        )

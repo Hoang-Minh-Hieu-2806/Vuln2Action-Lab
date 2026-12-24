@@ -45,7 +45,7 @@ BENCHMARK_CVE_EXAMPLES = (
     "CVE-2022-22965",
 )
 
-DEFAULT_DEMO_BENCHMARK = _ROOT / "evaluation" / "datasets" / "demo_seed45_test.json"
+DEFAULT_DEMO_BENCHMARK = _ROOT / "evaluation" / "datasets" / "demo_t8_test.json"
 
 
 def _validated_http_url(value: object) -> str | None:
@@ -934,7 +934,11 @@ def create_app(
 
     def create_static_demo_run(cve_id: str, description: str = "") -> tuple[str | None, str, int]:
         """Persist a local/arbitrary CVE analysis and labelled reference workflow; no inference."""
-        from vuln2action.generation.reference import ReferenceWorkflowGenerator
+        from vuln2action.domain import CveRecord
+        from vuln2action.generation.reference import (
+            GenericReferenceWorkflowGenerator,
+            ReferenceWorkflowGenerator,
+        )
         from vuln2action.pipeline.action_review import expected_request
         from vuln2action.pipeline.analyze import analyze_cve
         from vuln2action.reproduction.action_adapter import propose_action
@@ -959,7 +963,7 @@ def create_app(
                     )
                     return None, message, 404
                 message = (
-                    f"{cve_id} is not in the local CVE benchmark or seed-45 test demo set. "
+                    f"{cve_id} is not in the local CVE benchmark or T8 test demo set. "
                     "Start the GUI with --nvd-lookup for a live NVD lookup, or paste a "
                     "description for an unverified description-only analysis."
                 )
@@ -1003,6 +1007,16 @@ def create_app(
             ]
             preflight = inspect_lab_preflight("cve-2021-41773-apache")
             preview = propose_action(workflow, expected_request(run_id, workflow))
+        else:
+            generic_cve = (
+                resolution.cve
+                if resolution.cve is not None
+                else CveRecord(
+                    cve_id=cve_id,
+                    description=str(analysis.get("description") or description),
+                )
+            )
+            workflow = GenericReferenceWorkflowGenerator().generate(generic_cve, [])
         safe_analysis = analysis_view(analysis)
         safe_analysis["retrieval_contexts"] = contexts
         payload = {
@@ -1015,10 +1029,13 @@ def create_app(
             "workflow_source": "DEMO_FALLBACK" if workflow else "UNAVAILABLE",
             "generation_status": "NOT_RUN",
             "generation_reason": (
-                "No local T5 inference was requested; reference workflow is labelled DEMO_FALLBACK."
+                "No local T5 inference was requested; the Apache lab reference workflow is "
+                "labelled DEMO_FALLBACK (not model output)."
+                if workflow and workflow.lab_id
+                else "No local T5 inference was requested; a static reference workflow derived "
+                "from the CVE text is labelled DEMO_FALLBACK (not model output)."
                 if workflow
-                else "No reference workflow is configured for this CVE; analysis only. "
-                "Only CVE-2021-41773 has the local Apache lab workflow."
+                else "No reference workflow is configured for this CVE; analysis only."
             ),
             "resolution": resolution_payload,
             "cve": cve_payload,
@@ -1074,13 +1091,14 @@ def create_app(
                 if workflow_data is None:
                     return None, error
                 workflow = Workflow.model_validate(workflow_data)
-                preflight = inspect_lab_preflight(workflow.lab_id)
-                current = inspect_action_readiness(run_dir, workflow, preflight=preflight)
-                review = {
-                    "readiness": current["readiness"],
-                    "proposals": current["proposals"],
-                    "execution_status": current["execution_status"],
-                }
+                if workflow.lab_id:
+                    preflight = inspect_lab_preflight(workflow.lab_id)
+                    current = inspect_action_readiness(run_dir, workflow, preflight=preflight)
+                    review = {
+                        "readiness": current["readiness"],
+                        "proposals": current["proposals"],
+                        "execution_status": current["execution_status"],
+                    }
             if payload.get("execution_status") != "EXECUTION_NOT_IMPLEMENTED":
                 return None, "Run execution status is invalid."
             analysis = payload["demo_analysis"]
@@ -1128,6 +1146,10 @@ def create_app(
                     if workflow
                     else "No workflow, PoC draft or exploit reference is configured for this CVE; "
                     "this run is analysis only.",
+                    (
+                        "PoC draft and exploit code are static, non-executing reference templates; "
+                        "they do not prove exploitability."
+                    ),
                     "CAPEC and ExploitDB entries are candidates or metadata associations.",
                     "No image, container, probe or exploit was executed.",
                 ],
@@ -1847,8 +1869,8 @@ def main(argv: list[str] | None = None) -> int:
         "--demo-benchmark",
         default=None,
         help=(
-            "Override the seed-45 fixed test demo benchmark JSON. Defaults to "
-            "evaluation/datasets/demo_seed45_test.json; the main benchmark "
+            "Override the T8 fixed test demo benchmark JSON. Defaults to "
+            "evaluation/datasets/demo_t8_test.json; the main benchmark "
             "still takes precedence for duplicate CVE ids."
         ),
     )

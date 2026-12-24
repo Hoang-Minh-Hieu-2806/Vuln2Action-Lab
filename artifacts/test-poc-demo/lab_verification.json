@@ -1,0 +1,27 @@
+{
+  "lab": "labs/mini-lab-test-set/app.py",
+  "lab_type": "SYNTHETIC_MINI_LAB",
+  "scope": "127.0.0.1 only; intentionally vulnerable demo endpoints; no real CVE service; no real data",
+  "real_cve_reproduced": false,
+  "baseline": "synthetic mini-lab; localhost only; not a real CVE service",
+  "probes": [
+    {
+      "cve_id": "CVE-2000-1205",
+      "probe_file": "artifacts/test-poc-demo/CVE-2000-1205/exploit_reference_cve.txt",
+      "target": "http://127.0.0.1:18080",
+      "returncode": 0,
+      "stdout": "[200] Content-Type='text/plain; charset=utf-8' length=77\nRESULT: UNENCODED_REFLECTION_OBSERVED (benign HTML marker returned raw)",
+      "stderr": ""
+    },
+    {
+      "cve_id": "CVE-2002-2305",
+      "probe_file": "artifacts/test-poc-demo/CVE-2002-2305/exploit_reference_cve.txt",
+      "target": "http://127.0.0.1:18080",
+      "returncode": 0,
+      "stdout": "[agentname 500] new SQL error markers=['sqlite']\n[agentpassword 500] new SQL error markers=['sqlite']\nRESULT: SQL_ERROR_SIGNATURE_OBSERVED (probe reached a query)",
+      "stderr": ""
+    }
+  ],
+  "result_meaning": "Probe reached the synthetic endpoint and observed the expected signal; this does not prove anything about the real CVE or real software.",
+  "not_run": "CVE-1999-0022 has no non-destructive class-specific probe."
+}

@@ -1,0 +1,2 @@
+# Manifest hashes in artifacts/test-poc-demo are computed over exact UTF-8 LF bytes.
+artifacts/test-poc-demo/** text eol=lf

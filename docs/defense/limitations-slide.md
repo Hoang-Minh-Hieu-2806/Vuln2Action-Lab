@@ -57,6 +57,7 @@ Defend the engineering and caveated negative-result story only. Do **not** claim
   outputs and 3 reviewers.
 - Docker CI verification: GitHub Actions run #19 on commit `56d4bd0` is success;
   local Docker validation was not run.
+- PoC/exploit reference cho 3 CVE test T8 là template tĩnh read-only (`NOT_EXECUTED`/`STATIC_ONLY`), không phải exploit chạy được; probe chỉ chạy trên mini-lab tổng hợp localhost.
 - Paper §2.4 exploit-code retrieval: SBERT maps descriptions/paths only; no code
   is downloaded, so that stage remains unimplemented by design.
 - FLAN-T5 BASE has not been run. A local rule-based CPU measurement covers 20 pilot

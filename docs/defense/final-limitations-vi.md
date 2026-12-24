@@ -12,7 +12,7 @@
 10. GUI/API có checkpoint ID, SHA-256 weight hash (nếu weights có sẵn), provenance status và input protocol. Với checkpoint Stage 1 đã audit, model nhận CVE description; CAPEC context được giữ riêng và không được giả là conditioning. Hash không bao phủ toàn thư mục checkpoint. Inference trên checkpoint trong phiên này chưa chạy và generated flow chưa được validator lab xác nhận.
 11. Research GUI/pipeline và guarded lab executor là hai track; retrieved code không tự động vào executor. Đây là giới hạn tích hợp có chủ đích về an toàn.
 12. Toy lab cve-001 chỉ kiểm tra fixture vulnerable/patched với validator cố định; không chứng minh khai thác CVE bên ngoài.
-13. Paper có cách diễn đạt không thống nhất giữa generated exploit scripts và textual non-executable workflow. Repo chọn cách trình bày an toàn: workflow text + PoC reference, không tự thực thi.
+13. Paper có cách diễn đạt không thống nhất giữa generated exploit scripts và textual non-executable workflow. Repo chọn cách trình bày an toàn: workflow text + reference template/PoC read-only có nhãn `NOT_EXECUTED`/`STATIC_ONLY`, không tự thực thi trên CVE thật. Hai probe chỉ chạy trên mini-lab tổng hợp localhost, không chứng minh CVE thật khai thác được.
 14. Test suite/CI không bao phủ chất lượng khoa học của model. Test pass không đồng nghĩa kết quả paper được tái lập.
 15. C? supplementary automated LLM-judge ??nh gi? text c?a 20 T5 cases qua ba pass c?a c?ng m?t judge model; ??y ch? l? t?n hi?u th?m d?, kh?ng ph?i ??nh gi? con ng??i ho?c chuy?n gia. Human evaluation v?n **NOT EVALUATED (N=0)**; xem `reports/llm-judge-evaluation/report.md`.
 
