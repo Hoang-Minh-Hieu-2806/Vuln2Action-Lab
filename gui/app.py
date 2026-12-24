@@ -45,6 +45,8 @@ BENCHMARK_CVE_EXAMPLES = (
     "CVE-2022-22965",
 )
 
+DEFAULT_DEMO_BENCHMARK = _ROOT / "evaluation" / "datasets" / "demo_seed45_test.json"
+
 
 def _validated_http_url(value: object) -> str | None:
     """Return only absolute HTTP(S) URLs safe to expose as GUI links."""
@@ -115,6 +117,27 @@ def _load_benchmark_examples(path: Path, limit: int = 4) -> list[str]:
     return ordered[:limit]
 
 
+def _load_case_ids_in_order(path: Path, limit: int = 4) -> list[str]:
+    """Return demo CVE ids in file order without inventing entries."""
+    if not path.is_file():
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return []
+    cases = payload.get("cases") if isinstance(payload, dict) else None
+    if not isinstance(cases, list):
+        return []
+    ids: list[str] = []
+    for case in cases:
+        if not isinstance(case, dict):
+            continue
+        cve_id = str(case.get("cve_id", "")).strip().upper()
+        if cve_id.startswith("CVE-") and cve_id not in ids:
+            ids.append(cve_id)
+    return ids[:limit]
+
+
 def _load_local_benchmark_case(path: Path, cve_id: str) -> tuple[dict[str, Any], str]:
     """Read one local benchmark row without consulting the optional NVD client."""
     if not path.is_file():
@@ -140,7 +163,7 @@ from gui.saved_inference import (
     load_saved_resume6_inference,
 )
 from vuln2action.connectors.catalog import parse_cpe
-from vuln2action.connectors.cve_resolution import CveResolver
+from vuln2action.connectors.cve_resolution import CveResolution, CveResolver
 from vuln2action.connectors.nvd import NvdClient
 from vuln2action.domain import EvidenceBundle
 from vuln2action.exploitdb import DirectCveMapper, build_exploitdb_view, load_semantic_index
@@ -393,7 +416,12 @@ def create_app(
         if benchmark_path is not None
         else _ROOT / "evaluation" / "datasets" / "retrieval_benchmark.json"
     )
-    demo_benchmark_file = Path(demo_benchmark_path) if demo_benchmark_path is not None else None
+    if demo_benchmark_path is not None:
+        demo_benchmark_file = Path(demo_benchmark_path)
+    elif DEFAULT_DEMO_BENCHMARK.is_file():
+        demo_benchmark_file = DEFAULT_DEMO_BENCHMARK
+    else:
+        demo_benchmark_file = None
     use_nvd = (
         enable_nvd_lookup
         if enable_nvd_lookup is not None
@@ -509,8 +537,16 @@ def create_app(
     app.config["STAGE2_GENERATOR_MODE"] = stage2_mode
     app.config["STAGE2_GENERATOR_ERROR"] = stage2_error
 
-    def analyze(cve_id: str, description: str, *, run_generation: bool = True) -> dict[str, Any]:
-        resolution = resolver.resolve(cve_id) if cve_id else None
+    def analyze(
+        cve_id: str,
+        description: str,
+        *,
+        run_generation: bool = True,
+        resolved: CveResolution | None = None,
+    ) -> dict[str, Any]:
+        resolution = (
+            resolved if resolved is not None else resolver.resolve(cve_id) if cve_id else None
+        )
         if cve_id and (resolution is None or resolution.cve is None):
             return {
                 "error": resolution.message if resolution else "CVE resolution failed.",
@@ -832,6 +868,8 @@ def create_app(
         return response
 
     examples = _load_benchmark_examples(benchmark_file)
+    workspace_examples = _load_case_ids_in_order(demo_benchmark_file) if demo_benchmark_file else []
+    workspace_default_cve = workspace_examples[0] if workspace_examples else "CVE-2021-41773"
 
     def load_demo_artifact() -> tuple[dict[str, Any] | None, str]:
         try:
@@ -894,8 +932,8 @@ def create_app(
         except (OSError, TypeError, ValueError, RuntimeError) as exc:
             return None, f"E2E run could not be completed: {type(exc).__name__}: {exc}", 500
 
-    def create_static_demo_run(cve_id: str) -> tuple[str | None, str, int]:
-        """Persist a local CVE analysis and labelled reference workflow; no inference."""
+    def create_static_demo_run(cve_id: str, description: str = "") -> tuple[str | None, str, int]:
+        """Persist a local/arbitrary CVE analysis and labelled reference workflow; no inference."""
         from vuln2action.generation.reference import ReferenceWorkflowGenerator
         from vuln2action.pipeline.action_review import expected_request
         from vuln2action.pipeline.analyze import analyze_cve
@@ -904,24 +942,52 @@ def create_app(
 
         if not re.fullmatch(r"CVE-\d{4}-\d{4,}", cve_id):
             return None, "Enter a CVE ID in the form CVE-YYYY-NNNN.", 422
-        benchmark_case, _ = _load_local_benchmark_case(benchmark_file, cve_id)
-        if not benchmark_case and demo_benchmark_file:
+        benchmark_case: dict[str, Any] = {}
+        if demo_benchmark_file:
             benchmark_case, _ = _load_local_benchmark_case(demo_benchmark_file, cve_id)
         if not benchmark_case:
-            return None, f"{cve_id} is not in the local CVE benchmark.", 404
+            benchmark_case, _ = _load_local_benchmark_case(benchmark_file, cve_id)
         resolution = resolver.resolve(cve_id)
-        if resolution.provider != "local_retrieval_benchmark" or resolution.cve is None:
-            return None, "Could not verify the CVE record from the local benchmark.", 409
-        analysis = analyze(cve_id, "", run_generation=False)
-        if analysis.get("error"):
-            return None, analysis["error"], 422
+        if resolution.cve is None:
+            if not description:
+                if resolution.status == "SOURCE_UNAVAILABLE":
+                    return None, resolution.message, 503
+                if resolution.status == "CVE_NOT_FOUND":
+                    message = (
+                        f"{cve_id} was not found in NVD or local data. Paste a description "
+                        "for an unverified description-only analysis."
+                    )
+                    return None, message, 404
+                message = (
+                    f"{cve_id} is not in the local CVE benchmark or seed-45 test demo set. "
+                    "Start the GUI with --nvd-lookup for a live NVD lookup, or paste a "
+                    "description for an unverified description-only analysis."
+                )
+                return None, message, 404
+            analysis = analyze("", description, run_generation=False)
+            if analysis.get("error"):
+                return None, analysis["error"], 422
+            analysis["cve_id"] = cve_id
+            analysis["input_mode"] = "cve_description_unverified"
+            analysis["resolution"]["message"] = (
+                f"{cve_id} was not resolved locally ({resolution.status}). This run analyzes "
+                "the user-pasted description as unverified text; no CVE record or CWE was verified."
+            )
+            resolution_payload = dict(analysis["resolution"])
+            cve_payload = None
+        else:
+            analysis = analyze(cve_id, "", run_generation=False, resolved=resolution)
+            if analysis.get("error"):
+                return None, analysis["error"], 422
+            resolution_payload = resolution.model_dump()
+            cve_payload = resolution.cve.model_dump(mode="json")
         run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{uuid.uuid4().hex[:12]}"
         run_dir = Path(app.config["E2E_OUTPUT_ROOT"]) / run_id
         workflow = None
         contexts = []
         preflight = None
         preview = None
-        if cve_id == "CVE-2021-41773":
+        if resolution.cve is not None and cve_id == "CVE-2021-41773":
             cve = resolution.cve.model_copy(update={"lab_id": "cve-2021-41773-apache"})
             outcome = analyze_cve(
                 cve,
@@ -948,9 +1014,14 @@ def create_app(
             "state": "STATIC_DEMO" if workflow else "ANALYSIS_ONLY",
             "workflow_source": "DEMO_FALLBACK" if workflow else "UNAVAILABLE",
             "generation_status": "NOT_RUN",
-            "generation_reason": "No local T5 inference was requested; reference workflow is labelled DEMO_FALLBACK.",
-            "resolution": resolution.model_dump(),
-            "cve": resolution.cve.model_dump(mode="json"),
+            "generation_reason": (
+                "No local T5 inference was requested; reference workflow is labelled DEMO_FALLBACK."
+                if workflow
+                else "No reference workflow is configured for this CVE; analysis only. "
+                "Only CVE-2021-41773 has the local Apache lab workflow."
+            ),
+            "resolution": resolution_payload,
+            "cve": cve_payload,
             "demo_analysis": safe_analysis,
             "workflow": workflow.model_dump(mode="json") if workflow else None,
             "workflow_validation": {"status": "REFERENCE_ONLY; NOT_MODEL_GENERATED"}
@@ -966,8 +1037,8 @@ def create_app(
         stages = [
             {
                 "name": "cve_resolution",
-                "status": resolution.status,
-                "provider": resolution.provider,
+                "status": resolution_payload["status"],
+                "provider": resolution_payload["provider"],
             },
             {"name": "mapping", "status": "STATIC_CANDIDATES"},
             {"name": "workflow", "status": payload["workflow_source"]},
@@ -1053,7 +1124,10 @@ def create_app(
                 "lab_execution": "NOT_RUN",
                 "reproduction_verdict": "NOT_RUN",
                 "limitations": [
-                    "Reference workflow was not generated by T5 for this CVE.",
+                    "Reference workflow was NOT generated by T5 for this CVE."
+                    if workflow
+                    else "No workflow, PoC draft or exploit reference is configured for this CVE; "
+                    "this run is analysis only.",
                     "CAPEC and ExploitDB entries are candidates or metadata associations.",
                     "No image, container, probe or exploit was executed.",
                 ],
@@ -1177,7 +1251,8 @@ def create_app(
 
     @app.route("/demo/workspace", methods=["GET", "POST"])
     def demo_workspace() -> Any:
-        cve_id = request.form.get("cve_id", "CVE-2021-41773").strip().upper()
+        cve_id = request.form.get("cve_id", workspace_default_cve).strip().upper()
+        description = request.form.get("description", "").strip()
         if request.method == "POST":
             origin = request.headers.get("Origin") or request.headers.get("Referer")
             if (
@@ -1188,7 +1263,7 @@ def create_app(
                 and urlsplit(origin).netloc != urlsplit(request.host_url).netloc
             ):
                 return jsonify({"error": "LOCAL_DEMO_ONLY"}), 403
-            run_id, error, status = create_static_demo_run(cve_id)
+            run_id, error, status = create_static_demo_run(cve_id, description)
             if run_id:
                 return redirect(url_for("demo_workspace_result", run_id=run_id), code=303)
             return render_template(
@@ -1196,7 +1271,8 @@ def create_app(
                 report=None,
                 error=error,
                 cve_id=cve_id,
-                examples=["CVE-2021-41773", *examples],
+                description=description,
+                examples=workspace_examples,
                 t5_available=generator is not None,
                 stage2_available=app.config["STAGE2_GENERATOR"] is not None,
                 stage2_error="",
@@ -1206,7 +1282,8 @@ def create_app(
             report=None,
             error="",
             cve_id=cve_id,
-            examples=["CVE-2021-41773", *examples],
+            description=description,
+            examples=workspace_examples,
             t5_available=generator is not None,
             stage2_available=app.config["STAGE2_GENERATOR"] is not None,
             stage2_error="",
@@ -1219,8 +1296,9 @@ def create_app(
             "demo_workspace.html",
             report=report,
             error=error,
-            cve_id=report["cve_id"] if report else "CVE-2021-41773",
-            examples=["CVE-2021-41773", *examples],
+            cve_id=report["cve_id"] if report else workspace_default_cve,
+            description="",
+            examples=workspace_examples,
             t5_available=generator is not None,
             stage2_available=app.config["STAGE2_GENERATOR"] is not None,
             stage2_error="",
@@ -1295,7 +1373,8 @@ def create_app(
             "report": report,
             "error": "",
             "cve_id": report["cve_id"],
-            "examples": ["CVE-2021-41773", *examples],
+            "description": "",
+            "examples": workspace_examples,
             "t5_available": generator is not None,
             "stage2_available": service is not None,
         }
@@ -1768,9 +1847,18 @@ def main(argv: list[str] | None = None) -> int:
         "--demo-benchmark",
         default=None,
         help=(
-            "Optional extra benchmark JSON with demo CVEs selected from the fixed test "
-            "split (e.g. evaluation/datasets/demo_seed45_test.json). The main benchmark "
+            "Override the seed-45 fixed test demo benchmark JSON. Defaults to "
+            "evaluation/datasets/demo_seed45_test.json; the main benchmark "
             "still takes precedence for duplicate CVE ids."
+        ),
+    )
+    parser.add_argument(
+        "--nvd-lookup",
+        action="store_true",
+        help=(
+            "Allow live NVD API 2.0 lookups for CVE ids outside local data "
+            "(also $V2A_ENABLE_NVD_LOOKUP=1). Disabled by default; network "
+            "errors are reported, never replaced with fabricated metadata."
         ),
     )
     parser.add_argument("--port", type=int, default=5000)
@@ -1779,6 +1867,7 @@ def main(argv: list[str] | None = None) -> int:
         checkpoint_path=args.checkpoint,
         stage2_checkpoint=args.stage2_checkpoint,
         demo_benchmark_path=args.demo_benchmark,
+        enable_nvd_lookup=True if args.nvd_lookup else None,
     )
     app.run(host="127.0.0.1", port=args.port, debug=False)
     return 0

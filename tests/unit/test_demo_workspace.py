@@ -1,7 +1,6 @@
 """GUI demo uses local CVE data and persisted static evidence only."""
 
 import json
-from pathlib import Path
 
 import pytest
 
@@ -96,7 +95,7 @@ def test_unknown_or_invalid_cve_reports_clear_error_without_creating_run(client)
     unknown = web.post("/demo/workspace", data={"cve_id": "CVE-2099-9999"})
     invalid = web.post("/demo/workspace", data={"cve_id": "bad"})
     assert unknown.status_code == 404
-    assert "is not in the local CVE benchmark" in unknown.text
+    assert "is not in the local CVE benchmark or seed-45 test demo set" in unknown.text
     assert invalid.status_code == 422
     assert "CVE ID" in invalid.text
     assert not runs.exists()
@@ -107,9 +106,13 @@ def test_other_real_benchmark_cve_is_analysis_only(client):
     location, _ = start(web, "CVE-2021-44228")
     report = web.get(location + "/download/json").get_json()
     assert report["cve_id"] == "CVE-2021-44228"
+    assert report["demo_split"] == ""
     assert report["workflow"] is None
     assert report["preflight"] is None
     assert report["execution_status"] == "EXECUTION_NOT_IMPLEMENTED"
+    page = web.get(location)
+    assert page.status_code == 200
+    assert "Not a seed-45 test sample" in page.text
     assert web.get(location + "/download/workflow").status_code == 404
     assert web.get(location + "/download/poc").status_code == 404
     assert web.get(location + "/download/exploit").status_code == 404
@@ -207,12 +210,7 @@ def test_workspace_write_requires_local_request(client, kwargs):
 
 
 def test_seed45_test_demo_cve_shows_split_badge(tmp_path):
-    demo = Path(__file__).resolve().parents[2] / "evaluation" / "datasets" / "demo_seed45_test.json"
-    app = create_app(
-        enable_generation=False,
-        enable_nvd_lookup=False,
-        demo_benchmark_path=demo,
-    )
+    app = create_app(enable_generation=False, enable_nvd_lookup=False)
     app.config["E2E_OUTPUT_ROOT"] = str(tmp_path / "runs")
     web = app.test_client()
     location, _ = start(web, "CVE-2023-40299")
@@ -222,3 +220,90 @@ def test_seed45_test_demo_cve_shows_split_badge(tmp_path):
     assert "never used for training" in page.text
     report = web.get(location + "/download/json").get_json()
     assert report["demo_split"] == "seed-45 test (group-disjoint)"
+
+
+def test_default_demo_workspace_opens_on_seed45_test_samples(client):
+    web, _ = client
+    page = web.get("/demo/workspace")
+    assert page.status_code == 200
+    assert 'value="CVE-2023-40299"' in page.text
+    assert "CVE-2021-27780" in page.text
+    assert "seed-45 group-disjoint test split" in page.text
+    assert "CVE-2021-41773 is the Apache lab demo only" in page.text
+
+
+class _StubNvd:
+    def __init__(self, result=None, error=None):
+        self.result = result
+        self.error = error
+        self.calls = []
+
+    def fetch_cve(self, cve_id):
+        self.calls.append(cve_id)
+        if self.error:
+            raise self.error
+        return self.result
+
+
+def test_arbitrary_cve_from_optional_nvd_lookup(tmp_path):
+    stub = _StubNvd(
+        result={
+            "cve": {
+                "id": "CVE-2026-12345",
+                "vulnStatus": "Analyzed",
+                "published": "2026-12-01T00:00:00.000",
+                "descriptions": [{"lang": "en", "value": "NVD description for arbitrary CVE."}],
+                "weaknesses": [{"description": [{"lang": "en", "value": "CWE-78"}]}],
+            }
+        }
+    )
+    app = create_app(enable_generation=False, nvd_client=stub, enable_nvd_lookup=True)
+    app.config["E2E_OUTPUT_ROOT"] = str(tmp_path / "runs")
+    web = app.test_client()
+    response = web.post("/demo/workspace", data={"cve_id": "CVE-2026-12345"})
+    assert response.status_code == 303
+    location = response.headers["Location"]
+    page = web.get(location)
+    assert page.status_code == 200
+    assert "NVD API 2.0" in page.text
+    assert "Not a seed-45 test sample" in page.text
+    json_response = web.get(location + "/download/json")
+    report = json_response.get_json()
+    assert stub.calls == ["CVE-2026-12345"]
+    assert "snippet" not in json_response.text.lower()
+    assert report["demo_split"] == ""
+    assert report["analysis"]["record_kind"] == "nvd_live"
+    assert report["analysis"]["resolution"]["provider"] == "NVD API 2.0"
+    assert report["analysis"]["resolution"]["source_record_id"] == "CVE-2026-12345"
+    assert report["analysis"]["description"] == "NVD description for arbitrary CVE."
+    assert report["analysis"]["cwe"]["cwe_ids"] == ["CWE-78"]
+    assert report["workflow"] is None
+    assert web.get(location + "/download/workflow").status_code == 404
+
+
+def test_arbitrary_cve_with_unverified_description_fallback(client):
+    web, _ = client
+    description = "Unverified pasted description for a CVE outside local data."
+    response = web.post(
+        "/demo/workspace",
+        data={"cve_id": "CVE-2099-9999", "description": description},
+    )
+    assert response.status_code == 303
+    location = response.headers["Location"]
+    page = web.get(location)
+    assert page.status_code == 200
+    assert "UNVERIFIED DESCRIPTION INPUT" in page.text
+    assert "user_input" in page.text
+    assert "Not a seed-45 test sample" in page.text
+    json_response = web.get(location + "/download/json")
+    report = json_response.get_json()
+    assert report["cve_id"] == "CVE-2099-9999"
+    assert report["demo_split"] == ""
+    assert report["analysis"]["record_kind"] == "description_only"
+    assert report["analysis"]["resolution"]["provider"] == "user_input"
+    assert report["analysis"]["description"] == description
+    assert report["analysis"]["cwe"]["cwe_ids"] == []
+    assert report["workflow"] is None
+    assert report["execution_status"] == "EXECUTION_NOT_IMPLEMENTED"
+    assert "snippet" not in json_response.text.lower()
+    assert web.get(location + "/download/workflow").status_code == 404

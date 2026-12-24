@@ -12,12 +12,14 @@ Từ thư mục repository `Vuln2Action-Lab`:
 
 ```powershell
 pip install -e ".[gui]"
-python gui/app.py --demo-benchmark evaluation/datasets/demo_seed45_test.json
+python gui/app.py
 ```
 
 Mở trình duyệt tại: `http://127.0.0.1:5000/demo/workspace`
 
-- `--demo-benchmark` thêm 2 CVE được chọn từ **seed-45 test split** (không dùng để train) vào GUI, có badge `seed-45 test (group-disjoint)` trên trang kết quả.
+- Mặc định GUI nạp `evaluation/datasets/demo_seed45_test.json`: 2 CVE được chọn từ **seed-45 test split** (không dùng để train) làm mẫu demo, trang mở sẵn `CVE-2023-40299` và gợi ý `CVE-2021-27780`; kết quả có badge `seed-45 test (group-disjoint)`.
+- `--demo-benchmark <file.json>` ghi đè file mẫu test mặc định (main benchmark vẫn thắng nếu trùng CVE id).
+- Nhập CVE bất kỳ: CVE ngoài dữ liệu local có thể tra NVD trực tiếp bằng `--nvd-lookup` (hoặc `V2A_ENABLE_NVD_LOOKUP=1`); nếu không tra được, dán mô tả vào ô “Optional description” để phân tích như input chưa xác minh (`description_only`, provider `user_input`), không tự sinh metadata CVE/CWE.
 - GUI chỉ bind `127.0.0.1` (localhost), các thao tác ghi run bị chặn nếu request đến từ host/Origin khác.
 - Muốn đổi cổng: `python gui/app.py --port 5001`.
 - Chạy T5 inference thật (tùy chọn, tốn tài nguyên): `python gui/app.py --checkpoint <thư-mục-checkpoint>` hoặc đặt biến môi trường `V2A_GUI_CHECKPOINT`. Không có hai tùy chọn này thì GUI không bao giờ load checkpoint.
@@ -41,14 +43,14 @@ Ba CVE, mỗi CVE một vai trò rõ ràng:
 | `CVE-2021-41773` | Demo **hạ tầng lab Apache** (workflow, action review, preflight) — **không** phải mẫu đánh giá model | ngoài test |
 
 - 2 CVE test được chọn từ 1.549 rows của seed-45 group-disjoint test, mỗi CVE một CAPEC nhóm khác nhau; file `evaluation/datasets/demo_seed45_test.json` ghi lại rule chọn và hash nguồn.
-- CVE-2021-41773 có sẵn trong retrieval benchmark và lab Apache, nhưng **không nằm trong test set** → chỉ dùng cho phần lab, nói rõ với thầy.
-- CVE khác trong benchmark (ví dụ CVE-2021-44228): analysis-only.
-- CVE không có trong benchmark (ví dụ CVE-2099-9999): lỗi 404 rõ ràng; sai định dạng: 422. Không metadata nào được tự sinh.
+- CVE-2021-41773 có sẵn trong retrieval benchmark và lab Apache, nhưng **không nằm trong test set** → chỉ dùng cho phần lab, nói rõ với thầy (badge test không hiển thị cho CVE này).
+- CVE khác trong benchmark local (ví dụ CVE-2021-44228): analysis-only, không phải mẫu seed-45 test.
+- CVE ngoài local: bật `--nvd-lookup` để lấy record NVD thật (`provider=NVD API 2.0`, `record_kind=nvd_live`); lỗi mạng trả 503, không bịa dữ liệu. Nếu NVD không có/không bật và có mô tả người dùng dán → `description_only` (`provider=user_input`, nhãn UNVERIFIED); không có mô tả → 404 rõ ràng; sai định dạng → 422.
 
 ## 4. Kịch bản demo từng bước
 
 0. **Demo chất lượng model (test set)** — nhập `CVE-2023-40299` (ca tốt) và `CVE-2021-27780` (ca fail). Cả hai hiện badge `seed-45 test (group-disjoint)` + “never used for training”. Giải thích: đây là mẫu lấy từ test split, không phải train.
-1. **Vulnerability Input** — mở `/demo/workspace`, nhập `CVE-2021-41773`, bấm “Run local demo”.
+1. **Vulnerability Input** — mở `/demo/workspace`, mặc định là `CVE-2023-40299` (test sample); bấm “Run local demo”. Để demo lab Apache, nhập `CVE-2021-41773`. Với CVE ngoài local, bật `--nvd-lookup` hoặc dán mô tả.
 2. **Vulnerability Analysis** — trang kết quả hiển thị mô tả CVE, nguồn dữ liệu (`source_uri`, provider `local_retrieval_benchmark`), CWE, CAPEC candidate, ExploitDB metadata.
 3. **T5 Workflow Generation** — khối workflow hiển thị `workflow_source` và lý do. Trên máy không có checkpoint, nguồn là `DEMO_FALLBACK` (reference workflow), không phải T5.
 4. **Workflow Visualization** — từng bước: action, target, parameters, expected result, evidence requirement, safety status. Xem JSON trong `<details>` hoặc tải `workflow JSON`.
@@ -151,13 +153,13 @@ Nguồn: `reports/e2e_completion/grouped_generation_results.md` (script `scripts
 ## Kịch bản thuyết trình demo (~7 phút, tiếng Việt)
 
 **[0:00–0:45] Mở đầu**
-“Đây là Vuln2Action-Lab: một pipeline biến CVE thành workflow tái hiện an toàn, có cổng kiểm tra và bằng chứng. Hôm nay tôi demo luồng static end-to-end với CVE-2021-41773. Nguyên tắc xuyên suốt: mọi thứ không chạy thật đều được dán nhãn rõ ràng.”
+“Đây là Vuln2Action-Lab: một pipeline biến CVE thành workflow tái hiện an toàn, có cổng kiểm tra và bằng chứng. Hôm nay tôi demo luồng static end-to-end, mở đầu bằng hai mẫu seed-45 test split (không dùng để train) và sau đó là CVE-2021-41773 cho phần lab Apache. Nguyên tắc xuyên suốt: mọi thứ không chạy thật đều được dán nhãn rõ ràng.”
 
 **[0:45–1:30] Khởi động GUI**
 Chạy `python gui/app.py`, mở `http://127.0.0.1:5000/demo/workspace`. Chỉ localhost; không cần Docker cho phần demo.
 
 **[1:30–2:30] Bước 1–2: nhập CVE và phân tích**
-Nhập `CVE-2021-41773`, bấm chạy. Chỉ ra: mô tả và nguồn CVE, CWE-22 từ benchmark, CAPEC-126 là *candidate* (giải thích vì sao không gọi là mapping xác minh), ExploitDB chỉ là metadata. Thử `CVE-2099-9999` để thấy lỗi rõ ràng, không tạo metadata giả.
+Trang mở sẵn `CVE-2023-40299` (badge seed-45 test, never used for training); thử thêm `CVE-2021-27780` (ca fail cùng test set). Sau đó nhập `CVE-2021-41773` cho lab Apache: mô tả và nguồn CVE, CWE-22 từ benchmark, CAPEC-126 là *candidate* (giải thích vì sao không gọi là mapping xác minh), ExploitDB chỉ là metadata. Thử `CVE-2099-9999`: không có mô tả → lỗi rõ ràng; dán mô tả → run `description_only` gắn nhãn UNVERIFIED, không tạo metadata CVE giả. Có thể bật `--nvd-lookup` để tra CVE ngoài local qua NVD thật.
 
 **[2:30–3:30] Bước 3–4: workflow và provenance**
 Chỉ badge `DEMO_FALLBACK`: “Máy này chưa có checkpoint T5 đầy đủ nên workflow là reference workflow, không phải T5 sinh. Nếu có `--checkpoint`, nguồn sẽ là T5_GENERATED.” Mở từng bước: action, target, safety status; xem JSON và tải workflow JSON.
