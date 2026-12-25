@@ -2,7 +2,7 @@
 
 ### 1. Đồ án tái hiện paper được bao nhiêu phần trăm?
 
-Theo rubric coverage implementation đã công khai trong `reports/execution/paper-alignment-matrix.md`, điểm là 47.7/100. Đây là estimate có trọng số cho code, artifacts và evaluation coverage; không phải phần trăm scientific reproduction. Các kết quả chính chưa khớp protocol paper.
+Theo rubric coverage implementation đã công khai trong `reports/execution/paper-alignment-matrix.md`, điểm là 52,3/100 (57,5/110). Đây là estimate có trọng số cho code, artifacts và evaluation coverage; không phải phần trăm scientific reproduction. Stage 2 implementation đã COMPLETE nhưng kết quả thực nghiệm thấp hơn baseline; các kết quả chính chưa khớp protocol paper.
 
 ### 2. T5 thực sự làm gì?
 
@@ -30,7 +30,7 @@ Chưa có scores (N=0). Repo có form và parser để kiểm tra, tổng hợp 
 
 ### 8. Vì sao kết quả T5 thấp và lặp?
 
-Phân tích hiện có cho thấy target thiếu đa dạng, chỉ 176 CAPEC có flow; 14.2% target rỗng, và test output collapse còn 18 văn bản khác nhau. Cần cải thiện diversity/data design trên development split và sau đó chạy protocol mới; không tuning fixed test.
+Phân tích hiện có cho thấy target thiếu đa dạng, chỉ 176 CAPEC có flow; 14.2% target rỗng, và test output collapse (Stage 1 T8: 18 văn bản khác nhau; Stage 2 v2 seed 46: 15 output cho 17 reference, 744/2.112 output thiếu phase Exploit; BLEU 0,1605 / ROUGE-L 0,2259 dưới baseline 0,5708/0,6055). Cần cải thiện diversity/data design trên development split và sau đó chạy protocol mới; không tuning fixed test.
 
 ### 9. Demo PASS có chứng minh T5 workflow đúng không?
 

@@ -116,8 +116,8 @@ CAPEC-76 (431), CAPEC-111 (277), CAPEC-653 (114). This split is not used as test
 | Use | Data | Notes |
 |---|---|---|
 | Stage-1 T5 training | T8 seed-42 train (41,381 rows) | t5-base from scratch, seed 42, 2×T4 DDP, stopped at epoch 5 |
-| Stage-2 T5 training | seed-43 train | t5-base, seed 42 (default), epoch 5, target `target_exploit_techniques` |
-| Fixed-test evaluation (primary) | T8 test 8,303 rows (stage 1), seed-43 test (stage 2) | Stage 1 BLEU 0.1640 / ROUGE-L F1 0.2808; Stage 2 BLEU 0.2817 / ROUGE-L F1 0.3711 (different task) |
+| Stage-2 T5 training | seed-46 train for v2 (51,299 rows); seed-43 train historical | v2: t5-base, target `target_exploit_flow`, W2V mapping, epoch 5, 4,010 steps; historical seed-43 target `target_exploit_techniques` |
+| Fixed-test evaluation (primary) | T8 test 8,303 rows (stage 1), seed-46 test 2,112 rows (stage 2 v2) | Stage 1 BLEU 0.1640 / ROUGE-L F1 0.2808; Stage 2 v2 BLEU 0.1605 / ROUGE-L F1 0.2259, below majority baseline 0.5708/0.6055; historical seed-43 BLEU 0.2817 / ROUGE-L F1 0.3711 (different task) |
 | Historical seed-45 evaluation | seed-45 1,549 rows | BLEU 0.1080 / ROUGE-L 0.2601; **PROVENANCE_UNVERIFIED**, not test evidence |
 | GUI demo (model quality) | `evaluation/datasets/demo_t8_test.json` | 3 CVEs selected from the T8 seed-42 **test** split, never trained on; seed-45 demo file is legacy/unverified |
 | GUI demo (lab pipeline) | CVE-2021-41773 | Lab workflow demo only; this CVE is **not** in the T5 test split |

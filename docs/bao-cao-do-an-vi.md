@@ -160,7 +160,7 @@ Bảng dưới đây đặt số của repo cạnh paper. **Không số nào tro
 Ghi chú về protocol:
 
 - Kết quả CAPEC-conditioned (0,8594) và hybrid (0,7508) dùng đầu vào khác (CAPEC đã chọn), **không so trực tiếp** với 0,7589.
-- Stage 2 (0,2817) là task khác và không so trực tiếp với Stage 1.
+- Stage 2 v2 (0,1605 / 0,2259, seed 46; bản seed 43 cũ 0,2817 / 0,3711) là task khác và không so trực tiếp với Stage 1.
 
 ### 5.3. Đánh giá con người và LLM-judge
 

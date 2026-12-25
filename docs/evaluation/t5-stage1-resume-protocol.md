@@ -1,6 +1,10 @@
 # Stage 1 — resume đúng từ step 3000
 
-Registry holdout duy nhất: `docs/evaluation/split-registry.md` (seed 42–45 CLOSED; không chạy lại test đã chấm).
+> Historical session notes (cập nhật trạng thái cuối 2026-12-25): seed 42–46 đều CLOSED;
+> seed 45 đã chấm BLEU 0,1080 / ROUGE-L 0,2601 (provenance lịch sử, không dùng làm test chuẩn).
+> Nguồn trạng thái hiện tại: `docs/evaluation/split-registry.md`.
+
+Registry holdout duy nhất: `docs/evaluation/split-registry.md` (seed 42–46 CLOSED; không chạy lại test đã chấm).
 
 ## Điểm xuất phát
 

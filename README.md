@@ -199,13 +199,19 @@ validation number for any generalization discussion: stage-1 T8 fixed test
 predictions. A subsequent target-distribution audit found 17 distinct reference
 flows in that test (one per CAPEC), so the row-level unique ratio alone does not
 prove severe model collapse; predictions remain concentrated for some CAPECs
-and overlap with reference text is weak. Stage-2 fixed test (10,117 rows)
-reached BLEU 0.2817 / ROUGE-L F1 0.3711. Neither is paper-comparable or a
-human evaluation. See `reports/execution/t8-group-split-retrain-report.md`,
+and overlap with reference text is weak. Stage-2 v2 seed-46 fixed test (2,112
+rows, `target_exploit_flow`, ordered extraction + W2V mapping) reached BLEU
+0.1605 / ROUGE-L F1 0.2259, below the majority-reference baseline
+(0.5708 / 0.6055), with 15 unique outputs for 17 references and 744/2,112
+outputs missing the Exploit phase. The historical seed-43 Stage-2 test
+(10,117 rows) reached BLEU 0.2817 / ROUGE-L F1 0.3711 and was also below its
+own baseline. Neither is paper-comparable or a human evaluation. The
+implementation row is marked COMPLETE for implementation coverage only, not
+scientific quality. See `reports/execution/t8-group-split-retrain-report.md`,
+`reports/execution/stage2-v2-eval-report-2026-12-25.md`,
 `reports/execution/item-2-collapse-analysis.md`,
-`data/external/t5_stage2_full_eval_output/README.md`, and
-`docs/paper-deviation-report-vi.md`. SBERT technique→ExploitDB description
-mapping and GUI generated-flow wiring are implemented; GUI output is labelled
+`reports/execution/stage2-numeric-evaluation-2026-12-24.md`, and
+`docs/paper-deviation-report-vi.md`. GUI output is labelled
 `observed generated – chưa validated`, while the frozen demo remains
 `SIMULATED`/reference-only.
 
@@ -236,10 +242,17 @@ python scripts/map_techniques_exploitdb.py \
   --out data/processed/reproduction/flow_dataset_stage2 --epochs 10
 ```
 
-This maps 655 unique techniques to 45,538 ExploitDB descriptions (mean cosine
-0.8907). It uses descriptions/metadata only. See
-`docs/stage2-exploit-mapping-report-vi.md`; 14,586 ExploitDB rows share a CVE
-with the selected sample, enough for a CVE-specific pilot.
+This maps unique techniques to ExploitDB descriptions using descriptions/metadata
+only. The paper-aligned v2 pipeline adds ordered extraction and a TF-IDF vs
+Word2Vec comparison (`scripts/compare_exploit_mappers.py`; 665 techniques ×
+46,710 descriptions: W2V cosine 0.8778 vs TF-IDF 0.1307, top-1 agreement 0.90%),
+builds `target_exploit_flow` and a group-disjoint seed-46 split
+(`scripts/build_stage2_v2_dataset.py`; 51,299/2,009/2,112), and records a fixed
+test result of BLEU 0.1605 / ROUGE-L F1 0.2259 (below majority baseline). See
+`docs/stage2-exploit-mapping-report-vi.md`,
+`reports/execution/stage2-mapper-comparison-2026-12-24.md`,
+`reports/execution/stage2-v2-training-report-2026-12-25.md`, and
+`reports/execution/stage2-v2-eval-report-2026-12-25.md`.
 
 Local Flask GUI:
 

@@ -39,7 +39,7 @@ Artifact Stage 2 hiện tại ghi `"split": "validation"` trong `metrics.json` v
 | `notebooks/kaggle/t5_stage2_train/` | train-only; lưu `final/` + `checkpoint_manifest.json`; in `TRAIN_OUTPUT_READY` |
 | `notebooks/kaggle/t5_stage2_eval/` | eval-only; đọc checkpoint từ `ttalgies/v2a-stage2-train-output`; chấm test 10.117 đúng 1 lần; in `EVAL_OUTPUT_READY` |
 
-## Kết quả fixed test (10.117 rows, chấm đúng 1 lần)
+## Kết quả seed 43 (lịch sử, 10.117 rows, chấm đúng 1 lần)
 
 Kernel `ttalgies/v2a-t5-stage2-eval-only` version 1 `COMPLETE`. Artifact:
 `data/external/t5_stage2_full_eval_output/`; metrics SHA-256 `3ef032ba…24f1af`,

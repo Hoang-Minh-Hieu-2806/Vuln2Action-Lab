@@ -229,6 +229,17 @@ ExploitDB rows sharing a CVE with selected CVEs. SBERT was run on the full
 description corpus; the independent CVE-linked recall artifact reports sparse
 labels (5 evaluable CVEs) and must not be confused with paper accuracy.
 
+Updated 2026-12-25: the paper-aligned v2 pipeline adds ordered technique
+extraction, a TF-IDF vs Word2Vec comparison, `target_exploit_flow` (every
+technique replaced by its mapped ExploitDB description in phase/step order) and
+a new group-disjoint seed-46 split (51,299/2,009/2,112; manifest SHA-256
+`673531308f514afc14b1ae81bdd13c4152a405f129f3506b97f3d35d21e00afe`). The seed-46
+fixed test scored BLEU 0.1605 / ROUGE-L F1 0.2259 (below the majority-reference
+baseline 0.5708/0.6055) — a negative result, not a paper reproduction. See
+`docs/evaluation/t5-stage2-protocol.md` and
+`reports/execution/stage2-v2-eval-report-2026-12-25.md`. The seed-43
+`target_exploit_techniques` artifact remains historical.
+
 ## Step 5: local Flask GUI
 
 The GUI reads only the local dataset and never executes exploit code.
@@ -283,8 +294,10 @@ python scripts/evaluate_t5.py \
 ```
 
 `scripts/train_t5.py` also accepts `--stage 2 --target-field <field>` for the
-exploit-enriched target. Use `flow_dataset_stage2/` and
-`target_exploit_techniques` with `max_target_length=128` for stage 2.
+exploit-enriched target. Historical seed-43 runs used
+`target_exploit_techniques` with `max_target_length=128`; the paper-aligned v2
+protocol uses `target_exploit_flow` with `max_target_length=512` on seed 46
+(see `docs/evaluation/t5-stage2-protocol.md`).
 
 Using multiple Kaggle accounts to bypass quota is not a design assumption and
 may violate Kaggle's terms. The training code must be able to finish under a

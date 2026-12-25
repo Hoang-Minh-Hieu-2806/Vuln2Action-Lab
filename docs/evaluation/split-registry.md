@@ -1,7 +1,7 @@
 # Split registry — trạng thái cuối cùng
 
 Bảng này là **nguồn chuẩn** cho mọi seed/holdout. Không tạo thêm tên gọi mới ngoài bảng này.
-Mỗi test split đã được chấm **đúng 1 lần**; **không tune, không chạy lại** trên seed 42–45.
+Mỗi test split đã được chấm **đúng 1 lần**; **không tune, không chạy lại** trên seed 42–46.
 
 | Seed | Manifest SHA-256 | Train / Val / Test | Dùng cho | Test đã chấm | Trạng thái |
 |---:|---|---:|---|---|---|
@@ -19,8 +19,8 @@ Mỗi test split đã được chấm **đúng 1 lần**; **không tune, không 
 - Stage 1 dừng ở **epoch 30/50**, Stage 2 dừng ở **epoch 5/50** (theo protocol riêng).
 - Cả 4 test đã "tiêu", kể cả khi điểm thấp. Không quay lại chỉnh decoding/epoch/checkpoint
   rồi chấm lại.
-- Nếu cần thí nghiệm mới: tạo **seed 46** (group-disjoint, manifest + hash + mục đích ghi rõ
-  **trước khi chạy**), không đụng seed 42–45.
+- Nếu cần thí nghiệm mới: tạo **seed ≥47** (group-disjoint, manifest + hash + mục đích ghi rõ
+  **trước khi chạy**), không đụng seed 42–46.
 
 ## Artifact
 

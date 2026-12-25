@@ -1,17 +1,17 @@
 # Báo cáo sai lệch so với paper
 
-Trạng thái: **CẬP NHẬT ĐẾN 2026-12-17**. Cập nhật SBERT description mapping, GUI generated-flow, T8 fixed test, Stage-2 fixed test, resume Stage 1 (seed 44), checkpoint cuối **epoch 30/50** và evidence sprint từ `origin/main`; không còn là draft cũ ngày 22/11. Các báo cáo execution cũ hơn chỉ có giá trị lịch sử, lấy artifact mới nhất làm chuẩn.
+Trạng thái: **CẬP NHẬT ĐẾN 2026-12-25**. Cập nhật Stage 2 v2 (ordered technique extraction, TF-IDF/W2V mapper comparison, `target_exploit_flow`, seed-46 group split, train/eval artifact), T8 fixed test, Stage-2 seed-43 historical, Stage 1 resume (seed 44/45), human-eval N=0 và evidence sprint từ `origin/main`; không còn là draft cũ ngày 22/11. Các báo cáo execution cũ hơn chỉ có giá trị lịch sử, lấy artifact mới nhất làm chuẩn.
 
 Không được trình bày tài liệu này như kết quả tái tạo đầy đủ paper.
 
-**Registry holdout duy nhất:** `docs/evaluation/split-registry.md` — seed 42/43/44/45 đều **CLOSED** (test chấm đúng 1 lần), không tune/chạy lại; thí nghiệm mới phải dùng seed 46.
+**Registry holdout duy nhất:** `docs/evaluation/split-registry.md` — seed 42/43/44/45/46 đều **CLOSED** (test chấm đúng 1 lần), không tune/chạy lại; thí nghiệm mới phải dùng seed ≥47.
 
 ## Cập nhật từ evidence sprint (`origin/main`, giữ nguyên bảng số liệu của nhánh `dev` ở dưới)
 
-- **Human evaluation vẫn chưa có điểm**: `reports/execution/human-evaluation-status-20261215.md` ghi **NOT EVALUATED, N=0 reviewer**. Script ingest + fixture `synthetic` chỉ dùng cho test; không tự điền điểm.
+- **Human evaluation vẫn chưa có điểm**: `reports/execution/human-evaluation-status-20261224.md` ghi **NOT EVALUATED, N=0 reviewer**; gói pilot 20 CVE T8 test đã sẵn sàng (`artifacts/human-eval/reviewer-packet-t8test-20-20261225.zip`) nhưng chưa có người chấm. Script ingest + fixture `synthetic` chỉ dùng cho test; không tự điền điểm.
 - **LLM-judge là bổ sung, không phải human eval**: `reports/llm-judge-evaluation/report.md` — 3 pass của **cùng một judge model**, 0 reviewer người; không thay Table 6 của paper.
 - **PoC retrieval**: module opt-in `--fetch-code` (mặc định tắt), cache gitignore, text bounded, SHA-256 + source URL, GUI read-only; **không đổi executor/validator/planner/labs**. Xem `reports/execution/exploitdb-code-retrieval-report.md`. Mapping mặc định vẫn metadata-only.
-- **Paper-alignment matrix**: coverage implementation **47,7/100** theo trọng số tự khai báo — không phải tỉ lệ scientific reproduction. Xem `reports/execution/paper-alignment-matrix.md`.
+- **Paper-alignment matrix**: coverage implementation **52,3/100** (57,5/110) theo trọng số tự khai báo; Stage 2 implementation COMPLETE có direct evidence nhưng metric thấp hơn baseline — không phải tỉ lệ scientific reproduction. Xem `reports/execution/paper-alignment-matrix.md`.
 - **Resource measurement**: local rule-based CPU, không so được với A100 của paper. Xem `reports/execution/resource-measurement-20261215.md`.
 - **FLAN-T5**: protocol + notebook group-split đã chuẩn bị (`reports/execution/flan-t5-base-protocol.md`), **chưa có kết quả chạy**.
 - Audit CVE thật / ExploitDB / CAPEC: `reports/real-cve-demo/`, `reports/exploitdb-integration/`, `reports/capec-evaluation/`.
@@ -116,7 +116,8 @@ Freeze independent set tại `docs/evaluation/capec-independent-freeze.md`
 | CAPEC Top-1 (independent, TF-IDF) | 0,3333 all / 0,5833 reachable | 21 case, coverage 12/21 |
 | Stage 1 BLEU/ROUGE | BLEU 0,4802; ROUGE-L F1 0,5659 | 11,089 validation rows, resume 3465→4158, epoch 6; observed validation, leakage 11,083/11,089, không generalization |
 | SBERT retrieval | Đã chạy `--mapper sbert`: 665 technique → 45.538 mô tả | Chỉ mô tả + `file_path`; không tải mã exploit; chưa phải §2.4 đầy đủ |
-| Stage 2 CVE-only | Fixed test seed 43: BLEU 0,2817; ROUGE-L F1 0,3711; 10.117 rows | Có artifact + hash; khác task với stage 1, không paper-comparable. Lượt cũ NaN vẫn không dùng |
+| Stage 2 v2 (paper-aligned) | Fixed test seed 46 (`target_exploit_flow`, 2.112 rows): BLEU 0,1605; ROUGE-L F1 0,2259 | Thấp hơn majority baseline 0,5708/0,6055; 15 output/17 reference; 744/2.112 output thiếu phase Exploit; implementation COMPLETE nhưng kết quả âm tính, không paper-comparable |
+| Stage 2 CVE-only (lịch sử) | Fixed test seed 43 (`target_exploit_techniques`, 10.117 rows): BLEU 0,2817; ROUGE-L F1 0,3711 | Có artifact + hash; dưới baseline 0,5459/0,5863; khác task với stage 1, không paper-comparable |
 | SBERT description mapping | `data/processed/reproduction/flow_dataset_stage2_sbert/` | mean cosine 0,5098; threshold 0,0 đóng băng trước eval; KHÔNG tải mã exploit |
 | GUI generated-flow | Đã nối checkpoint T8 local `data/external/t8_checkpoint/final`, smoke test `status=generated`, đủ 3 phase | Nhãn "observed generated – chưa validated"; demo freeze vẫn SIMULATED/reference-only |
 | T8 fixed test | Sentence BLEU 0,1640, corpus BLEU 0,2581, ROUGE-1 F1 0,4036, ROUGE-2 F1 0,1923, ROUGE-L F1 0,2808 | 8.303 CVE, không trùng nhóm với train hoặc validation theo manifest, 5 epoch trên 2×T4 |
@@ -126,8 +127,10 @@ Freeze independent set tại `docs/evaluation/capec-independent-freeze.md`
 
 ## 12. Human evaluation
 
-Dự kiến 20 CVE, **1 advisor reviewer**. Bộ tài liệu nằm ở
-`docs/human-evaluation/`; chưa gửi được vì thiếu split cuối và output workflow.
+Dự kiến 20 CVE, **1 advisor reviewer**. Gói pilot 20 CVE test T8 đã sẵn sàng
+(`reports/human-evaluation/`, zip `artifacts/human-eval/reviewer-packet-t8test-20-20261225.zip`)
+nhưng hiện **N=0 reviewer**, chưa có score sheet thật. LLM-judge chỉ là tín hiệu
+bổ sung (3 pass cùng một model family), không phải human evaluation.
 Không gọi là 3 chuyên gia, không tái tạo Table 6 của paper.
 
 ## 13. Giới hạn
@@ -154,7 +157,7 @@ Không gọi là 3 chuyên gia, không tái tạo Table 6 của paper.
 | CAPEC 89/100 | 87/100; independent TF-IDF 0,3333 | Thấp hơn và đảo chiều ranker | `docs/capec-selection-report-vi.md`, `docs/analysis.md` |
 | SBERT + threshold | Đã chạy `--mapper sbert` bằng `all-MiniLM-L6-v2`, threshold 0,0 | Chỉ mô tả + `file_path`; chưa retrieve code; không paper-comparable | `scripts/map_techniques_exploitdb.py`, `data/processed/reproduction/flow_dataset_stage2_sbert/flow_stats.json` |
 | Flask GUI với generated flow | Đã nối checkpoint T8 local, smoke test `generated` + nhãn observed | Demo freeze vẫn SIMULATED/reference-only | `gui/app.py`, `gui/templates/index.html` |
-| Stage 2 / exploit-enriched target | Fixed test seed 43: BLEU 0,2817, ROUGE-L F1 0,3711 (10.117 rows) | Khác task với stage 1; không paper-comparable | [Artifact Stage 2](../data/external/t5_stage2_full_eval_output/README.md) |
+| Stage 2 / exploit-enriched target | Seed 46 v2: BLEU 0,1605, ROUGE-L F1 0,2259 (2.112 rows), dưới baseline 0,5708/0,6055; seed 43 cũ: 0,2817/0,3711 (10.117 rows) | Khác task với stage 1; implementation COMPLETE nhưng kết quả chất lượng thấp, không paper-comparable | [Báo cáo Stage 2 v2](../reports/execution/stage2-v2-eval-report-2026-12-25.md) |
 | 80% train / 20% validation | T8 chia theo nhóm với 41.381 dòng train, 5.736 validation và 8.303 test | Nhóm báo cáo điểm trên tập test cố định | [Báo cáo T8](../reports/execution/t8-group-split-retrain-report.md) |
 
 ## 15. Future work
