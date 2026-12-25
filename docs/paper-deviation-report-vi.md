@@ -119,6 +119,7 @@ Freeze independent set tại `docs/evaluation/capec-independent-freeze.md`
 | Stage 2 v2 (paper-aligned) | Fixed test seed 46 (`target_exploit_flow`, 2.112 rows): BLEU 0,1605; ROUGE-L F1 0,2259 | Thấp hơn majority baseline 0,5708/0,6055; 15 output/17 reference; 744/2.112 output thiếu phase Exploit; implementation COMPLETE nhưng kết quả âm tính, không paper-comparable |
 | Stage 2 CVE-only (lịch sử) | Fixed test seed 43 (`target_exploit_techniques`, 10.117 rows): BLEU 0,2817; ROUGE-L F1 0,3711 | Có artifact + hash; dưới baseline 0,5459/0,5863; khác task với stage 1, không paper-comparable |
 | SBERT description mapping | `data/processed/reproduction/flow_dataset_stage2_sbert/` | mean cosine 0,5098; threshold 0,0 đóng băng trước eval; KHÔNG tải mã exploit |
+| SBERT retrieval benchmark (weak labels) | Test 5.392 CVE: TF-IDF MRR 0,7407 / R@1 0,6188; SBERT 0,6886 / 0,5780; Word2Vec 0,1021 / 0,0650 | 55.420 CVE, 46.710 mô tả, 6.740 CVE có nhãn; nhãn yếu ExploitDB CVE code, không phải đánh giá độc lập hay paper protocol; `reports/execution/sbert-retrieval-benchmark.md` |
 | GUI generated-flow | Đã nối checkpoint T8 local `data/external/t8_checkpoint/final`, smoke test `status=generated`, đủ 3 phase | Nhãn "observed generated – chưa validated"; demo freeze vẫn SIMULATED/reference-only |
 | T8 fixed test | Sentence BLEU 0,1640, corpus BLEU 0,2581, ROUGE-1 F1 0,4036, ROUGE-2 F1 0,1923, ROUGE-L F1 0,2808 | 8.303 CVE, không trùng nhóm với train hoặc validation theo manifest, 5 epoch trên 2×T4 |
 | Stage 1 resume fixed test (mới) | BLEU 0,1390; ROUGE-1 F1 0,3976; ROUGE-2 F1 0,1557; ROUGE-L F1 0,2563; 5.352 rows | Resume đúng từ step 3000 → epoch 10, test seed 44 khác T8 seed 42 → **không so trực tiếp**; không paper-comparable |
@@ -141,7 +142,7 @@ Không gọi là 3 chuyên gia, không tái tạo Table 6 của paper.
 - T4 x2 thay A100 32GB.
 - Local exploit code không được đưa vào Kaggle hay evidence công khai.
 - CI chưa kiểm chứng Docker lab integration (2 test skip).
-- SBERT đã ánh xạ technique → mô tả/đường dẫn ExploitDB; chưa truy xuất code, không gọi là hoàn thành §2.4.
+- SBERT đã ánh xạ technique → mô tả/đường dẫn ExploitDB; benchmark metadata đã chạy nhưng dùng nhãn yếu và SBERT không vượt TF-IDF (MRR 0,6886 vs 0,7407); chưa truy xuất/benchmark code, không gọi là hoàn thành §2.4.
 - GUI đã có generated-flow với checkpoint T8 local, nhưng demo freeze vẫn dùng SIMULATED/reference flow; output sinh được dán nhãn "observed generated – chưa validated".
 - Bộ kết quả đánh giá T8 có trong Git. Báo cáo T8 ghi checkpoint của lượt
   huấn luyện mới được lưu trên Kaggle.

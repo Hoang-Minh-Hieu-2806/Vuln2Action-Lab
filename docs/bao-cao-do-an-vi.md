@@ -107,7 +107,7 @@ Stage 2 gồm hai phần:
 - **T5 trên mô tả — bản v2 paper-aligned (seed 46):** thêm `extract_techniques`/`row_techniques` giữ thứ tự phase/step, so TF-IDF vs Word2Vec trên 665 technique × 46.710 description (W2V cosine 0,8778 vs TF-IDF 0,1307; top-1 agreement 0,90%), thay technique bằng description trong `target_exploit_flow`, split group-disjoint seed 46 (51.299 / 2.009 / 2.112), train 5 epoch (`t5-base`, max 512/512, FP32; checkpoint SHA-256 `1ec41a66…d111`, train_loss 1,4029), chấm test đúng 1 lần. Kết quả test 2.112 dòng: **BLEU 0,1605 / ROUGE-L F1 0,2259** (corpus BLEU 0,1676), **thấp hơn baseline đa số** 0,5708/0,6055; 15 output khác nhau / 17 reference; 0 exact match; 744/2.112 output thiếu phase Exploit. Đây là task khác Stage 1 nên không so trực tiếp; không chứng minh chất lượng. Chi tiết: `reports/execution/stage2-v2-eval-report-2026-12-25.md`.
 - **Bản seed 43 cũ (lịch sử):** T5 huấn luyện trên `target_exploit_techniques`, dừng sau 5 epoch, test 10.117 dòng: BLEU 0,2817 / ROUGE-L 0,3711. Chẩn đoán: 32 output / 13 reference, 0 exact match, baseline đa số 0,5459/0,5863 cao hơn model; phase Exploit 0,0159/0,0626. Không dùng bản cũ để thay thế kết quả v2; giữ làm lịch sử.
 
-Paper còn bước truy xuất mã từ GitLab ExploitDB bằng SBERT (§2.4). Repo đã có module truy xuất có điều kiện, đã thử một bản ghi, nhưng **chưa có benchmark truy xuất và chưa có precision/recall**. Vì vậy §2.4 chỉ đạt mức một phần.
+Paper còn bước truy xuất mã từ GitLab ExploitDB bằng SBERT (§2.4). Đồ án đã chạy benchmark retrieval mô tả metadata với nhãn yếu từ CVE code ExploitDB: 55.420 CVE, 46.710 mô tả, 6.740 CVE có nhãn; test 5.392 truy vấn. TF-IDF đạt MRR 0,7407 / Recall@1 0,6188, SBERT đạt 0,6886 / 0,5780, Word2Vec đạt 0,1021 / 0,0650. SBERT không vượt TF-IDF; nhãn không phải đánh giá chuyên gia độc lập. Benchmark không tải hay chạy mã exploit, và không đại diện cho độ thành công của PoC. Chi tiết/hash: `reports/execution/sbert-retrieval-benchmark.md`. §2.4 vẫn chỉ đạt mức một phần vì chưa benchmark truy xuất code/PoC theo protocol bài báo.
 
 ### 4.5. Phân chia train/validation/test và phân bố dữ liệu
 
@@ -224,7 +224,7 @@ Không dùng `CVE-2021-44228` làm mẫu demo của protocol này, vì CVE này 
 | CAPEC | 89/100 | 87/100 (nhãn vòng tròn); 0,19–0,33 (độc lập) | Đảo chiều trên bộ độc lập |
 | Đánh giá con người | 3 chuyên gia, 86,9% | N=0 reviewer | Chưa thực hiện |
 | FLAN-T5 | BLEU 0,6813 | Chưa chạy | Đã chuẩn bị protocol |
-| Truy xuất mã ExploitDB (SBERT, §2.4) | Có | Module có điều kiện, thử 1 bản ghi, chưa benchmark | Không chạy mã |
+| Truy xuất mã ExploitDB (SBERT, §2.4) | Có | Benchmark mô tả metadata: TF-IDF MRR 0,7407 > SBERT 0,6886 (nhãn yếu); code/PoC chỉ có module có điều kiện và 1 bản ghi thử | Không chạy mã; không paper-comparable |
 | Luồng sinh + mã trên GUI | Có | Luồng sinh có nhãn; mã là reference template tĩnh (`GENERATED_TEMPLATE`, `NOT_EXECUTED`, `STATIC_ONLY`) | Không sinh exploit chạy được |
 
 ## 7. Hạn chế

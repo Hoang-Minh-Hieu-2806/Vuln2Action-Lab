@@ -16,7 +16,7 @@ Scope: prioritize truthful, reviewable work against the supplied Vuln2Action PDF
 
 - Missing-CWE CAPEC inference is implemented as default-off TF-IDF candidates with provenance and tests. Full-data counts and candidate quality remain NOT EVALUATED; do not edit frozen split manifests.
 - Expand the independent CAPEC review set and have independent reviewers judge labels; never tune on fixed test.
-- A fixed-split SBERT retrieval harness is prepared. Real evaluation remains BLOCKED until full local ExploitDB metadata and an offline SBERT model are available; then report candidate recall, precision/recall/MRR, threshold and coverage.
+- A fixed-split SBERT retrieval benchmark has been executed locally with offline inputs and a local MiniLM model: test 5,392 weak-labeled CVEs; TF-IDF MRR .7407 > SBERT .6886 > Word2Vec .1021. It is metadata-only with weak CVE-code labels, not a code/PoC retrieval result and SBERT does not beat TF-IDF. Details: `reports/execution/sbert-retrieval-benchmark.md`.
 - Run comparable FLAN-T5 BASE only when compute/checkpoint is available; preserve new run ID and full config.
 - Human-review package and score-ingestion parser are ready for 20 CVEs; forms are blank and there are zero real reviewers/scores. Obtain three actual cybersecurity reviewers without filling any scores on their behalf.
 - Extend checkpoint provenance to tokenizer/config and full-directory manifests; current hash covers model weights only. Keep CVE-only Stage 1 conditioning and log other retrieved contexts separately unless a matching checkpoint is trained.
