@@ -1,5 +1,5 @@
 {
-  "id": "YOUR_KAGGLE_USERNAME/v2a-flan-t5-base-group-split-eval",
+  "id": "ttalgies/v2a-flan-t5-base-group-split-eval",
   "title": "V2A FLAN-T5-base group split - eval only",
   "code_file": "kaggle_flan_t5_base_group_split_eval.ipynb",
   "language": "python",

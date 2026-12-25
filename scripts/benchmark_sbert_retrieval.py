@@ -210,6 +210,15 @@ def _encoder_ranker(
     }
 
 
+def relevance_index(cve_ids: set[str], exploits: list[ExploitRecord]) -> dict[str, set[str]]:
+    relevant: dict[str, set[str]] = {}
+    for record in exploits:
+        for cve_id in record.cve_ids:
+            if cve_id in cve_ids:
+                relevant.setdefault(cve_id, set()).add(record.exploit_id)
+    return relevant
+
+
 def run_benchmark(
     dataset_dir: Path,
     output_dir: Path,
@@ -232,11 +241,7 @@ def run_benchmark(
     ]
     if len({cve.cve_id for cve in cves}) != len(cves):
         raise ValueError("CVE input contains duplicate CVE ids")
-    relevant = {
-        cve.cve_id: {record.exploit_id for record in exploits if cve.cve_id in record.cve_ids}
-        for cve in cves
-    }
-    relevant = {cve_id: ids for cve_id, ids in relevant.items() if ids}
+    relevant = relevance_index({cve.cve_id for cve in cves}, exploits)
     query_text = {
         cve.cve_id: cve.description.strip()
         for cve in cves

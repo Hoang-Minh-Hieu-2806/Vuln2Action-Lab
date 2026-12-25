@@ -10,6 +10,7 @@ from scripts.benchmark_sbert_retrieval import (
     choose_threshold,
     load_or_create_split,
     make_split,
+    relevance_index,
     retrieval_metrics,
     threshold_metrics,
 )
@@ -39,6 +40,17 @@ def test_recall_at_k_counts_all_relevant_exploits_per_cve() -> None:
     )
     assert metrics["recall_at"] == {"1": 0.5, "5": 1.0, "10": 1.0}
     assert metrics["mrr"] == 1.0
+
+
+def test_relevance_index_maps_exploits_to_known_cves_only() -> None:
+    from vuln2action.domain import ExploitRecord
+
+    exploits = [
+        ExploitRecord(exploit_id="EDB-1", description="a", cve_ids=["CVE-A", "CVE-UNKNOWN"]),
+        ExploitRecord(exploit_id="EDB-2", description="b", cve_ids=["CVE-A"]),
+        ExploitRecord(exploit_id="EDB-3", description="c", cve_ids=[]),
+    ]
+    assert relevance_index({"CVE-A", "CVE-B"}, exploits) == {"CVE-A": {"EDB-1", "EDB-2"}}
 
 
 def test_split_is_seeded_and_frozen_manifest_checks_source_hashes(tmp_path) -> None:
