@@ -9,7 +9,7 @@
 | Stage 2 v2 seed 46 | Train + eval COMPLETE; BLEU 0,1605 / ROUGE-L 0,2259 trên 2.112 test; dưới baseline đa số 0,5708/0,6055; 15 output/17 ref; implementation COMPLETE, chất lượng thấp | `reports/execution/stage2-v2-training-report-2026-12-25.md`, `stage2-v2-eval-report-2026-12-25.md`, `stage2-v2-test-metrics-breakdown.json` |
 | Human evaluation | **N=0 reviewer**; score sheet trống | `reports/execution/human-evaluation-status-20261224.md` |
 | Demo/PoC/mini-lab | Artifact 3 CVE test T8 + mini-lab tổng hợp; không chạy exploit thật | `docs/poc-demo-package-vi.md`, `artifacts/test-poc-demo/` |
-| Test suite | 999 passed, 6 skipped; test mapper TF-IDF pass riêng | `docs/bao-cao-do-an-vi.md` |
+| Test suite | 1000 passed, 6 skipped (1 warning cache pytest Windows) | `docs/bao-cao-do-an-vi.md`; `pytest -q --basetemp "$env:TEMP\v2a-pytest-full4"` |
 | Kiểm tra gần nhất | `verify_demo_freeze.py` PASS; SHA-256 artifact demo khớp | `artifacts/test-poc-demo/` |
 
 ## Có thể gửi ngay cho 1 reviewer (pilot, không phải Table 6)

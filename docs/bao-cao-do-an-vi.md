@@ -36,7 +36,7 @@ Paper báo cáo BLEU 0,7589. Đồ án không đạt được con số này và 
 | Đánh giá con người | N=0 reviewer | `reports/execution/human-evaluation-status-20261215.md` | NOT EVALUATED |
 | Coverage implementation | 52,3/100 | `reports/execution/paper-alignment-matrix.md` | Trọng số tự khai báo; Stage 2 implementation COMPLETE có direct evidence nhưng metric thấp hơn baseline; không phải tỉ lệ tái tạo khoa học |
 
-**Kiểm thử:** full pytest sau đợt bổ sung Stage-2 v2 (trước test mapper TF-IDF cuối): **999 passed, 6 skipped** (1 warning `PermissionError` khi ghi cache pytest trên Windows, không phải lỗi logic); test `test_map_techniques_exploitdb_tfidf.py` bổ sung sau đó pass riêng. Lệnh: `python -m pytest -q --basetemp "$env:TEMP\v2a-pytest-full3"`.
+**Kiểm thử:** full pytest sau khi hoàn tất Stage-2 v2 và bổ sung test: **1000 passed, 6 skipped** (1 warning `PermissionError` khi ghi cache pytest trên Windows, không phải lỗi logic). Lệnh: `python -m pytest -q --basetemp "$env:TEMP\v2a-pytest-full4"`.
 
 ## 1. Giới thiệu
 
