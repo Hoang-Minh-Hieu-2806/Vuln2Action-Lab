@@ -39,4 +39,4 @@ The importer checks the frozen split and assignment hashes, the 8,303 test IDs, 
 | Evaluation batch / beams | 4 / 4 |
 | Metric implementation | `evaluation/generation/metrics.py` via local importer |
 
-The two-session layout follows the existing T5 workflow so a training timeout does not silently produce a partial test evaluation. The eval session rejects a different `main` commit from the training session, preserving code provenance.
+The two-session layout follows the existing T5 workflow so a training timeout does not silently produce a partial test evaluation. The eval session now reads `repo_commit` from the training manifest and checks out that exact commit in detached-HEAD mode before installing the package, so later `main` commits do not invalidate a completed training run. Cell 3 still requires the evaluation repository commit to equal the training commit, preserving code provenance.

@@ -38,7 +38,9 @@ def test_evaluation_notebook_is_non_destructive_and_records_prediction_provenanc
     assert "predictions_sha256" in source
     assert "test_cve_ids_sha256" in source
     assert "evaluation/generation/metrics.py" in source
-    assert ("shutil." + "rmtree") not in lowered
+    assert "TRAIN_RUN_COMMIT" in source
+    assert '"checkout", "--detach", TRAIN_RUN_COMMIT' in source
+    assert ('shutil.' + 'rmtree') not in lowered
     assert ("rm " + "-rf") not in lowered
     assert ("un" + "link(") not in lowered
 
