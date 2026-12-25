@@ -1,5 +1,7 @@
 # Local rule-based resource measurement
 
+> **Audit update 2026-12-25:** `resource-measurement-20261215-v2.json` recorded pilot input hash `f08c82af…`, which does not match the committed `pilot-dataset.csv` (LF-normalized SHA-256 `2f092cf4…`); `scripts/measure_resources.py` was later updated to expect `2f092cf4…` without regenerating the artifact. The older table below is kept as a historical artifact, not byte-reproducible against the current input. A rerun with the verified input produced `reports/execution/resource-measurement-20261225.json`: 60 calls, per-CVE latency min 738.214 ms / mean 800.075 ms / max 1,504.227 ms, process working set min 186.738 MiB / mean 213.950 MiB / max 242.645 MiB (per-repeat mean latency 814.704 / 798.492 / 787.029 ms; available RAM before 3.521 GiB). Status remains **NOT COMPARABLE** to the paper's A100 figures.
+
 Status: **MEASURED LOCALLY; PARTIAL relative to paper §3.5**.
 
 Command: `python scripts/measure_resources.py --repeats 3 --out reports/execution/resource-measurement-20261215-v2.json`.
@@ -22,7 +24,7 @@ Mean latency by repeat: 90.652 ms (repeat 1), 1.110 ms (repeat 2), 1.089 ms (rep
 - Available RAM before the measured run: 2,524,352,512 bytes (2.351 GiB); after: 2,480,168,960 bytes.
 - Pilot input: `reports/human-evaluation/pilot-dataset.csv`, 20 unique CVEs, SHA-256 `f08c82af7617dce5fa4b765a646be0445b563a49996d064830790b2aa279ffff`.
 - Local CAPEC snapshot: `data/raw/capec/capec_latest.xml`, SHA-256 `70279a2dff0cb0ad79e546adb07828335a704ad5210e047e09e986172fc9e34d`.
-- Full per-request timings and working-set snapshots: [`resource-measurement-20261215-v2.json`](resource-measurement-20261215-v2.json).
+- Full per-request timings and working-set snapshots: [`resource-measurement-20261215-v2.json`](resource-measurement-20261215-v2.json) (historical; input hash mismatch) and the verified-input rerun [`resource-measurement-20261225.json`](resource-measurement-20261225.json).
 
 ## Interpretation and limits
 

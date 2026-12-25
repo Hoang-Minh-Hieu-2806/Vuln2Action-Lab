@@ -1,0 +1,94 @@
+{
+  "status": "RESCORED_WITH_SHARED_SCORER",
+  "purpose": "Rescore saved T5 fixed-test predictions with the same evaluation/generation/metrics.py scorer used by scripts/import_flan_results.py for FLAN-T5-base.",
+  "predictions_path": "data\\external\\t8_full_eval_output\\t5_group_split_test_eval\\predictions.jsonl",
+  "source_manifest_path": "data\\external\\t8_full_eval_output\\t5_group_split_test_eval\\eval_manifest.json",
+  "test_data_path": "data/external/t8_full_eval_output/group_split_test_eval_data/flow_validation.jsonl",
+  "split_manifest_sha256": "fa726c86192e178ad7507a39a95cae11e54b9eaf50adc854e57a5602e7d4e9db",
+  "expected_test_ids": 8303,
+  "metrics_code_sha256": "2656ff9dfc08d38648ba2bf7ae7fe859597238da4b4c6366746e0b563480e639",
+  "hash_audit": {
+    "metrics.json": {
+      "manifest_sha256": "f896bf61d97b3ca74fc29ec16cc0d04aca2581a257bde9768b17d8e7c4805d99",
+      "manifest_bytes": 805,
+      "local_raw_bytes": 830,
+      "local_raw_sha256": "239033c6a4a991fc66e26ffc8fce60bca2abf1cde8a94e8730411c38ebeb3033",
+      "local_lf_normalized_bytes": 805,
+      "local_lf_normalized_sha256": "f896bf61d97b3ca74fc29ec16cc0d04aca2581a257bde9768b17d8e7c4805d99",
+      "matches_manifest_after_lf_normalization": true
+    },
+    "predictions.jsonl": {
+      "manifest_sha256": "154237781f911ea67c8a1bf5e535f57d89b0aac5da9c3e9b3fe14a14542d88c7",
+      "manifest_bytes": 32072231,
+      "local_raw_bytes": 32080534,
+      "local_raw_sha256": "5fde06a57fa284ad656355e2e8f47f5c1a34a86d82d52969cae57bfaa1dab99f",
+      "local_lf_normalized_bytes": 32072231,
+      "local_lf_normalized_sha256": "154237781f911ea67c8a1bf5e535f57d89b0aac5da9c3e9b3fe14a14542d88c7",
+      "matches_manifest_after_lf_normalization": true
+    },
+    "eval_status.json": {
+      "manifest_sha256": "9ac9840c0bc06ab0e216867ecda1c5970d078d8543be40714b7cabf75006d0d1",
+      "manifest_bytes": 270,
+      "local_raw_bytes": 280,
+      "local_raw_sha256": "694c8e3322ca66a779b5c895df60b659d9cb02a1664134de7fdb1510e9cfa42c",
+      "local_lf_normalized_bytes": 270,
+      "local_lf_normalized_sha256": "9ac9840c0bc06ab0e216867ecda1c5970d078d8543be40714b7cabf75006d0d1",
+      "matches_manifest_after_lf_normalization": true
+    }
+  },
+  "membership_validation": {
+    "prediction_ids_match_test_split": true,
+    "row_count": 8303,
+    "test_data_rows": 8303,
+    "input_and_reference_match_test_data": true
+  },
+  "metrics": {
+    "rows": 8303,
+    "sentence_bleu_mean": 0.16496594446410456,
+    "corpus_bleu": 0.26012114865440916,
+    "means_from_score_flow": {
+      "bleu": 0.16496594446410456,
+      "missing_phases": 0.12537636998675178,
+      "output_validity": 0.8746236300132483,
+      "phase_coverage": 0.9582078766710828,
+      "phase_order_accuracy": 0.8288570396242322,
+      "phase_order_accuracy_dedup": 0.8288570396242322,
+      "phase_recall_experiment": 0.4420289855072464,
+      "phase_recall_exploit": 0.0,
+      "phase_recall_explore": 0.2537636998675178,
+      "repetition_rate": 0.06647579410539972,
+      "rouge1": 0.38665472320544064,
+      "rouge2": 0.18770128074897277,
+      "rougeL": 0.2772653470556078,
+      "unigram_f1": 0.38665472320544064
+    },
+    "unique_predictions": 18,
+    "unique_references": 17
+  },
+  "previous_metrics_json": {
+    "checkpoint": "/kaggle/input/datasets/ttalgies/v2a-t8-train-output/final",
+    "split": "validation",
+    "target_field": "target",
+    "include_capec": false,
+    "rows": 8303,
+    "bleu": 0.16401494442135417,
+    "bleu_sentence": 0.16401494442135417,
+    "bleu_corpus": 0.2580545009693156,
+    "bleu_corpus_100": 25.80545009693156,
+    "rouge1_precision": 0.4394868020097712,
+    "rouge1_recall": 0.4752563944939379,
+    "rouge1_f1": 0.4036331348917937,
+    "rouge2_precision": 0.20502497463458474,
+    "rouge2_recall": 0.20899953087255072,
+    "rouge2_f1": 0.1922990546119225,
+    "rougeL_precision": 0.2996685375570294,
+    "rougeL_recall": 0.32655387788243606,
+    "rougeL_f1": 0.2808464333863358,
+    "rouge1": 0.4036331348917937,
+    "rouge2": 0.1922990546119225,
+    "rougeL": 0.2808464333863358,
+    "fp16": false,
+    "num_beams": 4
+  },
+  "note": "Previous metrics.json was produced by scripts/evaluate_t5.py using sacrebleu sentence_bleu and rouge_score with stemmer. New metrics use the shared metrics.py scorer. Do not mix the two sets when comparing T5 and FLAN-T5."
+}

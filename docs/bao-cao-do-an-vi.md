@@ -26,6 +26,7 @@ Paper báo cáo BLEU 0,7589. Đồ án không đạt được con số này và 
 | Stage 1 resume, seed 44 | BLEU 0,1390; ROUGE-L F1 0,2563; 5.352 rows | `data/external/t5_stage1_resume_eval_output/t5_stage1_resume_test_eval/metrics.json` | Số khớp. `metrics.json` ghi `split: validation` |
 | Stage 1 epoch 30, seed 45 | BLEU 0,1080; ROUGE-L F1 0,2601; 1.549 rows | `data/external/t5_stage1_resume6_eval_output/metrics.json` và `reports/demo-readiness/02-seed45-provenance-investigation.md` | Số khớp. **PROVENANCE_UNVERIFIED**: metrics ghi `validation`, không có manifest đánh giá và danh sách nguồn. Không gọi là test |
 | Checkpoint epoch 30 (weight SHA-256) | `cc0619fe…dab9` | `artifacts/model-generated/resume6-cve-2021-44228-p3.3/artifact_manifest.json` | Khớp. Hash trọng số, chưa phải kiểm tra suy luận |
+| T8 rescore bằng scorer dùng chung với FLAN | Sentence BLEU 0,1650; corpus BLEU 0,2601; ROUGE-L F1 0,2773; 8.303 rows | `reports/execution/t8-t5-rescore-metrics-20261225.json` | Chạy lại trên đúng 8.303 prediction test; hash `metrics.json`/`predictions.jsonl`/`eval_status.json` khớp `eval_manifest.json` sau khi chuẩn hóa LF (bản tải về bị CRLF). Dùng bộ số này khi so trực tiếp với FLAN-T5; bảng T8 phía trên giữ scorer `evaluate_t5.py` (sacrebleu + rouge_score) | 
 | Stage 2 v2 test seed 46 (chính) | BLEU 0,1605; ROUGE-L F1 0,2259; 2.112 rows | `reports/execution/stage2-v2-eval-metrics.json`, `stage2-v2-eval-manifest.json`, `stage2-v2-test-metrics-breakdown.json`, `stage2-v2-eval-report-2026-12-25.md` | Hash metrics/predictions/eval_status khớp manifest raw bytes; 2.112/2.112 prediction thuộc test seed 46 (`GROUP_DISJOINT`; 51.299 / 2.009 / 2.112); baseline đa số BLEU 0,5708 / ROUGE-L 0,6055 cao hơn model; 15 output / 17 reference, 0 exact match; 744 prediction thiếu phase Exploit. Checkpoint `1ec41a66…d111`, epoch 5, train_loss 1,4029 | 
 | Stage 2 test seed 43 (lịch sử) | BLEU 0,2817; ROUGE-L F1 0,3711; 10.117 rows | `data/external/t5_stage2_full_eval_output/t5_stage2_test_eval/metrics.json`; `docs/evaluation/t5-stage2-protocol.md`; `reports/execution/stage2-numeric-evaluation-2026-12-24.md` | Hash `predictions.jsonl`, `metrics.json`, `eval_status.json` khớp manifest sau khi bỏ CR của Windows. Đã tải `ttalgies/v2a-stage2-split` (`data/external/stage2_split_kaggle/`): hash `split_manifest.json` = `ebd8adea…`; 44.684 / 619 / 10.117 CVE; `GROUP_DISJOINT`, 0 overlap train/val/test; 10.117/10.117 dự đoán thuộc test, 0 thuộc train/validation. Metrics ghi `split: validation` (nhãn lịch sử). Chẩn đoán thêm: 32 output / 13 reference, 0 exact match, baseline đa số BLEU 0,5459 / ROUGE-L 0,5863 cao hơn model; Exploit-phase BLEU 0,0159 / ROUGE-L 0,0626 |
 | CAPEC 100 CVE | TF-IDF 86/100; Word2Vec 87/100 | `docs/capec-selection-report-vi.md` | Khớp. Nhãn vòng tròn (CVE2CAPEC) |
@@ -210,7 +211,7 @@ Không dùng `CVE-2021-44228` làm mẫu demo của protocol này, vì CVE này 
 ### 5.6. Tài nguyên và FLAN-T5
 
 - Đo tài nguyên chỉ trên CPU cục bộ với pipeline rule-based (20 CVE), không so được với A100 của paper. T5 inference chưa chạy do RAM khả dụng dưới 6 GiB.
-- FLAN-T5-base đã chuẩn bị protocol và notebook nhưng **chưa có kết quả chạy**.
+- FLAN-T5-base đã chuẩn bị protocol và notebook, đang train trên Kaggle (`RUNNING`), **chưa có kết quả eval**.
 
 ## 6. Sai lệch so với paper
 
@@ -223,7 +224,7 @@ Không dùng `CVE-2021-44228` làm mẫu demo của protocol này, vì CVE này 
 | BLEU Stage 1 | 0,7589 | 0,1640 (T8, test nhóm) | Protocol và dữ liệu khác |
 | CAPEC | 89/100 | 87/100 (nhãn vòng tròn); 0,19–0,33 (độc lập) | Đảo chiều trên bộ độc lập |
 | Đánh giá con người | 3 chuyên gia, 86,9% | N=0 reviewer | Chưa thực hiện |
-| FLAN-T5 | BLEU 0,6813 | Chưa chạy | Đã chuẩn bị protocol |
+| FLAN-T5 | BLEU 0,6813 | Đang train, chưa eval | Đã chuẩn bị protocol |
 | Truy xuất mã ExploitDB (SBERT, §2.4) | Có | Benchmark mô tả metadata: TF-IDF MRR 0,7407 > SBERT 0,6886 (nhãn yếu); code/PoC chỉ có module có điều kiện và 1 bản ghi thử | Không chạy mã; không paper-comparable |
 | Luồng sinh + mã trên GUI | Có | Luồng sinh có nhãn; mã là reference template tĩnh (`GENERATED_TEMPLATE`, `NOT_EXECUTED`, `STATIC_ONLY`) | Không sinh exploit chạy được |
 
@@ -251,9 +252,9 @@ Không dùng `CVE-2021-44228` làm mẫu demo của protocol này, vì CVE này 
 Hướng tiếp theo:
 
 2. Chạy đánh giá con người với ít nhất 3 reviewer, dùng protocol trong `docs/human-evaluation/`.
-3. Chạy FLAN-T5-base theo protocol đã có.
+3. Hoàn tất eval FLAN-T5-base sau khi train xong, dùng cùng scorer với T5.
 4. Mở rộng coverage CAPEC có flow và xử lý nhãn rỗng trong `target_techniques`.
-5. Viết benchmark truy xuất ExploitDB (§2.4) với precision/recall, dùng seed mới.
+5. Mở rộng benchmark truy xuất mã/PoC ExploitDB (§2.4); benchmark metadata nhãn yếu đã chạy nhưng không paper-comparable.
 
 ## Phụ lục: tham chiếu nguồn
 
