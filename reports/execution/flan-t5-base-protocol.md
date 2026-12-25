@@ -1,6 +1,6 @@
 # FLAN-T5-base group-split protocol
 
-Status: **PREPARED; Kaggle run NOT EXECUTED; candidate NOT EVALUATED**.
+Status: **TRAINING RUNNING on Kaggle; TRAINING NOT COMPLETE; candidate NOT EVALUATED**. Training was pushed on 2026-12-25 as `ttalgies/v2a-flan-t5-base-group-split-train-only` (Kaggle title-derived slug; metadata `id` is `ttalgies/v2a-flan-t5-base-group-split-train`). No training output dataset exists yet, so the eval notebook has not been run and no FLAN prediction metrics exist.
 
 The training and evaluation notebooks are under `notebooks/kaggle/flan_t5_base_group_split/`. They require the already-mounted T8 source and frozen split datasets. The training notebook verifies the split manifest, assignments and source hashes, reconstructs train/validation/test, checks row counts and group disjointness, then trains on train/validation only. The evaluation notebook loads the completed checkpoint and generates outputs for the fixed test group only. It never reuses or deletes an output directory.
 
@@ -22,4 +22,4 @@ The exact T8 split manifest, assignment file, source dataset, test ID set, split
 
 The full test set has already been used for the existing T5 result. This candidate is a planned single comparison run and must not be tuned from its test output. Metrics are computed locally with `evaluation/generation/metrics.py`; this differs from the historical T5 report's library metric path, so report direct T5/FLAN metric comparisons only after rescoring the saved baseline predictions with the same implementation. Until actual Kaggle artifacts are downloaded and validated, the matrix remains **NOT COMPARABLE** for FLAN.
 
-No Kaggle credentials or private dataset mount paths are assumed. Metadata uses the `YOUR_KAGGLE_USERNAME` placeholder; replace it and attach the training output dataset to the evaluation kernel before running.
+No Kaggle credentials or private dataset mount paths are assumed. Train metadata now targets the `ttalgies` account; the eval metadata template also targets `ttalgies` but still needs the training output dataset attached before it is run. Align both metadata `id` fields with Kaggle's title-derived live slugs (`...-train-only`, `...-eval-only`) before any re-push. Kaggle GPU quota at the start of the run had 14.48h remaining (reported 15.52h used of 30h).

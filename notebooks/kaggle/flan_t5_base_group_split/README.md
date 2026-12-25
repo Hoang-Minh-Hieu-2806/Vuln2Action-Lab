@@ -1,12 +1,12 @@
 # FLAN-T5-base T8 group-split run
 
-This is a **prepared protocol only**. No Kaggle run was started from this machine, and no FLAN candidate metrics are available yet.
+Training was pushed to Kaggle on 2026-12-25 and was `RUNNING` at the last check; training has **not completed**, no output dataset has been created, and no FLAN candidate metrics are available yet. The account `ttalgies` owns the running kernel; Kaggle's generated slug is `ttalgies/v2a-flan-t5-base-group-split-train-only` (the metadata `id` ends in `-group-split-train`, which caused a push warning).
 
 ## Run order
 
-1. Replace `YOUR_KAGGLE_USERNAME` in `kernel-metadata-train.json` with the account that will own the kernel, then upload `kaggle_flan_t5_base_group_split_train.ipynb` with that metadata. Keep the listed T8 source and frozen split datasets attached. The notebook finds inputs by filename and SHA-256; it fails closed if the frozen split hashes or row counts differ.
+1. `kernel-metadata-train.json` now targets `ttalgies/v2a-flan-t5-base-group-split-train`; the train notebook was pushed with the listed T8 source and frozen split datasets attached. The notebook finds inputs by filename and SHA-256 and fails closed if the frozen split hashes or row counts differ. The live Kaggle slug is `ttalgies/v2a-flan-t5-base-group-split-train-only` because Kaggle derives the slug from the title; use that slug for status/output commands and align the `id`/title before any re-push.
 2. Run training to completion. It creates `/kaggle/working/flan_t5_base_group_split_train_output`. Create a private Kaggle dataset from that directory. Do not overwrite an earlier run artifact.
-3. Before publishing the eval notebook, replace `YOUR_KAGGLE_USERNAME` in a copy of `kernel-metadata-eval.template.json` and add the dataset created in step 2 to `dataset_sources`. Keep the original T8 source and split datasets attached too. The notebook discovers the training artifact by its manifest rather than assuming a mount directory.
+3. Before publishing the eval notebook, copy `kernel-metadata-eval.template.json` (now targeting `ttalgies/v2a-flan-t5-base-group-split-eval`) and add the dataset created in step 2 to `dataset_sources`. Keep the original T8 source and split datasets attached too. Align the eval `id` with the title-derived live slug (`...-eval-only`) before pushing. The notebook discovers the training artifact by its manifest rather than assuming a mount directory.
 4. Run the evaluation notebook once. It writes `predictions.jsonl` and `flan_eval_manifest.json` in `/kaggle/working/flan_t5_base_group_split_eval_output`. Download both files and the training manifest, checkpoint manifest, and `dataset/flow_test.jsonl` from the training dataset.
 5. Import the real results in the same repository checkout/revision that matches the Kaggle manifests:
 
