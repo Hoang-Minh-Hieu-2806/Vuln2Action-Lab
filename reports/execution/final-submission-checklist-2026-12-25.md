@@ -5,7 +5,7 @@
 | Hạng mục | Trạng thái hiện tại | Bằng chứng |
 |---|---|---|
 | Stage 1 T8 | BLEU 0,1640 / ROUGE-L 0,2808 trên 8.303 test; 18 output / 17 reference (scorer `evaluate_t5.py`); rescore bằng scorer dùng chung với FLAN: BLEU 0,1650 / ROUGE-L 0,2773 | `reports/execution/t8-group-split-retrain-report.md`, `reports/execution/t8-t5-rescore-metrics-20261225.json` |
-| FLAN-T5-base | Đang train trên Kaggle (`RUNNING`, T8 split, 5 epoch); **chưa eval, chưa có kết quả** | `reports/execution/flan-t5-base-protocol.md` |
+| FLAN-T5-base | Train COMPLETE trên Kaggle (T8 split, 5 epoch, global step 3235, checkpoint đã verify); dataset train output ready; eval kernel `ttalgies/v2a-flan-t5-base-group-split-eval-only` đang QUEUED; **chưa có kết quả eval** | `reports/execution/flan-t5-base-protocol.md` |
 | Stage 2 seed 43 (lịch sử) | BLEU 0,2817 / ROUGE-L 0,3711; collapse 32 output, 13 reference; dưới baseline đa số | `reports/execution/stage2-numeric-evaluation-2026-12-24.md` |
 | Stage 2 v2 seed 46 | Train + eval COMPLETE; BLEU 0,1605 / ROUGE-L 0,2259 trên 2.112 test; dưới baseline đa số 0,5708/0,6055; 15 output/17 ref; implementation COMPLETE, chất lượng thấp | `reports/execution/stage2-v2-training-report-2026-12-25.md`, `stage2-v2-eval-report-2026-12-25.md`, `stage2-v2-test-metrics-breakdown.json` |
 | Human evaluation | **N=0 reviewer**; score sheet trống | `reports/execution/human-evaluation-status-20261224.md` |
@@ -33,10 +33,10 @@ Chỉ báo cáo là **pilot evaluation — 1 reviewer**.
 1. Không còn việc Kaggle bắt buộc cho Stage 2 v2: train + eval seed 46 đã COMPLETE,
    artifact đã tải/verify; `paper-alignment-matrix.md` đã cập nhật implementation COMPLETE.
 2. Human evaluation: chỉ cập nhật khi có score sheet thật; không tự điền (hiện N=0).
-3. FLAN-T5-base đang train trên Kaggle (`ttalgies/v2a-flan-t5-base-group-split-train-only`);
-   khi xong phải tải output, tạo dataset train, chạy eval một lần, import/rescore
-   bằng cùng scorer rồi mới cập nhật ma trận. Tùy chọn: chuẩn bị định dạng nộp docx/pdf;
-   rehearse demo.
+3. FLAN-T5-base train đã COMPLETE (`ttalgies/v2a-flan-t5-base-group-split-train-only`),
+   dataset train output đã tạo và eval kernel `ttalgies/v2a-flan-t5-base-group-split-eval-only`
+   đang QUEUED; khi eval xong phải tải output, import/rescore bằng cùng scorer rồi mới
+   cập nhật ma trận. Tùy chọn: chuẩn bị định dạng nộp docx/pdf; rehearse demo.
 
 ## Không được ghi khi chưa có bằng chứng
 

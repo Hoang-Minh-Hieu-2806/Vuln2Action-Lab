@@ -1,5 +1,5 @@
 {
-  "id": "ttalgies/v2a-flan-t5-base-group-split-eval",
+  "id": "ttalgies/v2a-flan-t5-base-group-split-eval-only",
   "title": "V2A FLAN-T5-base group split - eval only",
   "code_file": "kaggle_flan_t5_base_group_split_eval.ipynb",
   "language": "python",
@@ -11,7 +11,8 @@
   "machine_shape": "",
   "dataset_sources": [
     "dangthiet/vuln2action-p0-stage1",
-    "alexdannguyen/v2a-t8-group-split"
+    "alexdannguyen/v2a-t8-group-split",
+    "ttalgies/v2a-flan-t5-base-group-split-train-output"
   ],
   "competition_sources": [],
   "kernel_sources": [],

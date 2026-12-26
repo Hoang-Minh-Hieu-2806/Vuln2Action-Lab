@@ -211,7 +211,7 @@ Không dùng `CVE-2021-44228` làm mẫu demo của protocol này, vì CVE này 
 ### 5.6. Tài nguyên và FLAN-T5
 
 - Đo tài nguyên chỉ trên CPU cục bộ với pipeline rule-based (20 CVE), không so được với A100 của paper. T5 inference chưa chạy do RAM khả dụng dưới 6 GiB.
-- FLAN-T5-base đã chuẩn bị protocol và notebook, đang train trên Kaggle (`RUNNING`), **chưa có kết quả eval**.
+- FLAN-T5-base đã train xong trên Kaggle (T8 split, 5 epoch, global step 3235, checkpoint đã verify; dataset train output đã tạo), eval kernel `ttalgies/v2a-flan-t5-base-group-split-eval-only` đang QUEUED, **chưa có kết quả eval**.
 
 ## 6. Sai lệch so với paper
 
@@ -224,7 +224,7 @@ Không dùng `CVE-2021-44228` làm mẫu demo của protocol này, vì CVE này 
 | BLEU Stage 1 | 0,7589 | 0,1640 (T8, test nhóm) | Protocol và dữ liệu khác |
 | CAPEC | 89/100 | 87/100 (nhãn vòng tròn); 0,19–0,33 (độc lập) | Đảo chiều trên bộ độc lập |
 | Đánh giá con người | 3 chuyên gia, 86,9% | N=0 reviewer | Chưa thực hiện |
-| FLAN-T5 | BLEU 0,6813 | Đang train, chưa eval | Đã chuẩn bị protocol |
+| FLAN-T5 | BLEU 0,6813 | Train xong, eval đang QUEUED, chưa có kết quả | Đã chuẩn bị protocol |
 | Truy xuất mã ExploitDB (SBERT, §2.4) | Có | Benchmark mô tả metadata: TF-IDF MRR 0,7407 > SBERT 0,6886 (nhãn yếu); code/PoC chỉ có module có điều kiện và 1 bản ghi thử | Không chạy mã; không paper-comparable |
 | Luồng sinh + mã trên GUI | Có | Luồng sinh có nhãn; mã là reference template tĩnh (`GENERATED_TEMPLATE`, `NOT_EXECUTED`, `STATIC_ONLY`) | Không sinh exploit chạy được |
 

@@ -13,7 +13,7 @@ Không được trình bày tài liệu này như kết quả tái tạo đầy 
 - **PoC retrieval**: module opt-in `--fetch-code` (mặc định tắt), cache gitignore, text bounded, SHA-256 + source URL, GUI read-only; **không đổi executor/validator/planner/labs**. Xem `reports/execution/exploitdb-code-retrieval-report.md`. Mapping mặc định vẫn metadata-only.
 - **Paper-alignment matrix**: coverage implementation **52,3/100** (57,5/110) theo trọng số tự khai báo; Stage 2 implementation COMPLETE có direct evidence nhưng metric thấp hơn baseline — không phải tỉ lệ scientific reproduction. Xem `reports/execution/paper-alignment-matrix.md`.
 - **Resource measurement**: local rule-based CPU, không so được với A100 của paper. Artifact v2 ghi hash input cũ không khớp pilot CSV hiện tại; đã chạy lại với input đã verify (`resource-measurement-20261225.json`: latency mean 800,075 ms, working set mean 213,950 MiB). Xem `reports/execution/resource-measurement-20261215.md`.
-- **FLAN-T5**: protocol + notebook group-split đã chuẩn bị, đang train trên Kaggle (`RUNNING`), **chưa có kết quả eval**. Xem `reports/execution/flan-t5-base-protocol.md`.
+- **FLAN-T5**: train đã COMPLETE trên Kaggle (T8 split, 5 epoch, checkpoint đã verify; dataset train output ready), eval kernel đang QUEUED, **chưa có kết quả eval**. Xem `reports/execution/flan-t5-base-protocol.md`.
 - Audit CVE thật / ExploitDB / CAPEC: `reports/real-cve-demo/`, `reports/exploitdb-integration/`, `reports/capec-evaluation/`.
 
 ## 1. Mục tiêu và phạm vi

@@ -218,7 +218,7 @@ scientific quality. See `reports/execution/t8-group-split-retrain-report.md`,
 A local CPU resource measurement on 5 CVEs with the epoch-5 checkpoint is saved at
 `data/external/t5_resource_measurement.json` (mean 6,578 s/flow, beam 2, 96 new
 tokens). It is not comparable with the paper's A100 figure of 2,67 s/20 CVEs;
-FLAN-T5-base training is RUNNING on Kaggle and no evaluated result exists yet. A separate 20-CVE rule-based analysis measurement now records process working set; it excludes T5/lab execution and is not A100-comparable. See `reports/execution/resource-measurement-20261215.md`.
+FLAN-T5-base training is COMPLETE on Kaggle (T8 split, 5 epochs, global step 3235, checkpoint verified; training-output dataset ready) and the eval kernel is QUEUED; no evaluated result exists yet. A separate 20-CVE rule-based analysis measurement now records process working set; it excludes T5/lab execution and is not A100-comparable. See `reports/execution/resource-measurement-20261215.md`.
 
 The operational two-stage pipeline uses the Word2Vec/TF-IDF CAPEC selector and
 the CAPEC-conditioned T5 checkpoint, so inference never receives a gold CAPEC.
@@ -704,4 +704,4 @@ settings = load_settings()
 
 ## Evidence sprint (2026-12-15)
 
-Latest phase results and follow-up commands are recorded in `reports/execution/evidence-sprint-report.md`. The local weak-label SBERT retrieval benchmark ran on 2026-12-25: test 5,392 CVEs, TF-IDF MRR .7407 > SBERT .6886 > Word2Vec .1021 (metadata descriptions only, weak ExploitDB CVE-code labels, not paper protocol; see `reports/execution/sbert-retrieval-benchmark.md`). Full data audit remains blocked by absent local sources; FLAN-T5-base training is running and has no evaluated result yet; human evaluation is NOT EVALUATED (N=0); local rule-based resource measurements are NOT COMPARABLE to A100. The current implementation-only rubric is 52.3/100 (57.5/110); it is not scientific reproduction percentage.
+Latest phase results and follow-up commands are recorded in `reports/execution/evidence-sprint-report.md`. The local weak-label SBERT retrieval benchmark ran on 2026-12-25: test 5,392 CVEs, TF-IDF MRR .7407 > SBERT .6886 > Word2Vec .1021 (metadata descriptions only, weak ExploitDB CVE-code labels, not paper protocol; see `reports/execution/sbert-retrieval-benchmark.md`). Full data audit remains blocked by absent local sources; FLAN-T5-base training is complete and its eval kernel is queued, with no evaluated result yet; human evaluation is NOT EVALUATED (N=0); local rule-based resource measurements are NOT COMPARABLE to A100. The current implementation-only rubric is 52.3/100 (57.5/110); it is not scientific reproduction percentage.
