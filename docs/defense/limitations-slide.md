@@ -67,7 +67,9 @@ Defend the engineering and caveated negative-result story only. Do **not** claim
 - PoC/exploit reference cho 3 CVE test T8 là template tĩnh read-only (`NOT_EXECUTED`/`STATIC_ONLY`), không phải exploit chạy được; probe chỉ chạy trên mini-lab tổng hợp localhost.
 - Paper §2.4 exploit-code retrieval: SBERT maps descriptions/paths only; no code
   is downloaded, so that stage remains unimplemented by design.
-- FLAN-T5 BASE has not been run. A local rule-based CPU measurement covers 20 pilot
+- FLAN-T5-base training completed on the frozen T8 split (5 epochs; checkpoint verified;
+  training-output dataset ready); its eval kernel is queued and no FLAN result exists yet.
+  A local rule-based CPU measurement covers 20 pilot
   CVEs × 3 repeats but excludes T5 and lab execution; it is not comparable to A100.
 - The separate historical epoch-5 T5 measurement on 5 CVEs is also not comparable
   to the paper's A100 protocol.

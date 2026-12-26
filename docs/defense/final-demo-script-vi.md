@@ -69,7 +69,7 @@ Phải nói chính xác:
 - Theo nhóm: CAPEC-588 tốt nhất (BLEU 0,4995); CAPEC-540 và CAPEC-7 thấp dù nhận đúng nhãn cao; nhóm nhỏ thất bại. Kết quả chỉ là điểm số, không gợi ý bước khai thác đúng.
 - CAPEC 87/100 là benchmark vòng tròn; bộ độc lập 21 trường hợp quá nhỏ.
 - Stage 2 v2 seed 46 (BLEU 0,1605 / ROUGE-L 0,2259) thấp hơn baseline đa số 0,5708/0,6055; seed 43 cũ 0,2817/0,3711; đều là task khác, không so trực tiếp Stage 1.
-- Human evaluation N=0; FLAN-T5 chưa chạy; phép đo CPU rule-based riêng không tương đương A100.
+- Human evaluation N=0; FLAN-T5-base đã train xong trên T8 nhưng eval đang QUEUED, chưa có kết quả; phép đo CPU rule-based riêng không tương đương A100.
 
 ## 6. Lab artifact tùy chọn (30 giây)
 
@@ -91,4 +91,4 @@ Có thể mở `artifacts/demo/cve-001/evidence/report.md` để chỉ ra toy la
 
 ## Câu limitations bắt buộc
 
-“Đây là prototype bám theo một số stage của paper. Ba mẫu demo là CVE thuộc tập test T8, có flow do T5 sinh và reference template/PoC read-only có nhãn, không phải exploit chạy được cho CVE thật. Hai probe chỉ chạy trên mini-lab tổng hợp localhost, không chứng minh CVE thật khai thác được. Kết quả T5 trên test chia theo nhóm thấp hơn paper và có hiện tượng lặp đầu ra. Chúng tôi chưa tái hiện FLAN-T5, resource A100 hay đánh giá 3 chuyên gia.”
+“Đây là prototype bám theo một số stage của paper. Ba mẫu demo là CVE thuộc tập test T8, có flow do T5 sinh và reference template/PoC read-only có nhãn, không phải exploit chạy được cho CVE thật. Hai probe chỉ chạy trên mini-lab tổng hợp localhost, không chứng minh CVE thật khai thác được. Kết quả T5 trên test chia theo nhóm thấp hơn paper và có hiện tượng lặp đầu ra. Chúng tôi đã train FLAN-T5-base trên T8 nhưng chưa có kết quả eval; chưa tái hiện resource A100 hay đánh giá 3 chuyên gia.”

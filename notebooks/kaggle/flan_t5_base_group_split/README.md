@@ -22,6 +22,8 @@ python scripts/import_flan_results.py `
 
 The importer checks the frozen split and assignment hashes, the 8,303 test IDs, test rows, predictions, configuration, repository revision, and metric-code hash before writing metrics. It refuses to overwrite output paths. The output is **NOT COMPARABLE** to the paper. Compare it with the T5 baseline only after using the same scorer/protocol for both saved prediction sets; do not tune on the fixed test.
 
+6. Compare the imported FLAN metrics (`metrics.sentence_bleu_mean`, `metrics.corpus_bleu`, `metrics.means_from_score_flow`, `metrics.unique_predictions/references`) with the T5 fixed-test predictions rescored by the same implementation in `reports/execution/t8-t5-rescore-metrics-20261225.json`. Do not mix the older `evaluate_t5.py` numbers into that comparison. Report the comparison even when FLAN is worse than T5; the 8,303-row test set must not be used to select or tune the candidate.
+
 ## Locked settings
 
 | Setting | Value |

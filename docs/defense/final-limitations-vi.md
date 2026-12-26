@@ -6,7 +6,7 @@
 4. Validation BLEU .4802 bị leakage target ở 11,083/11,089 mẫu; không dùng làm generalization claim.
 5. Checkpoint local là epoch 5, không phải 50 epochs. Có weights không đồng nghĩa đã kiểm tra inference trong phiên audit này.
 6. Stage 2 v2 seed 46 đạt BLEU .1605 / ROUGE-L .2259 (dưới baseline đa số .5708/.6055; 15 output / 17 reference; 744/2.112 output thiếu phase Exploit); bản seed 43 cũ đạt .2817/.3711. Stage 2 và CAPEC-conditioned/hybrid dùng task/protocol riêng; không so trực tiếp với Table 5 BLEU .7589.
-7. FLAN-T5 BASE chưa được chạy. Đã đo riêng đường rule-based trên 20 CVE pilot, 3 lượt; phép đo này không bao gồm T5/lab và không tương đương A100.
+7. FLAN-T5-base đã train xong trên T8 (5 epoch; checkpoint đã verify; dataset train output ready), eval kernel đang QUEUED, chưa có kết quả. Đã đo riêng đường rule-based trên 20 CVE pilot, 3 lượt; phép đo này không bao gồm T5/lab và không tương đương A100.
 8. SBERT/PoC code retrieval mới có một live fetch smoke với source/hash; chưa benchmark threshold, precision/recall, candidate recall hoặc coverage trên corpus.
 9. Human evaluation package có parser và form, nhưng chưa có reviewer scores (N=0); chưa đạt paper's 20 CVEs × 3 experts hay Table 6.
 10. GUI/API có checkpoint ID, SHA-256 weight hash (nếu weights có sẵn), provenance status và input protocol. Với checkpoint Stage 1 đã audit, model nhận CVE description; CAPEC context được giữ riêng và không được giả là conditioning. Hash không bao phủ toàn thư mục checkpoint. Inference trên checkpoint trong phiên này chưa chạy và generated flow chưa được validator lab xác nhận.
